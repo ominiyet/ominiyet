@@ -27,10 +27,16 @@ jobs:
       - name: Write .env.production file
         run: |
           cat > .env.production << 'EOF'
+          PORT=3000
+          NODE_ENV=production
           NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}
-          NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
-          COOKIE_DOMAIN=${{ secrets.COOKIE_DOMAIN }}
-          COOKIE_MAX_AGE_DAYS=${{ secrets.COOKIE_MAX_AGE_DAYS }}
+          NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
+          NEXT_PUBLIC_MAIN_URL=${{ secrets.NEXT_PUBLIC_MAIN_URL }}
+          NEXT_PUBLIC_AUTH_URL=${{ secrets.NEXT_PUBLIC_AUTH_URL }}
+          NEXT_PUBLIC_ADMIN_URL=${{ secrets.NEXT_PUBLIC_ADMIN_URL }}
+          NEXT_PUBLIC_COOKIE_DOMAIN=${{ secrets.NEXT_PUBLIC_COOKIE_DOMAIN }}
+          NEXT_PUBLIC_COOKIE_SECURE=${{ secrets.NEXT_PUBLIC_COOKIE_SECURE }}
+          NEXT_PUBLIC_COOKIE_MAX_AGE_DAYS=${{ secrets.NEXT_PUBLIC_COOKIE_MAX_AGE_DAYS }}
           EOF
 
       - name: Build
