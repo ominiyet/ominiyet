@@ -109,7 +109,7 @@ export const DEFAULT_SPOTS: SpotItem[] = [
   },
 ];
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082";
 
 export async function fetchActiveUnmissableSpots(): Promise<SpotItem[]> {
   try {

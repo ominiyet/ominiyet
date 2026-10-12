@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -20,6 +20,7 @@ import {
   PhoneCall,
   Search,
 } from "lucide-react";
+import { fetchActivePackages } from "@/lib/packageData";
 
 type PackageCategory = "all" | "cultural" | "beach" | "wildlife" | "honeymoon" | "adventure";
 
@@ -225,9 +226,85 @@ const TOUR_PACKAGES: TourPackage[] = [
 ];
 
 export default function PackagesPage() {
+  const [packagesList, setPackagesList] = useState<TourPackage[]>(TOUR_PACKAGES);
   const [selectedCategory, setSelectedCategory] = useState<PackageCategory>("all");
   const [expandedPackage, setExpandedPackage] = useState<string | null>("cultural-triangle");
   const [searchQuery, setSearchQuery] = useState<string>("");
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchActivePackages();
+      if (data && data.length > 0) {
+        const mapped: TourPackage[] = data.map((p) => {
+          const existing = TOUR_PACKAGES.find(
+            (tp) => tp.id === p.id || tp.id === p.slug
+          );
+          const parsedPrice =
+            parseInt(p.price?.replace(/[^0-9]/g, "") || "680", 10) || 680;
+          return {
+            id: p.slug || p.id,
+            category: (p.category || "cultural") as PackageCategory,
+            categoryLabel:
+              existing?.categoryLabel ||
+              (p.category ? p.category.toUpperCase() : "Cultural & Heritage"),
+            title: p.title,
+            badge: {
+              text: p.badge?.text || "Recommended",
+              color:
+                p.badge?.color === "amber" ||
+                p.badge?.color === "teal" ||
+                p.badge?.color === "blue" ||
+                p.badge?.color === "orange"
+                  ? (p.badge.color as any)
+                  : "amber",
+            },
+            days: existing?.days || p.meta || "7 Days / 6 Nights",
+            pax: existing?.pax || "2 – 8 Pax (Private)",
+            vehicleType: existing?.vehicleType || "Private A/C Sedan or VIP Van",
+            price: parsedPrice,
+            pricePer: p.pricePer || "per person",
+            image:
+              p.image ||
+              existing?.image ||
+              "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1000&q=80",
+            route:
+              existing?.route ||
+              "Airport → Cultural Triangle → Hill Country → Galle",
+            overview: p.description || existing?.overview || "",
+            inclusions:
+              p.inclusions?.length > 0
+                ? p.inclusions
+                : existing?.inclusions || [
+                    "Dedicated English-speaking Chauffeur Guide",
+                    "Boutique Accommodations with Breakfast",
+                    "All Fuel, Highway Tolls & Vehicle Insurance",
+                  ],
+            itinerary: existing?.itinerary || [
+              {
+                day: 1,
+                title: "Arrival & Cultural Warmth",
+                desc: "VIP airport reception and scenic private transfer to your boutique lodge.",
+              },
+              {
+                day: 2,
+                title: "Heritage Landmarks & Nature",
+                desc: "Guided monument exploration with dedicated local insights.",
+              },
+              {
+                day: 3,
+                title: "Scenic Highlands & Leisure",
+                desc: "Panoramic mountain viewpoints and tea estate visits.",
+              },
+            ],
+            hotels:
+              existing?.hotels || "Handpicked 4-Star & 5-Star Boutique Accommodations",
+          };
+        });
+        setPackagesList(mapped);
+      }
+    }
+    load();
+  }, []);
 
   const tabs: { id: PackageCategory; label: string }[] = [
     { id: "all", label: "All Packages" },
@@ -238,7 +315,7 @@ export default function PackagesPage() {
     { id: "adventure", label: "Grand Odyssey" },
   ];
 
-  const filteredPackages = TOUR_PACKAGES.filter((pkg) => {
+  const filteredPackages = packagesList.filter((pkg) => {
     const matchesCategory = selectedCategory === "all" || pkg.category === selectedCategory;
     const matchesSearch =
       pkg.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

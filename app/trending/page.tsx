@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Flame,
@@ -17,6 +17,7 @@ import {
   Eye,
   Compass,
 } from "lucide-react";
+import { fetchActiveUnmissableSpots } from "@/lib/unmissableSpotData";
 
 interface TrendingSpot {
   id: string;
@@ -146,13 +147,54 @@ const REASONS_2026 = [
 ];
 
 export default function TrendingPage() {
+  const [spotsList, setSpotsList] = useState<TrendingSpot[]>(TRENDING_SPOTS);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchActiveUnmissableSpots();
+      if (data && data.length > 0) {
+        const mapped: TrendingSpot[] = data.map((spot, idx) => {
+          const existing = TRENDING_SPOTS.find(
+            (s) => s.id === spot.id || s.id === spot.destinationSlug
+          );
+          return {
+            id: spot.destinationSlug || spot.id,
+            rank: `#0${idx + 1}`,
+            title: spot.title,
+            location: existing?.location || "Sri Lanka",
+            category: (existing?.category || "Iconic") as any,
+            tagline: spot.sub || existing?.tagline || "",
+            image:
+              spot.image ||
+              existing?.image ||
+              "https://images.unsplash.com/photo-1546853020-ca4909aef454?w=1000&q=80",
+            bestTime: existing?.bestTime || "Sunrise & Early Morning",
+            crowdLevel: existing?.crowdLevel || "Moderate",
+            highlights: existing?.highlights || [
+              spot.tag,
+              "Spectacular photography viewpoint",
+              "Private chauffeur dropoff available",
+            ],
+            photoTip:
+              existing?.photoTip ||
+              "Arrive 20 minutes before sunrise for golden atmospheric light.",
+            viewsThisMonth: existing?.viewsThisMonth || "25k+",
+            badge: spot.badge?.text || existing?.badge || "Trending",
+          };
+        });
+        setSpotsList(mapped);
+      }
+    }
+    load();
+  }, []);
 
   const categories = ["All", "Iconic", "Adventure", "Coastal", "Photography", "Nature"];
 
-  const filteredSpots = selectedCategory === "All"
-    ? TRENDING_SPOTS
-    : TRENDING_SPOTS.filter((s) => s.category === selectedCategory);
+  const filteredSpots =
+    selectedCategory === "All"
+      ? spotsList
+      : spotsList.filter((s) => s.category === selectedCategory);
 
   return (
     <div className="min-h-screen bg-[#F7F3ED] text-[#1A1A2E] font-sans pb-24">

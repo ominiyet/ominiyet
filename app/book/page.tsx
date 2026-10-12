@@ -20,6 +20,7 @@ import {
   MessageSquare,
   AlertCircle,
 } from "lucide-react";
+import { fetchActivePackages } from "@/lib/packageData";
 
 type ServiceType = "package" | "vehicle" | "activity" | "transfer" | "villa";
 
@@ -64,6 +65,52 @@ function BookingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [bookingRef, setBookingRef] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [dynamicPackages, setDynamicPackages] = useState<{ id: string; title: string; price: string }[]>([]);
+  const [dynamicVehicles, setDynamicVehicles] = useState<{ id: string; name: string; dailyRate: number }[]>([]);
+  const [dynamicTransfers, setDynamicTransfers] = useState<{ id: string; destination: string; sedanPrice: number; vanPrice: number }[]>([]);
+
+  useEffect(() => {
+    async function loadDynamicOptions() {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082";
+      try {
+        const pkgs = await fetchActivePackages();
+        if (pkgs && pkgs.length > 0) {
+          setDynamicPackages(pkgs.map((p) => ({ id: p.slug || p.id, title: p.title, price: p.price })));
+        }
+      } catch (e) {
+        // fallback
+      }
+      try {
+        const resV = await fetch(`${apiBase}/api/v1/public/vehicles`, { cache: "no-store" });
+        if (resV.ok) {
+          const json = await resV.json();
+          if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+            setDynamicVehicles(json.data.map((v: any) => ({ id: v.slug || v.id, name: v.name, dailyRate: v.dailyRateUsd })));
+          }
+        }
+      } catch (e) {
+        // fallback
+      }
+      try {
+        const resT = await fetch(`${apiBase}/api/v1/public/airport-transfers`, { cache: "no-store" });
+        if (resT.ok) {
+          const json = await resT.json();
+          if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+            setDynamicTransfers(json.data.map((t: any) => ({
+              id: t.destination,
+              destination: t.destination,
+              sedanPrice: t.sedanPriceUsd,
+              vanPrice: t.vanPriceUsd,
+            })));
+          }
+        }
+      } catch (e) {
+        // fallback
+      }
+    }
+    loadDynamicOptions();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,11 +330,21 @@ function BookingForm() {
                 onChange={(e) => setSelectedItem(e.target.value)}
                 className="w-full bg-white border border-[#D4DDE5] rounded-xl px-4 py-3 text-sm text-[#1A1A2E] focus:outline-none focus:border-[#FF6500]"
               >
-                <option value="cultural-triangle">7D/6N Cultural Triangle & Hill Country Explorer ($680/pax)</option>
-                <option value="southern-coast">5D/4N Southern Coast, Galle & Whale Safari ($495/pax)</option>
-                <option value="wild-leopard">8D/7N Wild Sri Lanka: Leopards, Elephants & Cloud Forests ($890/pax)</option>
-                <option value="island-honeymoon">9D/8N Romantic Ceylon: Luxury Villa & Tea Castle ($1,150/pax)</option>
-                <option value="grand-odyssey">12D/11N Grand 12-Day All-Island Expedition ($1,280/pax)</option>
+                {dynamicPackages.length > 0 ? (
+                  dynamicPackages.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title} ({p.price}/pax)
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="cultural-triangle">7D/6N Cultural Triangle & Hill Country Explorer ($680/pax)</option>
+                    <option value="southern-coast">5D/4N Southern Coast, Galle & Whale Safari ($495/pax)</option>
+                    <option value="wild-leopard">8D/7N Wild Sri Lanka: Leopards, Elephants & Cloud Forests ($890/pax)</option>
+                    <option value="island-honeymoon">9D/8N Romantic Ceylon: Luxury Villa & Tea Castle ($1,150/pax)</option>
+                    <option value="grand-odyssey">12D/11N Grand 12-Day All-Island Expedition ($1,280/pax)</option>
+                  </>
+                )}
                 <option value="custom">Custom Multi-Day Route (I will specify in notes)</option>
               </select>
             )}
@@ -298,10 +355,20 @@ function BookingForm() {
                 onChange={(e) => setSelectedItem(e.target.value)}
                 className="w-full bg-white border border-[#D4DDE5] rounded-xl px-4 py-3 text-sm text-[#1A1A2E] focus:outline-none focus:border-[#FF6500]"
               >
-                <option value="sedan">Toyota Prius / Honda Grace Sedan (1–3 Pax) — $40/day</option>
-                <option value="suv">Honda Vezel / Toyota Corolla Cross SUV (1–4 Pax) — $60/day</option>
-                <option value="van">Toyota HiAce / KDH High Roof VIP Van (5–9 Pax) — $80/day</option>
-                <option value="executive">Mercedes-Benz / BMW VIP Executive Sedan — $135/day</option>
+                {dynamicVehicles.length > 0 ? (
+                  dynamicVehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name} — ${v.dailyRate}/day
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="sedan">Toyota Prius / Honda Grace Sedan (1–3 Pax) — $40/day</option>
+                    <option value="suv">Honda Vezel / Toyota Corolla Cross SUV (1–4 Pax) — $60/day</option>
+                    <option value="van">Toyota HiAce / KDH High Roof VIP Van (5–9 Pax) — $80/day</option>
+                    <option value="executive">Mercedes-Benz / BMW VIP Executive Sedan — $135/day</option>
+                  </>
+                )}
               </select>
             )}
 
@@ -328,14 +395,24 @@ function BookingForm() {
                 onChange={(e) => setSelectedItem(e.target.value)}
                 className="w-full bg-white border border-[#D4DDE5] rounded-xl px-4 py-3 text-sm text-[#1A1A2E] focus:outline-none focus:border-[#FF6500]"
               >
-                <option value="Colombo City Center">CMB Airport ↔ Colombo City ($30 Sedan / $45 Van)</option>
-                <option value="Galle Fort / Unawatuna">CMB Airport ↔ Galle Fort / Unawatuna ($70 Sedan / $95 Van)</option>
-                <option value="Negombo Beach">CMB Airport ↔ Negombo Beach ($20 Sedan / $30 Van)</option>
-                <option value="Bentota / Beruwala">CMB Airport ↔ Bentota / Beruwala ($55 Sedan / $75 Van)</option>
-                <option value="Mirissa / Weligama">CMB Airport ↔ Mirissa / Weligama ($85 Sedan / $110 Van)</option>
-                <option value="Kandy">CMB Airport ↔ Kandy Hill Capital ($65 Sedan / $90 Van)</option>
-                <option value="Sigiriya / Dambulla">CMB Airport ↔ Sigiriya / Dambulla ($85 Sedan / $115 Van)</option>
-                <option value="Ella">CMB Airport ↔ Ella ($115 Sedan / $150 Van)</option>
+                {dynamicTransfers.length > 0 ? (
+                  dynamicTransfers.map((t) => (
+                    <option key={t.id} value={t.destination}>
+                      CMB Airport ↔ {t.destination} (${t.sedanPrice} Sedan / ${t.vanPrice} Van)
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="Colombo City Center">CMB Airport ↔ Colombo City ($30 Sedan / $45 Van)</option>
+                    <option value="Galle Fort / Unawatuna">CMB Airport ↔ Galle Fort / Unawatuna ($70 Sedan / $95 Van)</option>
+                    <option value="Negombo Beach">CMB Airport ↔ Negombo Beach ($20 Sedan / $30 Van)</option>
+                    <option value="Bentota / Beruwala">CMB Airport ↔ Bentota / Beruwala ($55 Sedan / $75 Van)</option>
+                    <option value="Mirissa / Weligama">CMB Airport ↔ Mirissa / Weligama ($85 Sedan / $110 Van)</option>
+                    <option value="Kandy">CMB Airport ↔ Kandy Hill Capital ($65 Sedan / $90 Van)</option>
+                    <option value="Sigiriya / Dambulla">CMB Airport ↔ Sigiriya / Dambulla ($85 Sedan / $115 Van)</option>
+                    <option value="Ella">CMB Airport ↔ Ella ($115 Sedan / $150 Van)</option>
+                  </>
+                )}
               </select>
             )}
 

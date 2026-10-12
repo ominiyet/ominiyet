@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Compass,
@@ -18,6 +18,7 @@ import {
   DollarSign,
   HeartHandshake,
 } from "lucide-react";
+import { fetchActiveExperiences } from "@/lib/experienceData";
 
 interface Activity {
   id: string;
@@ -199,8 +200,62 @@ const ACTIVITIES: Activity[] = [
 ];
 
 export default function ActivitiesPage() {
+  const [activitiesList, setActivitiesList] = useState<Activity[]>(ACTIVITIES);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchActiveExperiences();
+      if (data && data.length > 0) {
+        const mapped: Activity[] = data.map((exp) => {
+          const existing = ACTIVITIES.find(
+            (a) => a.id === exp.id || a.id === exp.slug || a.category === exp.slug
+          );
+          let category: any = "wildlife";
+          if (
+            ["wildlife", "train", "whales", "culture", "surfing", "trekking", "wellness"].includes(
+              exp.slug
+            )
+          ) {
+            category = exp.slug;
+          } else if (existing) {
+            category = existing.category;
+          }
+
+          return {
+            id: exp.slug || exp.id,
+            category,
+            categoryLabel: existing?.categoryLabel || exp.title,
+            title: existing?.title || exp.title,
+            location: existing?.location || "Sri Lanka Island-Wide",
+            duration: existing?.duration || "Half Day / Flexible",
+            groupSize: existing?.groupSize || "Private / Small Group",
+            difficulty: existing?.difficulty || "Easy",
+            price: existing?.price || 45,
+            pricePer: existing?.pricePer || "per person",
+            image:
+              exp.image ||
+              existing?.image ||
+              "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=900&q=80",
+            description: exp.description || existing?.description || "",
+            inclusions:
+              existing?.inclusions || [
+                "Dedicated Local Guide",
+                "Park / Sanctuary Entry",
+                "Chilled Tropical Water",
+              ],
+            bestSeason: existing?.bestSeason || "Year-Round",
+            rating: existing?.rating || 4.9,
+            reviewCount: existing?.reviewCount || 180,
+            popular: true,
+          };
+        });
+        setActivitiesList(mapped);
+      }
+    }
+    load();
+  }, []);
 
   const categories = [
     { id: "all", label: "All Activities" },
@@ -213,7 +268,7 @@ export default function ActivitiesPage() {
     { id: "wellness", label: "Ayurveda & Spa" },
   ];
 
-  const filteredActivities = ACTIVITIES.filter((act) => {
+  const filteredActivities = activitiesList.filter((act) => {
     const matchesCategory = selectedCategory === "all" || act.category === selectedCategory;
     const matchesQuery =
       act.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
