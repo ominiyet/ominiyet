@@ -35,98 +35,7 @@ interface TrendingSpot {
   badge: string;
 }
 
-const TRENDING_SPOTS: TrendingSpot[] = [
-  {
-    id: "nine-arch",
-    rank: "#01",
-    title: "Demodara Nine Arch Bridge",
-    location: "Ella, Badulla District",
-    category: "Iconic",
-    tagline: "Highland tea train crossing a 100-year-old stone viaduct encircled by emerald jungle.",
-    image: "https://images.unsplash.com/photo-1546853020-ca4909aef454?w=1000&q=80",
-    bestTime: "06:30 AM & 09:15 AM (Morning trains)",
-    crowdLevel: "High",
-    highlights: ["British colonial stone masonry with zero steel", "Jungle café viewing decks", "Walking along active rail tracks"],
-    photoTip: "Position yourself at the northern tea trail slope 15 mins prior to the blue train arrival for the classic curved angle.",
-    viewsThisMonth: "28.4k",
-    badge: "Viral Phenomenon",
-  },
-  {
-    id: "sigiriya-sunrise",
-    rank: "#02",
-    title: "Sigiriya Lion Rock from Pidurangala",
-    location: "Dambulla, Matale District",
-    category: "Adventure",
-    tagline: "Watch dawn break over the prehistoric forest canopy with the royal monolith silhouetted against gold skies.",
-    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1000&q=80",
-    bestTime: "05:15 AM (Hike starts in dark)",
-    crowdLevel: "High",
-    highlights: ["360° panoramic sunrise view", "Ancient reclining Buddha cave", "Unmatched scale of Sigiriya fortress"],
-    photoTip: "Bring a headlamp and wide-angle lens. Sit on the massive flat boulder facing south as the sun crests the eastern horizon.",
-    viewsThisMonth: "34.1k",
-    badge: "Must-Do 2026",
-  },
-  {
-    id: "coconut-tree-hill",
-    rank: "#03",
-    title: "Coconut Tree Hill",
-    location: "Mirissa, Southern Coast",
-    category: "Coastal",
-    tagline: "A dramatic reddish-terracotta headland crowned with towering curved palms meeting crashing turquoise waves.",
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&q=80",
-    bestTime: "05:45 PM (Sunset)",
-    crowdLevel: "Moderate",
-    highlights: ["Dramatic Indian Ocean backdrop", "Gentle ocean breeze", "Short 10-minute walk from Mirissa Beach"],
-    photoTip: "Shoot facing south-west during golden hour; silhouette palm trunks against the orange-pink sunset reflections.",
-    viewsThisMonth: "21.9k",
-    badge: "Top Instagram Spot",
-  },
-  {
-    id: "galle-ramparts",
-    rank: "#04",
-    title: "Galle Fort Lighthouse & Ramparts",
-    location: "Galle, Southern Province",
-    category: "Photography",
-    tagline: "17th-century European ramparts guarding the sea, where crashing monsoon breakers meet white colonial lighthouses.",
-    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1000&q=80",
-    bestTime: "05:00 PM – 06:30 PM",
-    crowdLevel: "Moderate",
-    highlights: ["UNESCO protected living fort", "Flag Rock cliff jumpers", "Chic gelato shops and cobbled Dutch alleys"],
-    photoTip: "Frame the white lighthouse with the leaning coconut trees and ancient coral stone rampart walls at sunset.",
-    viewsThisMonth: "19.5k",
-    badge: "UNESCO Heritage",
-  },
-  {
-    id: "ambuluwawa",
-    rank: "#05",
-    title: "Ambuluwawa Biodiversity Tower",
-    location: "Gampola, Central Province",
-    category: "Adventure",
-    tagline: "Spiral stairway in the clouds reaching into thin air, offering dizzying 360-degree mountain peak vistas.",
-    image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1000&q=80",
-    bestTime: "08:30 AM (Clear morning skies)",
-    crowdLevel: "Moderate",
-    highlights: ["Multi-religious sanctuary", "Spiral climb for adrenaline seekers", "Surreal sci-fi tower aesthetics"],
-    photoTip: "Have a travel partner take an upward-angled shot as you climb the narrowing spiral staircase near the summit.",
-    viewsThisMonth: "23.7k",
-    badge: "Adrenaline Favorite",
-  },
-  {
-    id: "yala-leopard",
-    rank: "#06",
-    title: "Yala National Park Block 1",
-    location: "Ruhuna, Hambantota",
-    category: "Nature",
-    tagline: "The highest leopard density on planet Earth — wild Sri Lankan leopards relaxing atop sun-baked granitic rocks.",
-    image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=1000&q=80",
-    bestTime: "06:00 AM Dawn & 03:30 PM Dusk",
-    crowdLevel: "Moderate",
-    highlights: ["Sri Lankan Leopard (Panthera pardus kotiya)", "Sloth bears & Asian elephants", "Untamed coastal wilderness"],
-    photoTip: "Pack a 300mm+ telephoto zoom. Request an open-top modified 4x4 safari jeep with our experienced wildlife trackers.",
-    viewsThisMonth: "16.8k",
-    badge: "Wild Safari",
-  },
-];
+const TRENDING_SPOTS: TrendingSpot[] = [];
 
 const REASONS_2026 = [
   {
@@ -184,6 +93,8 @@ export default function TrendingPage() {
           };
         });
         setSpotsList(mapped);
+      } else {
+        setSpotsList([]);
       }
     }
     load();
@@ -225,13 +136,15 @@ export default function TrendingPage() {
               <span>Explore Tour Packages</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link
-              href="/book"
-              className="px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-sm sm:text-base backdrop-blur-sm transition-all flex items-center gap-2"
+            <a
+              href="https://wa.me/94706459413?text=Hi%20Ominiyet!%20I'd%20like%20to%20customize%20my%20route%20for%20Sri%20Lanka."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-sm sm:text-base backdrop-blur-sm transition-all flex items-center gap-2 cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-[#FF6500]" />
               <span>Customise My Route</span>
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -284,9 +197,26 @@ export default function TrendingPage() {
           </div>
         </div>
 
-        {/* Spots Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredSpots.map((spot) => (
+        {filteredSpots.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-[#D4DDE5] p-12 text-center max-w-xl mx-auto shadow-sm">
+            <Flame className="w-12 h-12 text-[#FF6500] mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-[#1A1A2E] mb-2">No data available</h3>
+            <p className="text-xs sm:text-sm text-[#5C6B7A] mb-6">
+              Our travel specialists are curating new viral destinations. Contact us directly to tailor your dream island circuit.
+            </p>
+            <a
+              href="https://wa.me/94706459413?text=Hi%20Ominiyet!%20I'd%20like%20to%20customize%20my%20route."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1A7A6E] text-white font-bold text-xs sm:text-sm hover:bg-[#146358] transition-colors cursor-pointer"
+            >
+              <span>Customise My Route on WhatsApp</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredSpots.map((spot) => (
             <div
               key={spot.id}
               className="bg-white rounded-2xl overflow-hidden border border-[#D4DDE5] shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
@@ -363,17 +293,22 @@ export default function TrendingPage() {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
-                  <Link
-                    href={`/book?spot=${spot.id}`}
-                    className="px-4 py-2 rounded-lg bg-[#FF6500] hover:bg-[#e05800] text-white text-xs font-semibold shadow-sm transition-colors"
+                  <a
+                    href={`https://wa.me/94706459413?text=${encodeURIComponent(
+                      `Hi Ominiyet! I'd like to include ${spot.title} in my trip itinerary.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 rounded-lg bg-[#FF6500] hover:bg-[#e05800] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Include in Trip
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
           ))}
         </div>
+      )}
 
         {/* ── Personalized Trip Advice CTA Box ── */}
         <div className="mt-16 bg-gradient-to-r from-[#1A1A2E] to-[#252542] rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">
@@ -391,14 +326,16 @@ export default function TrendingPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href="/book"
-                className="px-6 py-3.5 rounded-xl bg-[#FF6500] hover:bg-[#e05800] text-white font-bold text-sm shadow-lg shadow-[#FF6500]/30 transition-all"
-              >
-                Build My Itinerary Now
-              </Link>
               <a
-                href="https://wa.me/94714911257?text=Hi%20Ominiyet!%20I'd%20love%20to%20plan%20a%20trip%20covering%20the%20trending%202026%20spots."
+                href="https://wa.me/94706459413?text=Hi%20Ominiyet!%20I'd%20like%20to%20build%20my%20Sri%20Lanka%20itinerary%20with%20a%20private%20chauffeur."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3.5 rounded-xl bg-[#FF6500] hover:bg-[#e05800] text-white font-bold text-sm shadow-lg shadow-[#FF6500]/30 transition-all cursor-pointer"
+              >
+                Build My Itinerary on WhatsApp
+              </a>
+              <a
+                href="https://wa.me/94706459413?text=Hi%20Ominiyet!%20I'd%20love%20to%20plan%20a%20trip%20covering%20the%20trending%202026%20spots."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm shadow-lg shadow-[#25D366]/20 transition-all flex items-center gap-2"

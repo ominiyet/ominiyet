@@ -9,6 +9,7 @@ import {
   fetchActiveUnmissableSpots,
   getYouTubeVideoId,
 } from "@/lib/unmissableSpotData";
+import { motion } from "framer-motion";
 
 export default function UnmissableSpotsCarousel() {
   const [spots, setSpots] = useState<SpotItem[]>(DEFAULT_SPOTS);
@@ -64,6 +65,16 @@ export default function UnmissableSpotsCarousel() {
     return () => clearInterval(interval);
   }, [nextSlide, isHovered]);
 
+  if (!spots || spots.length === 0) {
+    return (
+      <section className="w-full bg-white py-12 sm:py-16 lg:py-20 font-sans">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center py-12">
+          <p className="text-sm font-medium text-gray-500">No data available</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       className="w-full bg-white py-12 sm:py-16 lg:py-20 font-sans overflow-hidden"
@@ -116,17 +127,19 @@ export default function UnmissableSpotsCarousel() {
           >
             {spots.map((spot) => {
               const hasVideo = !!getYouTubeVideoId(spot.youtubeVideoUrl);
-              const destinationHref = spot.destinationSlug
-                ? `/destinations/${spot.destinationSlug}`
-                : spot.link || `/destinations`;
+              const destinationHref = spot.destinationId
+                ? `/destinations/${spot.destinationId}`
+                : spot.link || `/destinations/${spot.id}`;
 
               return (
-                <div
+                <motion.div
                   key={spot.id || spot.spotNumber}
                   className="shrink-0"
                   style={{
                     width: `calc(${100 / visibleCount}% - ${((visibleCount - 1) * 20) / visibleCount}px)`,
                   }}
+                  whileHover={{ y: -6 }}
+                  transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 >
                   <Link
                     href={destinationHref}
@@ -185,7 +198,7 @@ export default function UnmissableSpotsCarousel() {
                       </p>
                     </div>
                   </Link>
-                </div>
+                </motion.div>
               );
             })}
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const PHONE = "+94706459413";
 const PHONE_DISPLAY = "+94 70 645 9413";
@@ -56,64 +57,138 @@ export default function ContactFAB() {
   }, [open]);
 
   return (
-      <div ref={ref} className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-3">
+    <div
+      ref={ref}
+      className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-3"
+    >
+      {/* ── Expanded options with AnimatePresence ── */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 15 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            className="flex flex-col items-end gap-2.5"
+          >
+            {/* Label strip */}
+            <p className="text-xs text-white/90 bg-primary/90 shadow-md backdrop-blur-sm px-3 py-1 rounded-full">
+              <i className="fa-solid fa-headset mr-1.5" />
+              Contact us · {PHONE_DISPLAY}
+            </p>
 
-        {/* ── Expanded options ── */}
-        <div
-            className={`
-          flex flex-col items-end gap-2.5
-          transition-all duration-250 ease-out
-          ${open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-4 pointer-events-none"}
-        `}
-        >
-          {/* Label strip */}
-          <p className="text-xs text-white/70 bg-primary/80 backdrop-blur-sm px-2.5 py-1 rounded-full">
-            <i className="fa-solid fa-headset mr-1.5" />
-            Contact us · {PHONE_DISPLAY}
-          </p>
-
-          {OPTIONS.map((opt, i) => (
-              <a
-                  key={opt.key}
-                  href={opt.href}
-                  target={opt.key !== "call" ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  style={{ transitionDelay: open ? `${i * 40}ms` : "0ms" }}
-                  className={`
-              flex items-center gap-3 px-4 py-2.5 rounded-full
-              text-white text-sm font-medium
-              shadow-lg ${opt.bg} ${opt.hoverBg}
-              transition-all duration-200
-              ${open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}
-            `}
+            {OPTIONS.map((opt, i) => (
+              <motion.a
+                key={opt.key}
+                href={opt.href}
+                target={opt.key !== "call" ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{
+                  duration: 0.2,
+                  delay: (OPTIONS.length - 1 - i) * 0.05,
+                }}
+                whileHover={{ scale: 1.06, x: -4 }}
+                whileTap={{ scale: 0.95 }}
+                className={`
+                  flex items-center gap-3 px-4 py-2.5 rounded-full
+                  text-white text-sm font-semibold
+                  shadow-xl ${opt.bg} ${opt.hoverBg}
+                  transition-colors cursor-pointer
+                `}
+                style={{ borderRadius: "50px" }}
               >
                 <i className={`${opt.icon} w-5 text-center text-base`} />
                 {opt.label}
-              </a>
-          ))}
-        </div>
+              </motion.a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-        {/* ── FAB trigger button ── */}
-        <button
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close contact options" : "Contact us"}
-            className={`
-          w-14 h-14 rounded-full shadow-xl
-          flex items-center justify-center
-          transition-all duration-300
-          ${open
-                ? "bg-primary rotate-45"
-                : "bg-warning hover:bg-accent"
-            }
-        `}
+      {/* ── FAB trigger button with Sonar Wave ── */}
+      <div className="relative flex items-center justify-center">
+        {/* Sonar wave ripples (active when FAB is closed) */}
+        {!open && (
+          <>
+            {[0, 1, 2].map((i) => (
+              <motion.span
+                key={`sonar-wave-fill-${i}`}
+                className="absolute inset-0 rounded-full bg-[#FF6500] pointer-events-none"
+                initial={{ scale: 1, opacity: 0.6 }}
+                animate={{
+                  scale: [1, 1.8, 2.4],
+                  opacity: [0.65, 0.2, 0],
+                }}
+                transition={{
+                  duration: 2.4,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                  delay: i * 0.8,
+                }}
+              />
+            ))}
+            {[0, 1].map((i) => (
+              <motion.span
+                key={`sonar-wave-ring-${i}`}
+                className="absolute inset-0 rounded-full border-2 border-[#FF6500] pointer-events-none"
+                initial={{ scale: 1, opacity: 0.8 }}
+                animate={{
+                  scale: [1, 1.65, 2.2],
+                  opacity: [0.8, 0.25, 0],
+                }}
+                transition={{
+                  duration: 2.4,
+                  repeat: Infinity,
+                  ease: "easeOut",
+                  delay: i * 1.2 + 0.4,
+                }}
+              />
+            ))}
+          </>
+        )}
+
+        <motion.button
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close contact options" : "Contact us"}
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: "spring", stiffness: 400, damping: 20 }}
+          className={`
+            relative z-10 w-14 h-14 rounded-full shadow-2xl
+            flex items-center justify-center cursor-pointer
+            transition-colors duration-300
+            ${open ? "bg-primary" : "bg-warning hover:bg-accent"}
+          `}
         >
-          {open ? (
-              <i className="fa-solid fa-xmark text-white text-xl" />
-          ) : (
+          <motion.div
+            animate={{
+              rotate: open ? 135 : [0, -14, 14, -10, 10, -5, 5, 0],
+            }}
+            transition={
+              open
+                ? { duration: 0.25, ease: "easeOut" }
+                : {
+                    rotate: {
+                      repeat: Infinity,
+                      repeatDelay: 3.5,
+                      duration: 1.2,
+                      ease: "easeInOut",
+                    },
+                  }
+            }
+          >
+            {open ? (
+              <i className="fa-solid fa-plus text-white text-xl" />
+            ) : (
               <i className="fa-solid fa-phone text-white text-xl" />
-          )}
-        </button>
+            )}
+          </motion.div>
+        </motion.button>
       </div>
+    </div>
   );
 }

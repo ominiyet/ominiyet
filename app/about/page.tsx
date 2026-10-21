@@ -44,33 +44,17 @@ const VALUES = [
   {
     icon: MessageSquare,
     title: "24/7 Direct Host Access",
-    desc: "From the moment you touch down at CMB Airport until you board your return flight, our host team is reachable in real-time via WhatsApp (+94 71 491 1257) for flight adjustments, restaurant bookings, or medical needs.",
+    desc: "From the moment you touch down at CMB Airport until you board your return flight, our host team is reachable in real-time via WhatsApp (+94 70 645 9413) for flight adjustments, restaurant bookings, or medical needs.",
   },
 ];
 
-const REVIEWS = [
-  {
-    name: "Elena & Marcus Richter",
-    country: "Munich, Germany",
-    text: "Ominiyet turned our 10-day Sri Lanka honeymoon into the most magical trip of our lives. Our chauffeur, Nimal, felt like family within 24 hours. The villa in Unawatuna was peaceful beyond words.",
-    stars: 5,
-    tag: "10-Day Private Tour",
-  },
-  {
-    name: "David & Sarah Chen",
-    country: "Singapore",
-    text: "Booking a private HiAce van for our family of 6 was the best decision we made. Incredible driving along the mountain curves to Ella, and our kids loved the elephant encounters in Udawalawe!",
-    stars: 5,
-    tag: "Family Highland Journey",
-  },
-  {
-    name: "Sophie Laurent",
-    country: "Paris, France",
-    text: "Honest, reliable, and exceptionally polite. They handled our late flight arrival without a hiccup and planned an unforgettable sunrise climb up Sigiriya. Will recommend to everyone visiting Sri Lanka.",
-    stars: 5,
-    tag: "Cultural Triangle & Safari",
-  },
-];
+const REVIEWS: {
+  name: string;
+  country: string;
+  text: string;
+  stars: number;
+  tag: string;
+}[] = [];
 
 export default function AboutPage() {
   return (
@@ -102,7 +86,7 @@ export default function AboutPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href="https://wa.me/94714911257"
+              href="https://wa.me/94706459413"
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm backdrop-blur-sm transition-all flex items-center gap-2"
@@ -230,44 +214,46 @@ export default function AboutPage() {
       </section>
 
       {/* ── Guest Testimonials ── */}
-      <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 pt-20">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-[#FF6500] text-xs sm:text-sm font-bold uppercase tracking-widest block mb-2">
-            Traveller Stories
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E]">
-            Loved by Travellers Worldwide
-          </h2>
-        </div>
+      {REVIEWS.length > 0 && (
+        <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 pt-20">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="text-[#FF6500] text-xs sm:text-sm font-bold uppercase tracking-widest block mb-2">
+              Traveller Stories
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#1A1A2E]">
+              Loved by Travellers Worldwide
+            </h2>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {REVIEWS.map((rev, i) => (
-            <div
-              key={i}
-              className="bg-white p-6 sm:p-8 rounded-3xl border border-[#D4DDE5] shadow-sm flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center gap-1 mb-3">
-                  {[...Array(rev.stars)].map((_, s) => (
-                    <Star key={s} className="w-4 h-4 text-amber-500 fill-amber-500" />
-                  ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {REVIEWS.map((rev, i) => (
+              <div
+                key={i}
+                className="bg-white p-6 sm:p-8 rounded-3xl border border-[#D4DDE5] shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center gap-1 mb-3">
+                    {[...Array(rev.stars)].map((_, s) => (
+                      <Star key={s} className="w-4 h-4 text-amber-500 fill-amber-500" />
+                    ))}
+                  </div>
+                  <span className="inline-block px-2.5 py-1 rounded-full bg-teal-50 text-[#1A7A6E] text-[11px] font-bold mb-4">
+                    {rev.tag}
+                  </span>
+                  <p className="text-xs sm:text-sm text-[#5C6B7A] italic leading-relaxed mb-6">
+                    &ldquo;{rev.text}&rdquo;
+                  </p>
                 </div>
-                <span className="inline-block px-2.5 py-1 rounded-full bg-teal-50 text-[#1A7A6E] text-[11px] font-bold mb-4">
-                  {rev.tag}
-                </span>
-                <p className="text-xs sm:text-sm text-[#5C6B7A] italic leading-relaxed mb-6">
-                  &ldquo;{rev.text}&rdquo;
-                </p>
-              </div>
 
-              <div className="pt-4 border-t border-[#D4DDE5]">
-                <h4 className="font-bold text-sm text-[#1A1A2E]">{rev.name}</h4>
-                <p className="text-xs text-[#5C6B7A]">{rev.country}</p>
+                <div className="pt-4 border-t border-[#D4DDE5]">
+                  <h4 className="font-bold text-sm text-[#1A1A2E]">{rev.name}</h4>
+                  <p className="text-xs text-[#5C6B7A]">{rev.country}</p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── Official Contact & Office Information ── */}
       <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 pt-20">
@@ -304,12 +290,8 @@ export default function AboutPage() {
                 <div className="flex items-center gap-3">
                   <Phone className="w-4 h-4 text-[#FF6500] shrink-0" />
                   <div>
-                    <strong className="mr-2">Host Direct Phone:</strong>
-                    <a href="tel:+94714911257" className="text-[#FF6500] hover:underline font-semibold">
-                      +94 71 491 1257
-                    </a>
-                    <span className="text-[#5C6B7A] mx-2">/</span>
-                    <a href="tel:+94706459413" className="text-[#5C6B7A] hover:underline">
+                    <strong className="mr-2">Direct Phone:</strong>
+                    <a href="tel:+94706459413" className="text-[#FF6500] hover:underline font-semibold">
                       +94 70 645 9413
                     </a>
                   </div>
@@ -341,13 +323,13 @@ export default function AboutPage() {
 
               <div className="pt-2">
                 <a
-                  href="https://wa.me/94714911257?text=Hi%20Ominiyet!%20I'm%20planning%20a%20trip%20to%20Sri%20Lanka%20and%20would%20like%20to%20speak%20with%20you."
+                  href="https://wa.me/94706459413?text=Hi%20Ominiyet!%20I'm%20planning%20a%20trip%20to%20Sri%20Lanka%20and%20would%20like%20to%20speak%20with%20you."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm shadow-lg shadow-[#25D366]/30 transition-all"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>Start WhatsApp Chat (+94 71 491 1257)</span>
+                  <span>Start WhatsApp Chat (+94 70 645 9413)</span>
                 </a>
               </div>
             </div>

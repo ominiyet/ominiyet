@@ -36,6 +36,16 @@ export default function EventsCelebrations() {
     ? getYouTubeVideoId(selectedEvent.youtubeVideoUrl)
     : null;
 
+  if (!items || items.length === 0) {
+    return (
+      <section className="w-full bg-[#1A1A2E] text-white py-14 sm:py-20 lg:py-24 font-sans border-t border-white/10">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center py-12">
+          <p className="text-sm font-medium text-white/60">No data available</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="w-full bg-[#1A1A2E] text-white py-14 sm:py-20 lg:py-24 font-sans border-t border-white/10">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -64,7 +74,7 @@ export default function EventsCelebrations() {
 
         {/* 6 Event Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {items.map((event) => {
+          {items.slice(0, 6).map((event) => {
             const hasVideo = !!getYouTubeVideoId(event.youtubeVideoUrl);
             return (
               <div

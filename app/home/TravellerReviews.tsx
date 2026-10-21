@@ -16,47 +16,7 @@ interface ReviewItem {
   date: string;
 }
 
-const reviews: ReviewItem[] = [
-  {
-    id: "review-1",
-    initial: "S",
-    avatarBg: "bg-[#1A7A6E]",
-    name: "Sarah & James Thornton",
-    country: "United Kingdom",
-    flag: "🇬🇧",
-    quote:
-      "Ominiyet turned our honeymoon into something out of a magazine. Every detail was perfect — from the boutique hotel in Ella to the private sunset beach dinner. Absolutely magical.",
-    packageName: "Romantic Honeymoon Escape",
-    platform: "Google",
-    date: "June 2026",
-  },
-  {
-    id: "review-2",
-    initial: "M",
-    avatarBg: "bg-[#FF6500]",
-    name: "Marco van der Berg",
-    country: "Netherlands",
-    flag: "🇳🇱",
-    quote:
-      "Our driver was knowledgeable, punctual, and felt like a local friend. The 10-day grand tour covered everything and never felt rushed. We'll be back for sure.",
-    packageName: "Complete Sri Lanka Grand Tour",
-    platform: "TripAdvisor",
-    date: "April 2026",
-  },
-  {
-    id: "review-3",
-    initial: "A",
-    avatarBg: "bg-indigo-600",
-    name: "Aisha & Family",
-    country: "United Arab Emirates",
-    flag: "🇦🇪",
-    quote:
-      "Booked the wildlife package for our family of 5. The kids saw leopards, elephants, and crocodiles up close. The safari lodge was stunning. Ominiyet handled absolutely everything.",
-    packageName: "Yala Wildlife Safari",
-    platform: "Google",
-    date: "March 2026",
-  },
-];
+const reviews: ReviewItem[] = [];
 
 const stats = [
   { number: "2,400+", label: "Travellers Hosted" },
@@ -67,6 +27,15 @@ const stats = [
 ];
 
 export default function TravellerReviews() {
+  if (!reviews || reviews.length === 0) {
+    return (
+      <section className="w-full bg-white py-14 sm:py-20 font-sans border-t border-stone-200/70">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center py-12">
+          <p className="text-sm font-medium text-gray-500">No data available</p>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="w-full font-sans">
       {/* Top Stats Banner */}

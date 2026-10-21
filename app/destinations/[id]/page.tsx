@@ -25,7 +25,7 @@ import {
 import {
   DestinationItem,
   DEFAULT_DESTINATIONS,
-  fetchDestinationBySlug,
+  fetchDestinationById,
   fetchActiveDestinations,
   getYouTubeVideoId,
 } from "@/lib/destinationData";
@@ -35,7 +35,7 @@ import {
 } from "../../home/sriLankaDistricts";
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id?: string; slug?: string }>;
 }
 
 function coordsToSvgPoint(lat: number, lng: number): { x: number; y: number } {
@@ -57,7 +57,8 @@ function coordsToSvgPoint(lat: number, lng: number): { x: number; y: number } {
 }
 
 export default function DestinationDetailPage({ params }: PageProps) {
-  const { slug } = use(params);
+  const resolvedParams = use(params);
+  const destinationId = resolvedParams.id || resolvedParams.slug || "";
   const [destination, setDestination] = useState<DestinationItem | null>(null);
   const [allDestinations, setAllDestinations] = useState<DestinationItem[]>(DEFAULT_DESTINATIONS);
   const [loading, setLoading] = useState(true);
@@ -66,17 +67,26 @@ export default function DestinationDetailPage({ params }: PageProps) {
 
   useEffect(() => {
     async function loadData() {
+      if (!destinationId) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       const [dest, all] = await Promise.all([
-        fetchDestinationBySlug(slug),
+        fetchDestinationById(destinationId),
         fetchActiveDestinations(),
       ]);
       setDestination(dest);
       setAllDestinations(all);
       setLoading(false);
+
+      // If accessed via slug or name, replace browser URL with the canonical property ID
+      if (dest && dest.id && destinationId !== dest.id && typeof window !== "undefined") {
+        window.history.replaceState(null, "", `/destinations/${dest.id}`);
+      }
     }
     loadData();
-  }, [slug]);
+  }, [destinationId]);
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -238,91 +248,22 @@ export default function DestinationDetailPage({ params }: PageProps) {
               <span>Inquire with Villa Concierge</span>
             </a>
 
-            <Link
-              href={`/book?destination=${encodeURIComponent(destination.name)}`}
-              className="px-6 py-3 rounded-xl bg-[#FF6500] hover:bg-[#e05800] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg transition-transform hover:scale-102"
+            <a
+              href={`https://wa.me/94706459413?text=${encodeURIComponent(
+                `Hi Ominiyet Villa! I would like to book a private excursion to ${destination.name}.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3 rounded-xl bg-[#FF6500] hover:bg-[#e05800] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg transition-transform hover:scale-102 cursor-pointer"
             >
               <span>Book Excursion</span>
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ── Key Facts Bar (Quick Tourist Essentials) ── */}
-      <section className="bg-white border-b border-gray-200 py-6 px-4 sm:px-8 shadow-xs">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-[#E8F0FE] text-[#1A73E8] shrink-0">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                Location
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#1A1A2E] leading-snug">
-                {destination.locationName || destination.regionLabel}
-              </span>
-            </div>
-          </div>
 
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-[#FFF0E6] text-[#FF6500] shrink-0">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                Best Season
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#1A1A2E] leading-snug">
-                {destination.bestMonths || "Year-Round"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-[#E6F4EA] text-[#137333] shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                Duration
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#1A1A2E] leading-snug">
-                {destination.recommendedDuration || "Full Day"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-[#F3E8FD] text-[#9333EA] shrink-0">
-              <Car className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                From Villa
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#1A1A2E] leading-snug">
-                {destination.distanceFromVilla || "Scenic Chauffeured Trip"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3 col-span-2 sm:col-span-1">
-            <div className="p-2.5 rounded-xl bg-[#FEF7E0] text-[#B06000] shrink-0">
-              <Ticket className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                Foreign Entry
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#1A1A2E] leading-snug line-clamp-2">
-                {destination.ticketInfo ? destination.ticketInfo.split(".")[0] : "Standard Tickets"}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ── Main Content Grid ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-12">
@@ -480,76 +421,7 @@ export default function DestinationDetailPage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* ROW 2: Foreign Tourist Practical Handbook (4-Box Grid) */}
-        <div className="space-y-6">
-          <div>
-            <span className="text-xs font-bold text-[#1A7A6E] uppercase tracking-wider block mb-1">
-              Essential Tourist Knowledge
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1A2E] tracking-tight">
-              Foreign Traveler Practical Guide
-            </h2>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {/* Box 1: Dress Code */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#E8F0FE] text-[#1A73E8] flex items-center justify-center font-bold">
-                👗
-              </div>
-              <h4 className="text-sm font-bold text-[#1A1A2E]">
-                Dress Code & Etiquette
-              </h4>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {destination.dressCode ||
-                  "Dress respectfully when visiting sacred temples. Cover shoulders and knees. Remove shoes and hats at the outer courtyard entrance."}
-              </p>
-            </div>
-
-            {/* Box 2: Entry Tickets & Permits */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FEF7E0] text-[#B06000] flex items-center justify-center font-bold">
-                🎟️
-              </div>
-              <h4 className="text-sm font-bold text-[#1A1A2E]">
-                Tickets & Entry Fees
-              </h4>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {destination.ticketInfo ||
-                  "Foreign tourists require standard entry tickets. International credit cards are accepted at major state heritage sites."}
-              </p>
-            </div>
-
-            {/* Box 3: What to Pack */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#E6F4EA] text-[#137333] flex items-center justify-center font-bold">
-                🎒
-              </div>
-              <h4 className="text-sm font-bold text-[#1A1A2E]">
-                What to Pack & Bring
-              </h4>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {destination.packingTips ||
-                  "Sunscreen, wide-brim sunhat, walking shoes with traction, sunglasses, refillable water bottle, and camera with neck strap."}
-              </p>
-            </div>
-
-            {/* Box 4: Climate & Seasons */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FFF0E6] text-[#FF6500] flex items-center justify-center font-bold">
-                🌤️
-              </div>
-              <h4 className="text-sm font-bold text-[#1A1A2E]">
-                Climate & Best Hours
-              </h4>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                {destination.bestMonths
-                  ? `Best season: ${destination.bestMonths}. Early morning departures (before 7:00 AM) enjoy cooler temperatures and golden lighting.`
-                  : "Enjoy pleasant tropical weather year-round. Morning excursions are ideal."}
-              </p>
-            </div>
-          </div>
-        </div>
 
         {/* ROW 3: Photo Gallery */}
         {galleryList.length > 0 && (
@@ -632,84 +504,25 @@ export default function DestinationDetailPage({ params }: PageProps) {
                 className="px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg transition-transform hover:scale-102"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Book via WhatsApp (+94 0714911257)</span>
+                <span>Book via WhatsApp (+94 70 645 9413)</span>
               </a>
 
-              <Link
-                href={`/book?destination=${encodeURIComponent(destination.name)}`}
-                className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white text-xs sm:text-sm font-bold flex items-center gap-2 backdrop-blur-xs transition-colors"
+              <a
+                href={`https://wa.me/94706459413?text=${encodeURIComponent(
+                  `Hi Ominiyet Villa! I would like to customize a tour package including ${destination.name}.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white text-xs sm:text-sm font-bold flex items-center gap-2 backdrop-blur-xs transition-colors cursor-pointer"
               >
                 <span>Customize Tour Package</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </a>
             </div>
           </div>
         </div>
 
-        {/* ROW 5: Other Finest Places in Sri Lanka */}
-        <div className="space-y-6 pt-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold text-[#1A7A6E] uppercase tracking-wider block mb-1">
-                More Destinations
-              </span>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#1A1A2E]">
-                Explore Other Island Highlights
-              </h3>
-            </div>
-            <Link
-              href="/destinations"
-              className="text-xs sm:text-sm font-semibold text-[#1A7A6E] hover:underline flex items-center gap-1"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {allDestinations
-              .filter((d) => d.slug !== destination.slug)
-              .slice(0, 4)
-              .map((other) => (
-                <Link
-                  key={other.id}
-                  href={`/destinations/${other.slug}`}
-                  className="bg-white rounded-2xl overflow-hidden border border-gray-200 hover:border-[#FF6500] hover:shadow-lg transition-all group flex flex-col"
-                >
-                  <div className="relative h-44 overflow-hidden bg-gray-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={other.imageUrl}
-                      alt={other.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    {other.badge && (
-                      <span className="absolute top-2.5 right-2.5 bg-[#FF6500] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
-                        {other.badge.text}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
-                    <div>
-                      <span className="text-[10px] font-bold text-[#1A7A6E] uppercase tracking-wider block">
-                        {other.tag}
-                      </span>
-                      <h4 className="text-base font-bold text-[#1A1A2E] group-hover:text-[#FF6500] transition-colors">
-                        {other.name}
-                      </h4>
-                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
-                        {other.sub}
-                      </p>
-                    </div>
-                    <span className="text-xs font-semibold text-[#FF6500] flex items-center gap-1 pt-1">
-                      <span>View Full Guide</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-          </div>
-        </div>
       </div>
 
       {/* ── Photo Lightbox Modal ── */}

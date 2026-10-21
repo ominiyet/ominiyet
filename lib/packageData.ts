@@ -3,19 +3,31 @@ export type FilterCategory = "all" | "cultural" | "beach" | "wildlife" | "honeym
 export interface PackageItem {
   id: string;
   slug: string;
-  badge: { text: string; color: "amber" | "teal" | "blue" | "orange" };
+  badge?: { text: string; color: "amber" | "teal" | "purple" | "blue" | "orange" };
   category: FilterCategory;
+  categoryLabel?: string;
   image: string;
   meta: string;
+  days: string;
+  pax?: string;
+  vehicleType?: string;
   title: string;
   inclusions: string[];
   description: string;
+  overview?: string;
   price: string;
   pricePer: string;
   link: string;
+  route?: string;
+  hotels?: string;
   galleryImages?: string;
   youtubeVideoUrl?: string;
   itineraryDetails?: string;
+  itinerary?: { day: number; title: string; desc: string }[];
+  locationName?: string;
+  latitude?: number;
+  longitude?: number;
+  displayOrder?: number;
 }
 
 export function getYouTubeVideoId(url?: string): string | null {
@@ -27,155 +39,222 @@ export function getYouTubeVideoId(url?: string): string | null {
 
 export const DEFAULT_PACKAGES: PackageItem[] = [
   {
-    id: "cultural-triangle",
-    slug: "cultural-triangle",
-    badge: { text: "★ Bestseller", color: "amber" },
+    id: "cultural-triangle-heritage",
+    slug: "cultural-triangle-heritage",
+    badge: { text: "Most Popular", color: "amber" },
     category: "cultural",
-    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=800&q=80",
-    meta: "📅 7D / 6N · 👥 2–12 Pax · 🚗 Private",
-    title: "Cultural Triangle & Hill Country Explorer",
-    inclusions: ["🏨 Hotel", "🍳 Breakfast", "🧭 Guide", "🎟️ Entrances"],
-    description:
-      "Sigiriya Rock, Dambulla Cave Temple, Kandy Temple of the Tooth, scenic train to Ella — the quintessential Sri Lanka journey.",
+    categoryLabel: "Cultural & Heritage",
+    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
+    meta: "7 Days / 6 Nights",
+    days: "7 Days / 6 Nights",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
+    title: "7 Days Cultural Triangle & Royal Heritage",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Airport Reception & Transfers",
+      "Handpicked 4-Star & 5-Star Accommodations with Daily Breakfast",
+      "All Fuel, Highway Tolls & Chauffeur Boarding",
+      "Complimentary Bottled Mineral Water & Cold Towels",
+    ],
+    description: "Immerse yourself in 2,500 years of royal Sinhalese history. From climbing the iconic 5th-century Sigiriya Lion Rock fortress and exploring golden Dambulla Cave Temples to visiting the revered Sacred Tooth Relic in Kandy.",
+    overview: "Immerse yourself in 2,500 years of royal Sinhalese history. From climbing the iconic 5th-century Sigiriya Lion Rock fortress and exploring golden Dambulla Cave Temples to visiting the revered Sacred Tooth Relic in Kandy.",
     price: "$680",
-    pricePer: "/ person",
-    link: "/packages/cultural-triangle",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=kYJvE22gU9s",
-    itineraryDetails: "Day 1: Airport VIP reception & Sigiriya transfer\nDay 2: Morning Sigiriya Rock ascent & Minneriya safari\nDay 3: Dambulla Cave Temple & Kandy Sacred City\nDay 4: Temple of the Tooth & Kandy to Ella Scenic Train\nDay 5: Little Adam's Peak & Nine Arches Bridge\nDay 6: Yala Safari & Galle Fort sunset\nDay 7: Colombo luxury drop-off",
+    pricePer: "per person",
+    link: "/packages#cultural-triangle-heritage",
+    route: "Airport → Sigiriya → Dambulla → Kandy → Nuwara Eliya → Colombo",
+    hotels: "Water Garden Sigiriya / Jetwing Kandy / Grand Hotel Nuwara Eliya",
+    youtubeVideoUrl: "https://www.youtube.com/watch?v=0h5o4y_e6_8",
+    itinerary: [
+      { day: 1, title: "Airport Welcome to Sigiriya", desc: "Warm VIP arrival reception at Bandaranaike International Airport (CMB). Scenic countryside transfer to your boutique lodge." },
+      { day: 2, title: "Sigiriya Lion Fortress & Village Life", desc: "Early morning ascent of Sigiriya Rock Fortress before crowds. Afternoon traditional bullock cart ride and catamaran lake cruise." },
+      { day: 3, title: "Dambulla Caves & Spice Gardens of Matale", desc: "Marvel at ancient Buddhist mural frescoes and 150+ Buddha statues in Dambulla Cave Temple." },
+      { day: 4, title: "Sacred Tooth Relic & Royal Botanical Gardens", desc: "Morning visit to Sri Dalada Maligawa (Temple of the Sacred Tooth). Afternoon stroll in Peradeniya Royal Botanical Gardens." },
+      { day: 5, title: "Scenic Train Ride to Nuwara Eliya", desc: "Board the famous blue highland train through misty emerald tea plantations to 'Little England'." },
+      { day: 6, title: "Ceylon Tea Factory & Gregory Lake", desc: "Handpick fresh tea leaves with local pluckers and enjoy master tea tasting. Leisure afternoon rowing on Lake Gregory." },
+      { day: 7, title: "Scenic Return & Airport Farewell", desc: "Scenic descent past waterfalls with souvenir shopping before seamless drop-off for departure flight." },
+    ],
+    displayOrder: 1,
   },
   {
-    id: "southern-coast",
-    slug: "southern-coast",
-    badge: { text: "Popular", color: "teal" },
+    id: "southern-coast-beaches-galle",
+    slug: "southern-coast-beaches-galle",
+    badge: { text: "Sun & Ocean", color: "teal" },
     category: "beach",
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80",
-    meta: "📅 5D / 4N · 👥 2–8 Pax · 🐋 Whale Watch",
-    title: "Southern Coast & Whale Safari",
-    inclusions: ["🏨 Hotel", "🍳 Breakfast", "🚗 Vehicle", "🐋 Whale"],
-    description:
-      "Galle Fort, Unawatuna, Mirissa whale watching, and Yala National Park — a perfect south-coast loop.",
-    price: "$495",
-    pricePer: "/ person",
-    link: "/packages/southern-coast",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=1F8q2gGzB9o",
-    itineraryDetails: "Day 1: Arrival & transfer to Ominiyet Villa / Galle Fort\nDay 2: Morning Mirissa luxury yacht whale watching & Coconut Tree Hill\nDay 3: Weligama surf session & turtle hatchery visit\nDay 4: Dawn Yala National park leopard tracking\nDay 5: Galle Ramparts shopping & airport departure",
+    categoryLabel: "Beach & Coast",
+    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&q=80",
+    meta: "5 Days / 4 Nights",
+    days: "5 Days / 4 Nights",
+    pax: "2 – 6 Pax (Private)",
+    vehicleType: "Private A/C Sedan or VIP Chauffeur Van",
+    title: "5 Days Southern Coast & Galle Colonial Charms",
+    inclusions: [
+      "Private A/C Vehicle & Dedicated English-speaking Chauffeur",
+      "4 Nights Beachfront Boutique Hotel Accommodations",
+      "Daily International Gourmet Breakfast",
+      "Madu River Mangrove Boat Safari Experience",
+      "Mirissa Whale Watching Cruise Tickets",
+    ],
+    description: "Unwind along golden Indian Ocean palm-fringed coastlines. Discover 17th-century cobblestone Dutch bastions in UNESCO Galle Fort, snorkel turquoise waters in Unawatuna, and embark on thrilling sunrise blue whale watching expeditions in Mirissa.",
+    overview: "Unwind along golden Indian Ocean palm-fringed coastlines. Discover 17th-century cobblestone Dutch bastions in UNESCO Galle Fort, snorkel turquoise waters in Unawatuna, and embark on thrilling sunrise blue whale watching expeditions in Mirissa.",
+    price: "$490",
+    pricePer: "per person",
+    link: "/packages#southern-coast-beaches-galle",
+    route: "Airport → Bentota → Galle Fort → Unawatuna → Mirissa → Airport",
+    hotels: "Ominiyet Villa Unawatuna / Fort Bazaar Galle / Triple O Six Mirissa",
+    youtubeVideoUrl: "https://www.youtube.com/watch?v=0h5o4y_e6_8",
+    displayOrder: 2,
   },
   {
-    id: "honeymoon-escape",
-    slug: "honeymoon-escape",
-    badge: { text: "Honeymoon", color: "teal" },
-    category: "honeymoon",
-    image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80",
-    meta: "📅 6D / 5N · 👥 Couples Only · 💆 Spa Incl.",
-    title: "Romantic Sri Lanka Honeymoon",
-    inclusions: ["🏨 Boutique", "🕯️ Candle Dinner", "💆 Spa", "🚗 Luxury"],
-    description:
-      "Beach villas, couple's spa rituals, sunset boat rides, and private beach dinners — crafted for two.",
-    price: "$820",
-    pricePer: "/ couple",
-    link: "/packages/honeymoon",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=V3sD1XlV7wQ",
-    itineraryDetails: "Day 1: Champagne welcome at Ominiyet Villa\nDay 2: Private couple's Ayurvedic herbal massage & secluded beach picnic\nDay 3: Sunset private catamaran cruise with fresh lobster dinner\nDay 4: Scenic Ella tea valley helicopter or private train transfer\nDay 5: Candlelit dinner by the ocean with live acoustic violinist\nDay 6: Breakfast in bed & chauffeur transfer",
-  },
-  {
-    id: "yala-safari",
-    slug: "yala-safari",
-    badge: { text: "Wildlife", color: "blue" },
+    id: "wildlife-safari-big-four",
+    slug: "wildlife-safari-big-four",
+    badge: { text: "Wild Encounter", color: "orange" },
     category: "wildlife",
-    image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=800&q=80",
-    meta: "📅 4D / 3N · 👥 2–6 Pax · 🦁 Safari Incl.",
-    title: "Yala & Udawalawe Wildlife Safari",
-    inclusions: ["🏕️ Safari Lodge", "🍽️ Full Board", "🚙 Jeep", "🐘 Elephant"],
-    description:
-      "Yala's leopards, Udawalawe's elephant herds, and Bundala's flamingos — three parks in four days.",
-    price: "$420",
-    pricePer: "/ person",
-    link: "/packages/wildlife-safari",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=u3O7F1eM7cM",
-    itineraryDetails: "Day 1: Udawalawe Elephant Transit Home & evening reservoir drive\nDay 2: Full day deep Yala Block 1 & 2 leopard and sloth bear tracking\nDay 3: Bundala wetland bird sanctuary & flamingo lagoons\nDay 4: Morning wildlife safari & return transfer",
-  },
-  {
-    id: "grand-tour",
-    slug: "grand-tour",
-    badge: { text: "Grand Tour", color: "amber" },
-    category: "cultural",
-    image: "https://images.unsplash.com/photo-1546853020-ca4909aef454?w=800&q=80",
-    meta: "📅 10D / 9N · 👥 2–10 Pax · ⭐ Premium",
-    title: "Complete Sri Lanka Grand Tour",
-    inclusions: ["🏨 Hotel", "🍽️ Half Board", "✈️ Transfers", "🧭 Guide"],
-    description:
-      "North to south, ancient to modern — Anuradhapura, Sigiriya, Kandy, Ella, Yala, and Galle in one epic loop.",
-    price: "$1,150",
-    pricePer: "/ person",
-    link: "/packages/grand-tour",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=gT8Z0yP9e7k",
-    itineraryDetails: "Comprehensive 10-day loop covering the UNESCO golden triangle, central mist mountains, wild southern savannahs, and colonial ocean forts.",
-  },
-  {
-    id: "jaffna-discovery",
-    slug: "jaffna-discovery",
-    badge: { text: "New 2026", color: "blue" },
-    category: "adventure",
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
-    meta: "📅 3D / 2N · 👥 2–8 Pax · 🏛️ Heritage",
-    title: "Jaffna & North Sri Lanka Discovery",
-    inclusions: ["🏨 Boutique", "🍳 Breakfast", "🚗 Vehicle", "🏛️ Temples"],
-    description:
-      "Singled out by Travel + Leisure 2026 — Jaffna's unique Tamil culture, ancient temples, and untouched coastline.",
-    price: "$310",
-    pricePer: "/ person",
-    link: "/packages/jaffna-discovery",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=5VjWl-p4Yc4",
-    itineraryDetails: "Explore Nallur Kandaswamy Kovil, Jaffna Dutch Fort, Delft Island wild horses, Casuarina Beach, and authentic northern crab curry feasts.",
+    categoryLabel: "Wildlife Safaris",
+    image: "https://images.unsplash.com/photo-1575550959106-5a7defe28b56?w=1200&q=80",
+    meta: "6 Days / 5 Nights",
+    days: "6 Days / 5 Nights",
+    pax: "2 – 6 Pax (Private)",
+    vehicleType: "Luxury 4x4 Safari Jeep & Chauffeur Van",
+    title: "6 Days Wild Sri Lanka: Leopards, Elephants & Whales",
+    inclusions: [
+      "Private 4x4 Safari Jeeps with Expert Wildlife Trackers",
+      "All Wildlife Park Permits & Conservation Entry Fees",
+      "Luxury Glamping / Boutique Safari Lodge Stays",
+      "All Meals During Safari Days",
+      "Private Chauffeur & Transfers",
+    ],
+    description: "The quintessential adventure for wildlife enthusiasts. Witness herds of wild Asian elephants in Udawalawe, track elusive Sri Lankan leopards in Yala's scrub jungles, and spot the planet's largest mammals in Mirissa.",
+    overview: "The quintessential adventure for wildlife enthusiasts. Witness herds of wild Asian elephants in Udawalawe, track elusive Sri Lankan leopards in Yala's scrub jungles, and spot the planet's largest mammals in Mirissa.",
+    price: "$750",
+    pricePer: "per person",
+    link: "/packages#wildlife-safari-big-four",
+    route: "Airport → Udawalawe → Yala National Park → Mirissa → Airport",
+    hotels: "Cinnamon Wild Yala / Kulu Safari Camps / Grand Udawalawe",
+    youtubeVideoUrl: "https://www.youtube.com/watch?v=0h5o4y_e6_8",
+    displayOrder: 3,
   },
 ];
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082";
 
-export async function fetchActivePackages(): Promise<PackageItem[]> {
+export interface TourCategoryItem {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string;
+  icon?: string;
+  displayOrder?: number;
+}
+
+export const ASSUMED_CATEGORIES: TourCategoryItem[] = [
+  { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+];
+
+export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/public/tour-categories`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        const sortedCats = [...json.data].sort(
+          (a, b) => (a.displayOrder ?? 99) - (b.displayOrder ?? 99)
+        );
+        const apiCats: TourCategoryItem[] = sortedCats.map((c: any) => ({
+          id: c.id,
+          slug: c.slug || c.id,
+          name: c.name,
+          description: c.description,
+          icon: c.icon,
+          displayOrder: c.displayOrder ?? 99,
+        }));
+
+        return [
+          { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+          ...apiCats,
+        ];
+      }
+    }
+  } catch (err) {
+    console.warn("fetchTourCategories: API unreachable.", err);
+  }
+  return [
+    { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+  ];
+}
+
+export async function fetchActivePackages(fallbackToDefault: boolean = false): Promise<PackageItem[]> {
   try {
     const res = await fetch(`${API_BASE}/api/v1/public/packages`, {
       cache: "no-store",
     });
-    if (!res.ok) return DEFAULT_PACKAGES;
-    const json = await res.json();
-    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-      return json.data.map((p: any) => {
-        let cat: FilterCategory = "cultural";
-        const cLower = (p.category || "").toLowerCase();
-        if (["cultural", "beach", "wildlife", "honeymoon", "adventure"].includes(cLower)) {
-          cat = cLower as FilterCategory;
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        if (json.data.length === 0) {
+          return fallbackToDefault ? DEFAULT_PACKAGES : [];
         }
+        return json.data.map((p: any) => {
+          let inclusions: string[] = [];
+          if (p.inclusions) {
+            inclusions = p.inclusions
+              .split("\n")
+              .map((s: string) => s.trim())
+              .filter(Boolean);
+            if (inclusions.length === 1 && inclusions[0].includes(",")) {
+              inclusions = inclusions[0].split(",").map((s: string) => s.trim()).filter(Boolean);
+            }
+          }
 
-        const inclusionsList = (p.inclusions || "")
-          .split(/[,·]+/)
-          .map((s: string) => s.trim())
-          .filter(Boolean);
+          let itinerary: { day: number; title: string; desc: string }[] | undefined = undefined;
+          if (p.itinerary) {
+            try {
+              itinerary = JSON.parse(p.itinerary);
+            } catch {
+              itinerary = undefined;
+            }
+          }
 
-        return {
-          id: p.id,
-          slug: p.slug || p.id,
-          badge: {
-            text: p.badgeText || "Recommended",
-            color: "teal" as const,
-          },
-          category: cat,
-          image: p.imageUrl,
-          meta: p.meta || "Private Itinerary",
-          title: p.title,
-          inclusions: inclusionsList.length > 0 ? inclusionsList : ["Hotel", "Breakfast", "Guide", "Private AC"],
-          description: p.description || "",
-          price: p.price,
-          pricePer: p.pricePer || "/ person",
-          link: `/packages/${p.slug || p.id}`,
-          galleryImages: p.galleryImages,
-          youtubeVideoUrl: p.youtubeVideoUrl,
-          itineraryDetails: p.itineraryDetails,
-        };
-      });
+          const badgeColor =
+            p.badgeColor === "teal" || p.badgeColor === "purple" || p.badgeColor === "blue" || p.badgeColor === "orange"
+              ? p.badgeColor
+              : "amber";
+
+          return {
+            id: p.id,
+            slug: p.slug || p.id,
+            badge: p.badgeText ? { text: p.badgeText, color: badgeColor } : undefined,
+            category: (p.category || "cultural") as FilterCategory,
+            categoryLabel: p.categoryLabel || p.category?.toUpperCase(),
+            image: p.imageUrl || "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
+            meta: p.days || "7 Days / 6 Nights",
+            days: p.days || "7 Days / 6 Nights",
+            pax: p.pax || "2 – 8 Pax (Private)",
+            vehicleType: p.vehicleType || "Private A/C Luxury Van / Chauffeur SUV",
+            title: p.title,
+            inclusions: inclusions.length > 0 ? inclusions : ["Private Luxury Vehicle & English-speaking Chauffeur", "Boutique Accommodations with Breakfast", "All Highway Tolls & Fuel"],
+            description: p.overview || "",
+            overview: p.overview || "",
+            price: p.price ? `$${p.price}` : "",
+            pricePer: p.pricePer || "",
+            link: `/packages#${p.slug || p.id}`,
+            route: p.route,
+            hotels: p.hotels,
+            galleryImages: p.galleryImages,
+            youtubeVideoUrl: p.youtubeVideoUrl,
+            itinerary: itinerary,
+            locationName: p.locationName,
+            latitude: p.latitude,
+            longitude: p.longitude,
+            displayOrder: p.displayOrder,
+          };
+        });
+      }
     }
-    return DEFAULT_PACKAGES;
-  } catch {
-    return DEFAULT_PACKAGES;
+  } catch (err) {
+    console.warn("fetchActivePackages: API unreachable.", err);
   }
+  return fallbackToDefault ? DEFAULT_PACKAGES : [];
 }

@@ -2,19 +2,25 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 
 const NAV_LINKS = [
-  { label: "Destinations", href: "/destinations" },
-  { label: "Trending",     href: "/trending" },
-  { label: "Activities",   href: "/activities" },
-  { label: "Packages",     href: "/packages" },
-  { label: "Vehicles",     href: "/vehicles" },
-  { label: "About",        href: "/about" },
+  { label: "Tour Packages", href: "/packages" },
+  { label: "Rooms",         href: "/rooms" },
+  { label: "Vehicles",      href: "/vehicles" },
+  { label: "Activities",    href: "/activities" },
+  { label: "for Kids",      href: "/for-kids" },
+  { label: "Events",        href: "/events" },
+  { label: "Products",      href: "/products" },
+  { label: "Gallery",       href: "/gallery" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled]     = useState(false);
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -23,114 +29,184 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const onResize = () => { if (window.innerWidth >= 1024) setMobileOpen(false); };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false);
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // After scroll: solid dark bg with shadow
-  // Before scroll: semi-transparent white (alpha 0.3) — slider bleeds through
-  const navBg = scrolled
-    ? "bg-primary shadow-[0_2px_20px_rgba(0,0,0,0.45)]"
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const isHome = pathname === "/";
+
+  // Solid dark on sub-pages or after scroll
+  const navBg = !isHome || scrolled
+    ? "bg-[#1A1A2E]/95 backdrop-blur-md shadow-[0_2px_20px_rgba(0,0,0,0.45)]"
     : "";
 
-  // Text: white at top (readable over slider), white after scroll too
-  const linkColor  = "text-white/85 hover:text-white";
-  const logoColor  = "text-white";
-  const subColor   = "text-white/50";
-  const burgerColor = "bg-white";
-
   return (
-      <nav
-          className={`w-full transition-all duration-300 ease-in-out ${navBg}`}
-          style={
-            !scrolled
-              ? { background: "rgba(255,255,255,0.3)", backdropFilter: "blur(2px)" }
-              : {}
-          }
-      >
-        <div className="max-w-[1400px] mx-auto px-4 lg:px-8 h-[64px] flex items-center justify-between gap-4">
-
-          {/* ── Logo ── */}
+    <motion.nav
+      initial={{ y: -64, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className={`w-full transition-colors duration-300 ease-in-out ${navBg}`}
+      style={
+        isHome && !scrolled
+          ? { background: "rgba(255,255,255,0.3)", backdropFilter: "blur(2px)" }
+          : {}
+      }
+    >
+      <div className="max-w-[1400px] mx-auto px-4 lg:px-8 h-[64px] flex items-center justify-between gap-4">
+        {/* ── Logo ── */}
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.96 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className={`font-bold text-xl tracking-wide leading-none transition-colors duration-300 ${logoColor}`}>
+            <span className="font-bold text-xl tracking-wide leading-none text-white">
               OMINIYET<span className="text-accent">.</span>
             </span>
-            <span className={`text-[10px] font-light tracking-[0.2em] uppercase hidden sm:inline transition-colors duration-300 ${subColor}`}>
+            <span className="text-[10px] font-light tracking-[0.2em] uppercase hidden sm:inline text-white/50">
               Sri Lanka
             </span>
           </Link>
+        </motion.div>
 
-          {/* ── Desktop nav links ── */}
-          <ul className="hidden lg:flex items-center gap-0.5">
-            {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                      href={link.href}
-                      className={`px-3 py-1.5 text-sm rounded transition-colors duration-200 ${linkColor}`}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-            ))}
-          </ul>
-
-          {/* ── Desktop right: CTA ── */}
-          <div className="hidden lg:flex items-center shrink-0">
-            <Link
-                href="/book"
-                className="px-5 py-2 rounded-sm bg-warning hover:bg-accent text-white text-sm font-semibold transition-colors duration-150"
-            >
-              <i className="fa-solid fa-calendar-check mr-2" />
-              Book Now
-            </Link>
-          </div>
-
-          {/* ── Mobile hamburger ── */}
-          <button
-              onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px] rounded focus:outline-none"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          >
-            <span className={`block h-[2px] w-5 transition-all duration-200 ${burgerColor} ${mobileOpen ? "rotate-45 translate-y-[7px]" : ""}`} />
-            <span className={`block h-[2px] w-5 transition-all duration-200 ${burgerColor} ${mobileOpen ? "opacity-0" : ""}`} />
-            <span className={`block h-[2px] w-5 transition-all duration-200 ${burgerColor} ${mobileOpen ? "-rotate-45 -translate-y-[7px]" : ""}`} />
-          </button>
-        </div>
-
-        {/* ── Mobile dropdown ── */}
-        <div
-            className={`
-          lg:hidden bg-primary overflow-hidden
-          transition-all duration-300 ease-in-out
-          ${mobileOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"}
-        `}
+        {/* ── Desktop nav links with Framer Motion sliding pill ── */}
+        <ul
+          className="hidden lg:flex items-center gap-1 xl:gap-2"
+          onMouseLeave={() => setHoveredLink(null)}
         >
-          <ul className="px-4 pt-2 pb-1 flex flex-col">
-            {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
+          {NAV_LINKS.map((link) => {
+            const isActive =
+              pathname === link.href ||
+              (link.href !== "/" && pathname.startsWith(link.href));
+
+            return (
+              <li key={link.href} className="relative">
+                <Link
+                  href={link.href}
+                  onMouseEnter={() => setHoveredLink(link.href)}
+                  className={`relative px-3.5 py-1.5 text-xs xl:text-[13px] font-semibold whitespace-nowrap block transition-colors duration-200 z-10 ${
+                    isActive ? "text-white" : "text-white/80 hover:text-white"
+                  }`}
+                >
+                  {/* Active Selected Pill with 50% border radius capsule */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeNavPill"
+                      className="absolute inset-0 bg-white/20 border border-white/35 shadow-lg backdrop-blur-md -z-10"
+                      style={{ borderRadius: "50px" }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
+
+                  {/* Subtle Hover Pill if not active */}
+                  {!isActive && hoveredLink === link.href && (
+                    <motion.div
+                      layoutId="hoverNavPill"
+                      className="absolute inset-0 bg-white/10 -z-10"
+                      style={{ borderRadius: "50px" }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 35,
+                      }}
+                    />
+                  )}
+
+                  <span className="relative z-10">{link.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+
+
+        {/* ── Mobile hamburger ── */}
+        <button
+          onClick={() => setMobileOpen((v) => !v)}
+          className="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px] rounded focus:outline-none"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        >
+          <span
+            className={`block h-[2px] w-5 bg-white transition-all duration-200 ${
+              mobileOpen ? "rotate-45 translate-y-[7px]" : ""
+            }`}
+          />
+          <span
+            className={`block h-[2px] w-5 bg-white transition-all duration-200 ${
+              mobileOpen ? "opacity-0" : ""
+            }`}
+          />
+          <span
+            className={`block h-[2px] w-5 bg-white transition-all duration-200 ${
+              mobileOpen ? "-rotate-45 -translate-y-[7px]" : ""
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* ── Mobile dropdown with AnimatePresence ── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden bg-[#1A1A2E]/98 backdrop-blur-xl border-t border-white/10 overflow-hidden"
+          >
+            <ul className="px-4 pt-3 pb-2 flex flex-col gap-1">
+              {NAV_LINKS.map((link) => {
+                const isActive =
+                  pathname === link.href ||
+                  (link.href !== "/" && pathname.startsWith(link.href));
+
+                return (
+                  <li key={link.href} className="relative">
+                    <Link
                       href={link.href}
                       onClick={() => setMobileOpen(false)}
-                      className="block px-2 py-3.5 text-white/80 hover:text-white text-sm border-b border-white/5 transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-            ))}
-          </ul>
+                      className={`relative block px-4 py-3 text-sm font-semibold transition-colors ${
+                        isActive
+                          ? "text-white"
+                          : "text-white/80 hover:text-white"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeMobileNavPill"
+                          className="absolute inset-0 bg-white/20 border border-white/30 -z-10"
+                          style={{ borderRadius: "50px" }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 350,
+                            damping: 28,
+                          }}
+                        />
+                      )}
+                      <span className="relative z-10">{link.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
 
-          <div className="px-4 pb-6 pt-4">
-            <Link
-                href="/book"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center gap-2 py-3 rounded-sm bg-warning hover:bg-accent text-white text-sm font-semibold transition-colors"
-            >
-              <i className="fa-solid fa-calendar-check" />
-              Book Now
-            </Link>
-          </div>
-        </div>
-      </nav>
+
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.nav>
   );
 }

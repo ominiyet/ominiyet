@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   Calendar,
   Compass,
   ArrowRight,
   Sparkles,
-  Search,
   Play,
   Clock,
   Car,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import {
   DestinationItem,
@@ -24,119 +25,101 @@ type RegionFilter = "all" | "cultural" | "hills" | "south" | "wildlife" | "east"
 export default function DestinationsPage() {
   const [destinations, setDestinations] = useState<DestinationItem[]>(DEFAULT_DESTINATIONS);
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const scrollTabs = (direction: "left" | "right") => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = 200;
+      scrollContainerRef.current.scrollBy({
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
+      });
+    }
+  };
 
   useEffect(() => {
     async function load() {
       const data = await fetchActiveDestinations();
-      if (data && data.length > 0) {
-        setDestinations(data);
-      }
+      setDestinations(data || []);
     }
     load();
   }, []);
 
+  const categories: { id: RegionFilter; label: string }[] = [
+    { id: "all", label: "All Destinations" },
+    { id: "cultural", label: "Cultural Triangle" },
+    { id: "hills", label: "Hill Country" },
+    { id: "south", label: "Southern Coast" },
+    { id: "wildlife", label: "Wildlife & Safaris" },
+    { id: "east", label: "Eastern Coast" },
+  ];
+
   const filtered = destinations.filter((d) => {
-    const matchesRegion =
+    return (
       selectedRegion === "all" ||
-      d.region.toLowerCase().includes(selectedRegion.toLowerCase());
-    const query = searchQuery.toLowerCase();
-    const matchesSearch =
-      !searchQuery ||
-      d.name.toLowerCase().includes(query) ||
-      (d.sub && d.sub.toLowerCase().includes(query)) ||
-      (d.tag && d.tag.toLowerCase().includes(query)) ||
-      (d.highlights && d.highlights.toLowerCase().includes(query));
-    return matchesRegion && matchesSearch;
+      d.region.toLowerCase().includes(selectedRegion.toLowerCase())
+    );
   });
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#1A1A2E] font-sans">
-      {/* ── Page Hero Header ── */}
-      <section className="relative pt-32 pb-20 px-6 sm:px-10 lg:px-16 bg-[#1A1A2E] text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-25">
-          <img
-            src="https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1600&q=80"
-            alt="Sri Lanka Destinations"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A2E] via-[#1A1A2E]/80 to-transparent" />
-        </div>
+    <div className="min-h-screen bg-[#FDFBF7] text-[#1A1A2E] font-sans pb-24 pt-24 sm:pt-28">
+      {/* ── Category Pill Filter Navigation ── */}
+      <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+        <div className="relative flex items-center">
+          {/* Left Slide Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollTabs("left")}
+            aria-label="Slide categories left"
+            className="absolute left-1 sm:left-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
 
-        <div className="relative max-w-5xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#FF6500]/20 text-[#FF6500] border border-[#FF6500]/30 tracking-wider uppercase">
-            <Compass className="w-3.5 h-3.5" />
-            <span>Curated Island Guide 2026</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
-            Explore Sri Lanka&apos;s Iconic Destinations
-          </h1>
-
-          <p className="text-white/70 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            From mist-crowned royal fortresses and emerald tea hills to sun-soaked coral beaches and untamed leopard safaris — explore the finest wonder spots of the teardrop isle.
-          </p>
-
-          {/* Search bar inside hero */}
-          <div className="pt-4 max-w-md mx-auto">
-            <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50" />
-              <input
-                type="text"
-                placeholder="Search Sigiriya, Ella, Galle, Yala..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder-white/50 text-xs sm:text-sm border border-white/20 focus:border-[#FF6500] focus:outline-none transition-all backdrop-blur-md"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Region Filter Tabs ── */}
-      <section className="sticky top-[72px] sm:top-[80px] z-20 bg-white/95 backdrop-blur-md border-b border-[#D4DDE5] shadow-xs px-4 sm:px-8 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 overflow-x-auto scrollbar-hide">
-          <div className="flex items-center gap-1.5 shrink-0">
-            {(
-              [
-                { id: "all", label: "All Destinations" },
-                { id: "cultural", label: "Cultural Triangle" },
-                { id: "hills", label: "Hill Country" },
-                { id: "south", label: "Southern Coast" },
-                { id: "wildlife", label: "Wildlife & Safaris" },
-                { id: "east", label: "Eastern Coast" },
-              ] as const
-            ).map((tab) => (
+          {/* Scrollable Tabs */}
+          <div
+            ref={scrollContainerRef}
+            className="w-full bg-white rounded-2xl md:rounded-full p-1.5 sm:p-2 shadow-sm border border-gray-200/80 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth px-11 sm:px-12"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
+            {categories.map((cat) => (
               <button
-                key={tab.id}
-                onClick={() => setSelectedRegion(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                  selectedRegion === tab.id
-                    ? "bg-[#FF6500] text-white shadow-sm"
-                    : "text-[#5C6B7A] hover:text-[#1A1A2E] hover:bg-[#F7F3ED]"
+                key={cat.id}
+                onClick={() => setSelectedRegion(cat.id)}
+                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  selectedRegion === cat.id
+                    ? "bg-[#1A7A6E] text-white shadow-md shadow-[#1A7A6E]/20"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/70"
                 }`}
+                style={{ borderRadius: "9999px" }}
               >
-                {tab.label}
+                {cat.label}
               </button>
             ))}
           </div>
 
-          <span className="text-xs text-[#5C6B7A] hidden md:inline shrink-0 font-medium">
-            Showing {filtered.length} locations
-          </span>
+          {/* Right Slide Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollTabs("right")}
+            aria-label="Slide categories right"
+            className="absolute right-1 sm:right-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
-      </section>
+      </div>
 
       {/* ── Destinations Cards Grid ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 py-12">
+      <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 mt-12 sm:mt-16">
         {filtered.length === 0 ? (
           <div className="text-center py-16 space-y-3">
             <Compass className="w-10 h-10 text-[#5C6B7A] mx-auto opacity-50" />
             <h3 className="text-base font-semibold text-[#1A1A2E]">
-              No destinations match your search
+              No data available
             </h3>
             <p className="text-xs text-[#5C6B7A]">
-              Try searching for &quot;Sigiriya&quot;, &quot;Ella&quot;, or select another region filter.
+              Select another region filter above to explore Sri Lanka&apos;s iconic wonder spots.
             </p>
           </div>
         ) : (
@@ -154,7 +137,7 @@ export default function DestinationsPage() {
                 >
                   {/* Image Container with Badges */}
                   <Link
-                    href={`/destinations/${dest.slug}`}
+                    href={`/destinations/${dest.id}`}
                     className="relative h-60 overflow-hidden block"
                   >
                     <img
@@ -208,7 +191,7 @@ export default function DestinationsPage() {
                         )}
                       </div>
 
-                      <Link href={`/destinations/${dest.slug}`}>
+                      <Link href={`/destinations/${dest.id}`}>
                         <h3 className="text-xl font-bold text-[#1A1A2E] group-hover:text-[#FF6500] transition-colors leading-snug">
                           {dest.name}
                         </h3>
@@ -247,7 +230,7 @@ export default function DestinationsPage() {
                       )}
 
                       <Link
-                        href={`/destinations/${dest.slug}`}
+                        href={`/destinations/${dest.id}`}
                         className="px-3.5 py-1.5 rounded-lg bg-[#1A1A2E] hover:bg-[#FF6500] text-white text-xs font-semibold transition-colors flex items-center gap-1"
                       >
                         <span>Full Guide</span>
@@ -288,7 +271,7 @@ export default function DestinationsPage() {
               rel="noreferrer"
               className="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold backdrop-blur-xs transition-all"
             >
-              Chat on WhatsApp (+94 0714911257)
+              Chat on WhatsApp (+94 70 645 9413)
             </a>
           </div>
         </div>

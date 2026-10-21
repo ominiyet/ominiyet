@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   sriLankaDistricts,
   sriLankaViewBox,
@@ -18,133 +19,13 @@ export interface WhyReasonItem {
   latitude?: number;
   longitude?: number;
   imageUrl?: string;
+  videoUrl?: string;
   galleryImages?: string;
   bestTimeToVisit?: string;
   displayOrder?: number;
 }
 
-const DEFAULT_REASONS: WhyReasonItem[] = [
-  {
-    id: "default-1",
-    icon: "🏆",
-    title: "Travel + Leisure Top 50 – 2026",
-    badge: "Global Recognition",
-    shortDescription:
-      "Sri Lanka earned a coveted spot in Travel + Leisure's 50 Best Places 2026, celebrated for heritage, wildlife, and warm hospitality.",
-    fullDescription:
-      "Global tastemakers, world explorers, and luxury travel publications have recognized Sri Lanka as one of the planet's must-visit destinations for 2026. The teardrop island packs a dramatic variety of experiences within gentle driving distances—from misty high-altitude tea plantations and centuries-old colonial fortresses to UNESCO biosphere reserves and pristine golden ocean shores.",
-    propertyDetails:
-      "At Ominiyet Villa, we curate private door-to-door island discovery experiences with executive chauffeur-driven vehicles, customized tea factory tastings, and bespoke concierge itineraries tailored to your pace.",
-    locationName: "Central Highlands & Cultural Triangle",
-    latitude: 7.2906,
-    longitude: 80.6337,
-    imageUrl:
-      "https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80",
-    galleryImages:
-      "https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80,https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80",
-    bestTimeToVisit: "Year-Round",
-  },
-  {
-    id: "default-2",
-    icon: "🐋",
-    title: "Blue Whale Season: Nov – Apr",
-    badge: "Ocean Marvel",
-    shortDescription:
-      "Mirissa is home to the world's largest congregation of blue whales. Book early — a once-in-a-lifetime ocean encounter.",
-    fullDescription:
-      "Just a few nautical miles off the southern coastline of Mirissa lies the Dondra Submarine Trench—a nutrient-rich continental shelf drop where majestic Blue Whales, Sperm Whales, Bryde's Whales, and acrobatic spinner dolphins migrate in spectacular numbers between November and April.",
-    propertyDetails:
-      "Ominiyet Villa arranges private yacht charters and intimate eco-conscious catamaran expeditions guided by marine naturalists. Sunrise departures include private transfer and gourmet chef-prepared breakfast boxes.",
-    locationName: "Mirissa Coastline, Southern Province",
-    latitude: 5.9496,
-    longitude: 80.455,
-    imageUrl:
-      "https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=1200&q=80",
-    galleryImages:
-      "https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=1200&q=80,https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1200&q=80",
-    bestTimeToVisit: "November – April",
-  },
-  {
-    id: "default-3",
-    icon: "🎪",
-    title: "Kandy Esala Perahera Festival",
-    badge: "Cultural Grandeur",
-    shortDescription:
-      "Every July–August, Kandy hosts one of Asia's grandest festivals — decorated elephants, fire-dancers, and sacred relics.",
-    fullDescription:
-      "For ten consecutive nights every summer, the sacred hill capital of Kandy comes alive with Asia's oldest and most dazzling religious pageant. Honoring the Sacred Tooth Relic of the Buddha, the parade features hundreds of traditional Kandyan drummers, fire-spinners, whip-crackers, and grand caparisoned tuskers marching under glowing torchlight.",
-    propertyDetails:
-      "Guests of Ominiyet Villa enjoy reserved VIP balcony seating along the procession route, accompanied by licensed cultural historians and roundtrip luxury private transfer.",
-    locationName: "Temple of the Sacred Tooth Relic, Kandy",
-    latitude: 7.2936,
-    longitude: 80.6413,
-    imageUrl:
-      "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
-    galleryImages:
-      "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80,https://cdn.getyourguide.com/image/format=auto%2Cfit=crop%2Cgravity=auto%2Cquality=60%2Cwidth=400%2Cheight=265%2Cdpr=2/tour_img/4bf6462eb7c4ce946b194a1bb4339daa8fa16888d6a9bd6bfdf643249199373b.jpg",
-    bestTimeToVisit: "July – August",
-  },
-  {
-    id: "default-4",
-    icon: "🌿",
-    title: "8 UNESCO Heritage Sites",
-    badge: "Ancient Wonders",
-    shortDescription:
-      "No island on earth packs in 8 UNESCO World Heritage Sites — from Sigiriya to Sinharaja Rainforest — all in one journey.",
-    fullDescription:
-      "Few places on Earth offer such density of human achievement and natural wonder. Sri Lanka is home to 8 official UNESCO World Heritage treasures: the 5th-century Sigiriya Citadel, Sacred Anuradhapura, medieval Polonnaruwa, the Cave Temples of Dambulla, Old Dutch Fort of Galle, Kandy City, the ancient Sinharaja Rain Forest, and the Central Highlands.",
-    propertyDetails:
-      "We provide VIP fast-track tickets, dedicated private archaeologist guides, and luxury air-conditioned fleet transfers so you explore these timeless wonders in utmost comfort.",
-    locationName: "Cultural Triangle & Sinharaja",
-    latitude: 7.957,
-    longitude: 80.7603,
-    imageUrl:
-      "https://srilankatravellife.com/wp-content/uploads/2025/11/Sigiriya_Rock_fortress.webp",
-    galleryImages:
-      "https://srilankatravellife.com/wp-content/uploads/2025/11/Sigiriya_Rock_fortress.webp,https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80",
-    bestTimeToVisit: "Year-Round",
-  },
-  {
-    id: "default-5",
-    icon: "🦁",
-    title: "World's Highest Leopard Density",
-    badge: "Wild Safari",
-    shortDescription:
-      "Yala National Park holds the planet's densest population of wild leopards, plus elephants, crocs, and 200 bird species.",
-    fullDescription:
-      "Yala's Block 1 is the undisputed kingdom of the Sri Lankan Leopard (Panthera pardus kotiya). Thanks to its apex predator status on the island, leopards here are bold and frequently seen lounging atop giant granite boulders. The reserve also teems with sloth bears, herds of wild elephants, mugger crocodiles, and colorful hornbills.",
-    propertyDetails:
-      "Ominiyet Villa arranges customized open-air 4x4 safari jeeps with veteran wildlife trackers, high-powered optics, chilled refreshments, and dawn/dusk game drive schedules.",
-    locationName: "Yala National Park (Block 1), Ruhuna",
-    latitude: 6.3703,
-    longitude: 81.5176,
-    imageUrl:
-      "https://images.unsplash.com/photo-1534188753412-3e26d0d618d6?w=1200&q=80",
-    galleryImages:
-      "https://images.unsplash.com/photo-1534188753412-3e26d0d618d6?w=1200&q=80,https://images.unsplash.com/photo-1549366021-9f761d450615?w=1200&q=80",
-    bestTimeToVisit: "February – October",
-  },
-  {
-    id: "default-6",
-    icon: "✈️",
-    title: "Easy to Reach from Everywhere",
-    badge: "Island Connectivity",
-    shortDescription:
-      "Direct flights from Dubai (4h), Singapore (5.5h), London (10.5h). Colombo's Bandaranaike Airport is a well-connected hub.",
-    fullDescription:
-      "Strategically positioned at the crossroads of maritime and air routes, Sri Lanka connects seamlessly to the entire globe. Colombo's Bandaranaike International Airport (CMB) welcomes non-stop flights from Europe, the Middle East, Southeast Asia, Australia, and India, with swift express highway transit across the island.",
-    propertyDetails:
-      "Our concierge provides VIP tarmac greeting, expedited customs & baggage assistance, and immediate executive chauffeur transfer directly to Ominiyet Villa.",
-    locationName: "Bandaranaike International Airport (CMB) / Colombo",
-    latitude: 7.1808,
-    longitude: 79.8841,
-    imageUrl:
-      "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80",
-    galleryImages:
-      "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80,https://images.unsplash.com/photo-1506015391300-4802dc74de2e?w=1200&q=80",
-    bestTimeToVisit: "All Year Round",
-  },
-];
+const DEFAULT_REASONS: WhyReasonItem[] = [];
 
 /**
  * Mathematically projects Sri Lanka (latitude, longitude) coordinates to
@@ -173,6 +54,7 @@ export default function WhySriLanka() {
   const [items, setItems] = useState<WhyReasonItem[]>(DEFAULT_REASONS);
   const [selectedItem, setSelectedItem] = useState<WhyReasonItem | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [activeMediaType, setActiveMediaType] = useState<"video" | "image">("image");
 
   // Fetch dynamic items from backend API
   useEffect(() => {
@@ -196,6 +78,7 @@ export default function WhySriLanka() {
             latitude: d.latitude,
             longitude: d.longitude,
             imageUrl: d.imageUrl,
+            videoUrl: d.videoUrl,
             galleryImages: d.galleryImages,
             bestTimeToVisit: d.bestTimeToVisit,
             displayOrder: d.displayOrder,
@@ -212,11 +95,23 @@ export default function WhySriLanka() {
   const openModal = (item: WhyReasonItem) => {
     setSelectedItem(item);
     setActiveImageIndex(0);
+    // If destination has a video, start on video view by default
+    setActiveMediaType(item.videoUrl ? "video" : "image");
   };
 
   const closeModal = () => {
     setSelectedItem(null);
   };
+
+  if (!items || items.length === 0) {
+    return (
+      <section className="w-full bg-white py-12 sm:py-16 lg:py-20 font-sans">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center py-12">
+          <p className="text-sm font-medium text-gray-500">No data available</p>
+        </div>
+      </section>
+    );
+  }
 
   // Parse gallery images for the selected item
   const galleryList: string[] = selectedItem
@@ -256,18 +151,23 @@ export default function WhySriLanka() {
 
         {/* 6 Reasons Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {items.map((item) => (
-            <div
+          {items.map((item, idx) => (
+            <motion.div
               key={item.title}
               onClick={() => openModal(item)}
               role="button"
               tabIndex={0}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              whileHover={{ y: -6, scale: 1.01 }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   openModal(item);
                 }
               }}
-              className="bg-[#F6F3EC] border border-[#E9E3D5] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-[#1A7A6E]/50 group cursor-pointer text-left select-none relative overflow-hidden"
+              className="bg-[#F6F3EC] border border-[#E9E3D5] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-shadow duration-300 hover:shadow-xl hover:border-[#1A7A6E]/50 group cursor-pointer text-left select-none relative overflow-hidden"
             >
               <div className="flex items-start gap-4">
                 {/* Icon */}
@@ -281,6 +181,14 @@ export default function WhySriLanka() {
                     <h3 className="text-sm sm:text-base font-bold text-[#1A1A2E] leading-snug group-hover:text-[#1A7A6E] transition-colors">
                       {item.title}
                     </h3>
+                    {item.videoUrl && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0FE] text-[#1A73E8] border border-[#D2E3FC]">
+                        <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <span>Video</span>
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed line-clamp-3">
                     {item.shortDescription}
@@ -300,24 +208,42 @@ export default function WhySriLanka() {
                   </span>
                 )}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
 
       {/* ── RICH POPUP MODAL WITH SRI LANKA MAP, GALLERY & PROPERTY DETAILS ── */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
-          onClick={closeModal}
-        >
-          <div
-            className="bg-white rounded-3xl w-full max-w-4xl overflow-hidden shadow-2xl border border-gray-100 my-auto animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {selectedItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md overflow-y-auto"
+            onClick={closeModal}
           >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 15 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 15 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              className="bg-white rounded-3xl w-full max-w-4xl overflow-hidden shadow-2xl border border-gray-100 my-auto flex flex-col max-h-[92vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
             {/* Modal Hero Banner */}
-            <div className="relative h-64 sm:h-72 w-full bg-[#1A1A2E] shrink-0 overflow-hidden">
-              {galleryList.length > 0 ? (
+            <div className="relative h-64 sm:h-80 w-full bg-[#1A1A2E] shrink-0 overflow-hidden">
+              {activeMediaType === "video" && selectedItem.videoUrl ? (
+                <video
+                  key={selectedItem.videoUrl}
+                  src={selectedItem.videoUrl}
+                  controls
+                  autoPlay
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : galleryList.length > 0 ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={galleryList[activeImageIndex] || galleryList[0]}
@@ -328,51 +254,79 @@ export default function WhySriLanka() {
                 <div className="w-full h-full bg-gradient-to-r from-[#1A7A6E] to-[#1A1A2E]" />
               )}
 
-              {/* Gradient Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-
               {/* Close Button */}
               <button
                 onClick={closeModal}
-                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition-all cursor-pointer hover:rotate-90 duration-200"
+                className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur-md transition-all cursor-pointer hover:rotate-90 duration-200 shadow-md"
                 aria-label="Close modal"
               >
                 ✕
               </button>
 
-              {/* Floating Content Over Hero */}
-              <div className="absolute bottom-4 left-4 sm:left-8 right-4 sm:right-8 text-white">
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="text-3xl sm:text-4xl">{selectedItem.icon}</span>
-                  {selectedItem.badge && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#FF6500] text-white shadow-md">
-                      {selectedItem.badge}
-                    </span>
-                  )}
-                  {selectedItem.bestTimeToVisit && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/20 backdrop-blur-md text-white border border-white/30">
-                      Season: {selectedItem.bestTimeToVisit}
-                    </span>
-                  )}
+              {/* Gradient Overlays (when image mode) */}
+              {activeMediaType === "image" && (
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none"></div>
+              )}
+
+              {/* Floating Content Over Hero (when image mode) */}
+              {activeMediaType === "image" && (
+                <div className="absolute bottom-4 left-4 sm:left-8 right-4 sm:right-8 text-white pointer-events-none">
+                  <div className="flex items-center gap-2 mb-2 flex-wrap">
+                    <span className="text-3xl sm:text-4xl">{selectedItem.icon}</span>
+                    {selectedItem.badge && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#FF6500] text-white shadow-md">
+                        {selectedItem.badge}
+                      </span>
+                    )}
+                    {selectedItem.bestTimeToVisit && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/20 backdrop-blur-md text-white border border-white/30">
+                        Season: {selectedItem.bestTimeToVisit}
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
+                    {selectedItem.title}
+                  </h2>
                 </div>
-                <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
-                  {selectedItem.title}
-                </h2>
-              </div>
+              )}
             </div>
 
-            {/* Thumbnail Row if Multiple Images */}
-            {galleryList.length > 1 && (
+            {/* Media Row (Video & Multi-Image Gallery Thumbnails) */}
+            {(selectedItem.videoUrl || galleryList.length > 1) && (
               <div className="px-4 sm:px-8 py-2.5 bg-[#FAF8F5] border-b border-gray-200 flex items-center gap-2 overflow-x-auto shrink-0">
                 <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1">
-                  Photos:
+                  Media:
                 </span>
+
+                {/* Video Option */}
+                {selectedItem.videoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveMediaType("video")}
+                    className={`relative h-10 px-3.5 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer flex items-center gap-1.5 font-bold text-xs ${
+                      activeMediaType === "video"
+                        ? "border-[#FF6500] bg-[#FF6500] text-white shadow-md scale-105"
+                        : "border-gray-200 bg-white text-[#202124] hover:border-gray-400"
+                    }`}
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <span>Highlight Video</span>
+                  </button>
+                )}
+
+                {/* Photo Thumbnails */}
                 {galleryList.map((img, idx) => (
                   <button
                     key={img + idx}
-                    onClick={() => setActiveImageIndex(idx)}
+                    type="button"
+                    onClick={() => {
+                      setActiveMediaType("image");
+                      setActiveImageIndex(idx);
+                    }}
                     className={`relative w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                      activeImageIndex === idx
+                      activeMediaType === "image" && activeImageIndex === idx
                         ? "border-[#FF6500] scale-105 shadow-md"
                         : "border-transparent opacity-60 hover:opacity-100"
                     }`}
@@ -577,9 +531,10 @@ export default function WhySriLanka() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
-    </section>
+    </AnimatePresence>
+  </section>
   );
 }
