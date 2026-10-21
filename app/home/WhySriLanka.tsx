@@ -63,9 +63,12 @@ export default function WhySriLanka() {
         const res = await fetch("http://localhost:8082/api/v1/public/why-sri-lanka", {
           cache: "no-store",
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setItems([]);
+          return;
+        }
         const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data)) {
           const mapped: WhyReasonItem[] = json.data.map((d: any) => ({
             id: d.id,
             icon: d.icon || "🏆",
@@ -84,9 +87,11 @@ export default function WhySriLanka() {
             displayOrder: d.displayOrder,
           }));
           setItems(mapped);
+        } else {
+          setItems([]);
         }
       } catch {
-        // Graceful fallback to default curated reasons
+        setItems([]);
       }
     }
     loadWhyReasons();

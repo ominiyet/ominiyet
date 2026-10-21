@@ -13,21 +13,18 @@ import {
 } from "lucide-react";
 import {
   EventItem,
-  DEFAULT_EVENTS,
   fetchActiveEvents,
   getYouTubeVideoId,
 } from "@/lib/eventData";
 
 export default function EventsCelebrations() {
-  const [items, setItems] = useState<EventItem[]>(DEFAULT_EVENTS);
+  const [items, setItems] = useState<EventItem[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   useEffect(() => {
     async function load() {
       const data = await fetchActiveEvents();
-      if (data && data.length > 0) {
-        setItems(data);
-      }
+      setItems(data || []);
     }
     load();
   }, []);

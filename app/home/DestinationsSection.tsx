@@ -5,14 +5,13 @@ import Link from "next/link";
 import { ArrowRight, Play, ChevronDown, ChevronUp } from "lucide-react";
 import {
   DestinationItem,
-  DEFAULT_DESTINATIONS,
   fetchActiveDestinations,
   getYouTubeVideoId,
 } from "@/lib/destinationData";
 import { motion } from "framer-motion";
 
 export default function DestinationsSection() {
-  const [items, setItems] = useState<DestinationItem[]>(DEFAULT_DESTINATIONS);
+  const [items, setItems] = useState<DestinationItem[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(3);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -20,9 +19,7 @@ export default function DestinationsSection() {
     async function load() {
       try {
         const data = await fetchActiveDestinations();
-        if (data && data.length > 0) {
-          setItems(data);
-        }
+        setItems(data || []);
       } catch (err) {
         console.error("Error loading destinations from API:", err);
       } finally {

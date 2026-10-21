@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import {
   DestinationItem,
-  DEFAULT_DESTINATIONS,
   fetchDestinationById,
   fetchActiveDestinations,
   getYouTubeVideoId,
@@ -60,7 +59,7 @@ export default function DestinationDetailPage({ params }: PageProps) {
   const resolvedParams = use(params);
   const destinationId = resolvedParams.id || resolvedParams.slug || "";
   const [destination, setDestination] = useState<DestinationItem | null>(null);
-  const [allDestinations, setAllDestinations] = useState<DestinationItem[]>(DEFAULT_DESTINATIONS);
+  const [allDestinations, setAllDestinations] = useState<DestinationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);

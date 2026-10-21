@@ -5,25 +5,22 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import {
   SpotItem,
-  DEFAULT_SPOTS,
   fetchActiveUnmissableSpots,
   getYouTubeVideoId,
 } from "@/lib/unmissableSpotData";
 import { motion } from "framer-motion";
 
 export default function UnmissableSpotsCarousel() {
-  const [spots, setSpots] = useState<SpotItem[]>(DEFAULT_SPOTS);
+  const [spots, setSpots] = useState<SpotItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4);
 
-  // Fetch active spots from API with fallback
+  // Fetch active spots from API
   useEffect(() => {
     async function load() {
       const data = await fetchActiveUnmissableSpots();
-      if (data && data.length > 0) {
-        setSpots(data);
-      }
+      setSpots(data || []);
     }
     load();
   }, []);

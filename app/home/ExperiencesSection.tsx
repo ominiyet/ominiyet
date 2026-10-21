@@ -166,107 +166,10 @@ const DEFAULT_ACTIVITY_PRESETS: Record<string, Partial<ActivityCardData>> = {
   },
 };
 
-const INITIAL_FALLBACK_EXPERIENCES: ExperienceItem[] = [
-  {
-    id: "wildlife-safari",
-    slug: "wildlife-safari",
-    icon: "🦁",
-    title: "Wildlife Safari",
-    description: "Leopards, elephants, and sloth bears in Yala, Udawalawe, and Minneriya national parks.",
-    badge: "8 safari packages available",
-    image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=1000&q=80",
-    link: "/activities?category=wildlife",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=u3O7F1eM7cM",
-    details: "Sri Lanka ranks among the greatest wildlife hotspots in Asia. Yala boasts the highest leopard density in the world, while Udawalawe and Minneriya offer guaranteed encounters with wild elephants.",
-  },
-  {
-    id: "scenic-train-journeys",
-    slug: "scenic-train-journeys",
-    icon: "🚂",
-    title: "Scenic Train Journeys",
-    description: "The Kandy to Ella railway — voted one of the world's most beautiful train rides through mist-covered tea gardens.",
-    badge: "Included in 6 packages",
-    image: "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?w=1000&q=80",
-    link: "/activities?category=train",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=gT8Z0yP9e7k",
-    details: "The legendary blue train winding through mountains, crossing the Nine Arch Bridge, and gliding past waterfall cascades.",
-  },
-  {
-    id: "whale-watching",
-    slug: "whale-watching",
-    icon: "🐋",
-    title: "Whale Watching",
-    description: "Witness majestic Blue Whales and playful spinner dolphins along Mirissa and Trincomalee coastal sanctuaries.",
-    badge: "Best: Nov – Apr",
-    image: "https://images.unsplash.com/photo-1568430462989-44163eb1752f?w=1000&q=80",
-    link: "/activities?category=whales",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=T3sOqR2f54A",
-    details: "Departing early morning from Mirissa harbor with experienced captains adhering to international marine mammal protection guidelines.",
-  },
-  {
-    id: "cultural-heritage-tours",
-    slug: "cultural-heritage-tours",
-    icon: "🏛️",
-    title: "Cultural Heritage Tours",
-    description: "Eight UNESCO World Heritage Sites including Sigiriya Rock Fortress, Polonnaruwa, and the Temple of the Sacred Tooth.",
-    badge: "8 UNESCO sites on island",
-    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1000&q=80",
-    link: "/activities?category=culture",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=kYJvE22gU9s",
-    details: "Explore over 2,500 years of recorded history, ancient irrigation marvels, and monumental stupas with our expert licensed historians.",
-  },
-  {
-    id: "surfing-water-sports",
-    slug: "surfing-water-sports",
-    icon: "🏄",
-    title: "Surfing & Water Sports",
-    description: "Consistent point breaks for beginners to pros in Weligama, Midigama, and world-famous Arugam Bay.",
-    badge: "Best surf: May – Sep",
-    image: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=1000&q=80",
-    link: "/activities?category=surfing",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=7X8iX3lHq7o",
-    details: "Warm tropical ocean waters year-round with professional certified instructors and tailored surfboard rentals.",
-  },
-  {
-    id: "tea-plantation-walks",
-    slug: "tea-plantation-walks",
-    icon: "🍵",
-    title: "Tea Plantation Walks",
-    description: "Stroll through emerald hills in Nuwara Eliya and Ella, discovering century-old orthodox tea-making secrets.",
-    badge: "Available year-round",
-    image: "https://images.unsplash.com/photo-1566296517004-222edd957986?w=1000&q=80",
-    link: "/activities?category=trekking",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=3u_sH4bUq7M",
-    details: "Walk alongside friendly tea pluckers, tour colonial tea factories, and sample single-estate pure Ceylon black, green, and silver tip teas.",
-  },
-  {
-    id: "beach-island-escapes",
-    slug: "beach-island-escapes",
-    icon: "🏖️",
-    title: "Beach & Island Escapes",
-    description: "Golden palm-fringed sands, sunset beach lounges, and serene secluded bays from Bentota to Tangalle.",
-    badge: "12 beaches in our packages",
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&q=80",
-    link: "/activities?category=surfing",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=5VjWl-p4Yc4",
-    details: "Unwind on tropical coastlines with safe swimming bays, fresh seafood shacks, and vibrant coral snorkeling reefs.",
-  },
-  {
-    id: "food-cooking-tours",
-    slug: "food-cooking-tours",
-    icon: "🍛",
-    title: "Food & Cooking Tours",
-    description: "Experience aromatic spice markets, fresh seafood auctions, and traditional clay-pot curry cooking classes.",
-    badge: "4 culinary experiences",
-    image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=1000&q=80",
-    link: "/activities?category=wellness",
-    youtubeVideoUrl: "https://www.youtube.com/watch?v=8K2s3uN9p1A",
-    details: "Learn authentic Sri Lankan spice balances from village home cooks and savor fiery coconut sambols, fragrant curries, and warm hoppers.",
-  },
-];
+const INITIAL_FALLBACK_EXPERIENCES: ExperienceItem[] = [];
 
 export default function ExperiencesSection() {
-  const [items, setItems] = useState<ExperienceItem[]>(INITIAL_FALLBACK_EXPERIENCES);
+  const [items, setItems] = useState<ExperienceItem[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(3);
   const [selectedExperience, setSelectedExperience] = useState<ExperienceItem | null>(null);
 
@@ -274,9 +177,7 @@ export default function ExperiencesSection() {
     async function load() {
       try {
         const data = await fetchActiveExperiences();
-        if (data && data.length > 0) {
-          setItems(data);
-        }
+        setItems(data || []);
       } catch (err) {
         console.error("Failed to load experiences from database:", err);
       }
@@ -317,6 +218,16 @@ export default function ExperiencesSection() {
   });
 
   const displayedActivities = activities.slice(0, visibleCount);
+
+  if (!items || items.length === 0) {
+    return (
+      <section className="w-full bg-[#FAF9F5] py-12 sm:py-16 lg:py-20 font-sans border-t border-gray-100">
+        <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 text-center py-12">
+          <p className="text-sm font-medium text-gray-500">No activities currently listed</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="w-full bg-[#FAF9F5] py-12 sm:py-16 lg:py-20 font-sans border-t border-gray-100">

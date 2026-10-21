@@ -16,13 +16,11 @@ import {
   ProductCategoryItem,
   fetchActiveProductCategories,
   fetchActiveProducts,
-  DEFAULT_PRODUCT_CATEGORIES,
-  DEFAULT_PRODUCTS,
 } from "@/lib/productData";
 
 export default function ProductsPage() {
-  const [categories, setCategories] = useState<ProductCategoryItem[]>(DEFAULT_PRODUCT_CATEGORIES);
-  const [products, setProducts] = useState<ProductItem[]>(DEFAULT_PRODUCTS);
+  const [categories, setCategories] = useState<ProductCategoryItem[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [loading, setLoading] = useState(true);
 
@@ -46,14 +44,11 @@ export default function ProductsPage() {
           fetchActiveProductCategories(),
           fetchActiveProducts(),
         ]);
-        if (cats && cats.length > 0) {
-          setCategories(cats);
-        }
-        if (prods && prods.length > 0) {
-          setProducts(prods);
-        }
+        setCategories(cats || []);
+        setProducts(prods || []);
       } catch {
-        // Fallback already pre-set
+        setCategories([]);
+        setProducts([]);
       } finally {
         setLoading(false);
       }

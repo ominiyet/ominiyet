@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import {
   DestinationItem,
-  DEFAULT_DESTINATIONS,
   fetchActiveDestinations,
   getYouTubeVideoId,
 } from "@/lib/destinationData";
@@ -23,7 +22,7 @@ import {
 type RegionFilter = "all" | "cultural" | "hills" | "south" | "wildlife" | "east";
 
 export default function DestinationsPage() {
-  const [destinations, setDestinations] = useState<DestinationItem[]>(DEFAULT_DESTINATIONS);
+  const [destinations, setDestinations] = useState<DestinationItem[]>([]);
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>("all");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 

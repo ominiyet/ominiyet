@@ -85,7 +85,10 @@ export default function RegionGuide() {
         const res = await fetch(`${apiBase}/api/v1/public/region-guides`, {
           cache: "no-store",
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setRegions([]);
+          return;
+        }
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           const mapped: RegionInfo[] = json.data.map((item: any) => {
@@ -144,12 +147,11 @@ export default function RegionGuide() {
           if (mapped.length > 0) {
             setSelectedId(mapped[0].id);
           }
+        } else {
+          setRegions([]);
         }
-      } catch (err) {
-        console.warn(
-          "Could not load dynamic region guides from API, using default fallback.",
-          err
-        );
+      } catch {
+        setRegions([]);
       }
     }
     loadDynamicRegions();

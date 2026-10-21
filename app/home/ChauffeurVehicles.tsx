@@ -15,13 +15,12 @@ import {
 } from "lucide-react";
 import {
   VehicleItem,
-  DEFAULT_VEHICLES,
   fetchActiveVehicles,
 } from "@/lib/vehicleData";
 import { motion } from "framer-motion";
 
 export default function ChauffeurVehicles() {
-  const [vehicles, setVehicles] = useState<VehicleItem[]>(DEFAULT_VEHICLES);
+  const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(3);
   const [loading, setLoading] = useState(true);
 
@@ -29,11 +28,9 @@ export default function ChauffeurVehicles() {
     async function loadData() {
       try {
         const data = await fetchActiveVehicles();
-        if (data && data.length > 0) {
-          setVehicles(data);
-        }
+        setVehicles(data || []);
       } catch (err) {
-        console.warn("Failed to load dynamic vehicles from API, using defaults:", err);
+        console.warn("Failed to load dynamic vehicles from API:", err);
       } finally {
         setLoading(false);
       }

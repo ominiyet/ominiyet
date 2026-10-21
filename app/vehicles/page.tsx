@@ -15,21 +15,19 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { fetchActiveVehicles, VehicleItem, DEFAULT_VEHICLES } from "../../lib/vehicleData";
+import { fetchActiveVehicles, VehicleItem } from "../../lib/vehicleData";
 
 export default function VehiclesPage() {
-  const [vehicles, setVehicles] = useState<VehicleItem[]>(DEFAULT_VEHICLES);
+  const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       try {
         const data = await fetchActiveVehicles();
-        if (data && data.length > 0) {
-          setVehicles(data);
-        }
+        setVehicles(data || []);
       } catch (err) {
-        console.warn("Failed to load dynamic vehicles, using defaults:", err);
+        console.warn("Failed to load dynamic vehicles:", err);
       } finally {
         setLoading(false);
       }

@@ -24,13 +24,12 @@ import {
   fetchTourCategories,
   PackageItem,
   TourCategoryItem,
-  ASSUMED_CATEGORIES,
 } from "@/lib/packageData";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function PackagesPage() {
   const [packagesList, setPackagesList] = useState<PackageItem[]>([]);
-  const [categories, setCategories] = useState<TourCategoryItem[]>(ASSUMED_CATEGORIES);
+  const [categories, setCategories] = useState<TourCategoryItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [expandedPackage, setExpandedPackage] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -55,12 +54,12 @@ export default function PackagesPage() {
           fetchTourCategories(),
           fetchActivePackages(false),
         ]);
-        if (cats && cats.length > 0) {
-          setCategories(cats);
-        }
+        setCategories(cats || []);
         setPackagesList(pkgs || []);
       } catch (err) {
         console.error("Error loading tour packages data:", err);
+        setCategories([]);
+        setPackagesList([]);
       } finally {
         setLoading(false);
       }
