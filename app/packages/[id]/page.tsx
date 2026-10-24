@@ -185,6 +185,66 @@ export default function PackageDetailPage({ params }: PageProps) {
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
+  // Dynamic Geocoding State (declared at top level to obey React Hook rules)
+  const [resolvedWaypoints, setResolvedWaypoints] = useState<
+    { name: string; lat: number; lng: number }[]
+  >([]);
+
+  // Parse route waypoints for visual badge display & SVG map routing
+  const routeWaypoints = useMemo(() => {
+    if (!tour?.route) return [];
+    return tour.route
+      .split(/(?:->|→|—|–|-|>|,)/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }, [tour?.route]);
+
+  // Geocode all stops in sequence using free API with local fallback
+  useEffect(() => {
+    if (routeWaypoints.length === 0) {
+      setResolvedWaypoints([]);
+      return;
+    }
+
+    let isMounted = true;
+
+    // 1. Instant fallback coordinates from internal dictionary so map shows immediately
+    const initialList = routeWaypoints.map((wp) => {
+      const loc = findLocationCoords(wp);
+      return {
+        name: wp,
+        lat: loc?.lat ?? 6.2804,
+        lng: loc?.lng ?? 81.2871,
+      };
+    });
+    setResolvedWaypoints(initialList);
+
+    // 2. Fetch accurate coordinates from free Geocoding API route
+    fetch("/api/geocode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ queries: routeWaypoints }),
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        if (isMounted && json.success && Array.isArray(json.data)) {
+          const liveList = json.data.map((item: any, idx: number) => ({
+            name: routeWaypoints[idx] || item.name || item.query,
+            lat: typeof item.lat === "number" ? item.lat : parseFloat(item.lat),
+            lng: typeof item.lng === "number" ? item.lng : parseFloat(item.lng),
+          }));
+          setResolvedWaypoints(liveList);
+        }
+      })
+      .catch((err) => {
+        console.warn("Live geocoding fallback used:", err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [routeWaypoints]);
+
   useEffect(() => {
     async function loadTourData() {
       if (!tourId) {
@@ -302,66 +362,6 @@ export default function PackageDetailPage({ params }: PageProps) {
     `Hi Ominiyet Villa, I would like to book or inquire about the "${tour.title}" tour package (Tour ID: ${tour.id}). Please share availability and customized rates.`
   );
   const whatsappUrl = `https://wa.me/94706459413?text=${whatsappMessage}`;
-
-  // Dynamic Geocoding State
-  const [resolvedWaypoints, setResolvedWaypoints] = useState<
-    { name: string; lat: number; lng: number }[]
-  >([]);
-
-  // Parse route waypoints for visual badge display & SVG map routing
-  const routeWaypoints = useMemo(() => {
-    if (!tour.route) return [];
-    return tour.route
-      .split(/(?:->|→|—|–|-|>|,)/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [tour.route]);
-
-  // Geocode all stops in sequence using free API with local fallback
-  useEffect(() => {
-    if (routeWaypoints.length === 0) {
-      setResolvedWaypoints([]);
-      return;
-    }
-
-    let isMounted = true;
-
-    // 1. Instant fallback coordinates from internal dictionary so map shows immediately
-    const initialList = routeWaypoints.map((wp) => {
-      const loc = findLocationCoords(wp);
-      return {
-        name: wp,
-        lat: loc?.lat ?? 6.2804,
-        lng: loc?.lng ?? 81.2871,
-      };
-    });
-    setResolvedWaypoints(initialList);
-
-    // 2. Fetch accurate coordinates from free Geocoding API route
-    fetch("/api/geocode", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ queries: routeWaypoints }),
-    })
-      .then((res) => res.json())
-      .then((json) => {
-        if (isMounted && json.success && Array.isArray(json.data)) {
-          const liveList = json.data.map((item: any, idx: number) => ({
-            name: routeWaypoints[idx] || item.name || item.query,
-            lat: typeof item.lat === "number" ? item.lat : parseFloat(item.lat),
-            lng: typeof item.lng === "number" ? item.lng : parseFloat(item.lng),
-          }));
-          setResolvedWaypoints(liveList);
-        }
-      })
-      .catch((err) => {
-        console.warn("Live geocoding fallback used:", err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [routeWaypoints]);
 
   // Map each waypoint stop to SVG coordinate, preserving every waypoint
   const routePoints: { x: number; y: number; name: string; lat: number; lng: number }[] = [];
