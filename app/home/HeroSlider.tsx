@@ -304,46 +304,6 @@ export default function HeroSlider() {
                 </svg>
               </a>
             )}
-
-            {showWhatsapp && (
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-5 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg group hover:brightness-110 active:scale-95"
-                style={{
-                  background: "rgba(37, 211, 102, 0.16)",
-                  color: "#ffffff",
-                  border: "1px solid rgba(37, 211, 102, 0.45)",
-                  backdropFilter: "blur(6px)",
-                }}
-              >
-                <div className="w-5 h-5 rounded-full flex items-center justify-center bg-[#25D366] text-white shadow-xs group-hover:scale-110 transition-transform">
-                  <WhatsAppIcon className="w-3.5 h-3.5" />
-                </div>
-                <span>{whatsappText}</span>
-              </a>
-            )}
-
-            {showTelegram && (
-              <a
-                href={telegramLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-5 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg group hover:brightness-110 active:scale-95"
-                style={{
-                  background: "rgba(34, 158, 217, 0.16)",
-                  color: "#ffffff",
-                  border: "1px solid rgba(34, 158, 217, 0.45)",
-                  backdropFilter: "blur(6px)",
-                }}
-              >
-                <div className="w-5 h-5 rounded-full flex items-center justify-center bg-[#229ED9] text-white shadow-xs group-hover:scale-110 transition-transform">
-                  <TelegramIcon className="w-3.5 h-3.5" />
-                </div>
-                <span>{telegramText}</span>
-              </a>
-            )}
           </div>
         </div>
       </section>
@@ -486,46 +446,6 @@ export default function HeroSlider() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
-            </a>
-          )}
-
-          {showSlideWhatsapp && (
-            <a
-              href={slideWhatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg group hover:brightness-110 active:scale-95"
-              style={{
-                background: "rgba(37, 211, 102, 0.16)",
-                color: "#ffffff",
-                border: "1px solid rgba(37, 211, 102, 0.45)",
-                backdropFilter: "blur(6px)",
-              }}
-            >
-              <div className="w-5 h-5 rounded-full flex items-center justify-center bg-[#25D366] text-white shadow-xs group-hover:scale-110 transition-transform">
-                <WhatsAppIcon className="w-3.5 h-3.5" />
-              </div>
-              <span>{slideWhatsappText}</span>
-            </a>
-          )}
-
-          {showSlideTelegram && (
-            <a
-              href={slideTelegramLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg group hover:brightness-110 active:scale-95"
-              style={{
-                background: "rgba(34, 158, 217, 0.16)",
-                color: "#ffffff",
-                border: "1px solid rgba(34, 158, 217, 0.45)",
-                backdropFilter: "blur(6px)",
-              }}
-            >
-              <div className="w-5 h-5 rounded-full flex items-center justify-center bg-[#229ED9] text-white shadow-xs group-hover:scale-110 transition-transform">
-                <TelegramIcon className="w-3.5 h-3.5" />
-              </div>
-              <span>{slideTelegramText}</span>
             </a>
           )}
         </div>
