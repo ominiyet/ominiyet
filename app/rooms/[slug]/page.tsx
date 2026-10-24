@@ -142,67 +142,8 @@ export default function RoomDetailPage({
 
   return (
     <div className="min-h-screen bg-[#FCFBF8] text-gray-900 font-sans pt-24 sm:pt-28 pb-20">
-      {/* ── Breadcrumbs ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <nav className="flex items-center gap-2 text-xs text-gray-500 font-medium">
-          <Link href="/" className="hover:text-gray-900 transition-colors">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-          <Link href="/rooms" className="hover:text-gray-900 transition-colors">
-            Rooms &amp; Suites
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-          <span className="text-[#1A1A2E] font-bold truncate max-w-xs sm:max-w-md">
-            {room.title}
-          </span>
-        </nav>
-      </div>
-
-      {/* ── Room Title & Quick Highlights Header ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-gray-200">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              {room.roomType && (
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] border border-[#1A73E8]/20">
-                  {room.roomType}
-                </span>
-              )}
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Instant Host Confirmation
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#1A1A2E] tracking-tight">
-              {room.title}
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-3xl leading-relaxed">
-              {room.subTitle || room.sub}
-            </p>
-          </div>
-
-          {/* Pricing Highlight */}
-          <div className="lg:text-right shrink-0">
-            <span className="text-xs text-gray-500 uppercase tracking-wider block font-semibold">
-              From
-            </span>
-            <div className="flex items-baseline lg:justify-end gap-1.5">
-              <span className="text-3xl sm:text-4xl font-black text-[#FF6500]">
-                {room.price}
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-gray-600">
-                / {room.period || "night"}
-              </span>
-            </div>
-            <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
-              Breakfast, Fiber WiFi &amp; All Taxes Included
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Main Media Section (Photos Gallery & Video Walkthrough) ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+      {/* ── Main Media Section (Photos Gallery & Video Walkthrough) on Top ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 sm:mb-8">
         {/* Media Selector Tabs (Photos / Video) */}
         {room.videoUrl && (
           <div className="flex items-center gap-2 mb-4">
@@ -335,6 +276,65 @@ export default function RoomDetailPage({
           </div>
         )}
       </section>
+
+      {/* ── Breadcrumbs (Positioned Under Media) ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+        <nav className="flex items-center gap-2 text-xs text-gray-500 font-medium">
+          <Link href="/" className="hover:text-gray-900 transition-colors">
+            Home
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+          <Link href="/rooms" className="hover:text-gray-900 transition-colors">
+            Rooms &amp; Suites
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+          <span className="text-[#1A1A2E] font-bold truncate max-w-xs sm:max-w-md">
+            {room.title}
+          </span>
+        </nav>
+      </div>
+
+      {/* ── Room Title & Quick Highlights Header (Positioned Under Media) ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-gray-200">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              {room.roomType && (
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#1A73E8]/10 text-[#1A73E8] border border-[#1A73E8]/20">
+                  {room.roomType}
+                </span>
+              )}
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Instant Host Confirmation
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#1A1A2E] tracking-tight">
+              {room.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-3xl leading-relaxed">
+              {room.subTitle || room.sub}
+            </p>
+          </div>
+
+          {/* Pricing Highlight */}
+          <div className="lg:text-right shrink-0">
+            <span className="text-xs text-gray-500 uppercase tracking-wider block font-semibold">
+              From
+            </span>
+            <div className="flex items-baseline lg:justify-end gap-1.5">
+              <span className="text-3xl sm:text-4xl font-black text-[#FF6500]">
+                {room.price}
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-gray-600">
+                / {room.period || "night"}
+              </span>
+            </div>
+            <span className="text-[11px] text-emerald-700 font-medium block mt-0.5">
+              Breakfast, Fiber WiFi &amp; All Taxes Included
+            </span>
+          </div>
+        </div>
+      </div>
 
       {/* ── 2-Column Content Layout (Booking.com style) ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

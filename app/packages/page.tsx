@@ -6,7 +6,6 @@ import {
   Users,
   Car,
   Check,
-  MapPin,
   Hotel,
   MessageSquare,
   ChevronLeft,
@@ -285,17 +284,6 @@ export default function PackagesPage() {
                           {pkg.title}
                         </h3>
                       </Link>
-
-                      {/* Route preview if available */}
-                      {pkg.route && (
-                        <div className="flex items-start gap-2 bg-[#F7F4EE] rounded-xl p-2.5 border border-[#EAE4D8] text-xs">
-                          <MapPin className="w-3.5 h-3.5 text-[#FF6500] shrink-0 mt-0.5" />
-                          <span className="text-[#5C6B7A] font-medium line-clamp-2">
-                            <strong className="text-[#1A1A2E]">Route: </strong>
-                            {pkg.route}
-                          </span>
-                        </div>
-                      )}
 
                       {/* Overview / Description snippet */}
                       {pkg.overview ? (

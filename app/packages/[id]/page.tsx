@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState, useCallback } from "react";
+import { use, useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -116,9 +116,16 @@ const SRI_LANKA_LOCATIONS: Record<string, { lat: number; lng: number; name: stri
   matara: { lat: 5.9549, lng: 80.555, name: "Matara" },
   dikwella: { lat: 5.9667, lng: 80.6833, name: "Dickwella" },
   dickwella: { lat: 5.9667, lng: 80.6833, name: "Dickwella" },
-  hiriketiya: { lat: 5.962, lng: 80.688, name: "Hiriketiya" },
   tangalle: { lat: 6.0242, lng: 80.7941, name: "Tangalle" },
   hambantota: { lat: 6.1246, lng: 81.1185, name: "Hambantota" },
+  "palatupana gate": { lat: 6.2815, lng: 81.4126, name: "Palatupana Gate" },
+  palatupana: { lat: 6.2764, lng: 81.403, name: "Palatupana" },
+  palatupanagate: { lat: 6.2815, lng: 81.4126, name: "Palatupana Gate" },
+  "yala national park": { lat: 6.3686, lng: 81.4727, name: "Yala National Park" },
+  yalanationalpark: { lat: 6.3686, lng: 81.4727, name: "Yala National Park" },
+  "yala block 1": { lat: 6.3486, lng: 81.4505, name: "Yala Block 1" },
+  yalablock1: { lat: 6.3486, lng: 81.4505, name: "Yala Block 1" },
+  kataragama: { lat: 6.4136, lng: 81.3324, name: "Kataragama" },
   yala: { lat: 6.3686, lng: 81.4727, name: "Yala" },
   udawalawe: { lat: 6.4744, lng: 80.8986, name: "Udawalawe" },
   bundala: { lat: 6.1833, lng: 81.2333, name: "Bundala" },
@@ -296,26 +303,76 @@ export default function PackageDetailPage({ params }: PageProps) {
   );
   const whatsappUrl = `https://wa.me/94706459413?text=${whatsappMessage}`;
 
-  // Parse route waypoints for visual badge display & SVG map routing
-  const routeWaypoints = tour.route
-    ? tour.route
-        .split(/(?:->|→|—|–|-|>|,)/)
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : [];
+  // Dynamic Geocoding State
+  const [resolvedWaypoints, setResolvedWaypoints] = useState<
+    { name: string; lat: number; lng: number }[]
+  >([]);
 
-  // Map each waypoint stop to SVG coordinate
-  const routePoints: { x: number; y: number; name: string; lat: number; lng: number }[] = [];
-  routeWaypoints.forEach((wp) => {
-    const loc = findLocationCoords(wp);
-    if (loc) {
-      const pt = coordsToSvgPoint(loc.lat, loc.lng);
-      // Avoid immediate duplicate coordinates
-      const last = routePoints[routePoints.length - 1];
-      if (!last || last.x !== pt.x || last.y !== pt.y) {
-        routePoints.push({ ...pt, name: loc.displayName || wp, lat: loc.lat, lng: loc.lng });
-      }
+  // Parse route waypoints for visual badge display & SVG map routing
+  const routeWaypoints = useMemo(() => {
+    if (!tour.route) return [];
+    return tour.route
+      .split(/(?:->|→|—|–|-|>|,)/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }, [tour.route]);
+
+  // Geocode all stops in sequence using free API with local fallback
+  useEffect(() => {
+    if (routeWaypoints.length === 0) {
+      setResolvedWaypoints([]);
+      return;
     }
+
+    let isMounted = true;
+
+    // 1. Instant fallback coordinates from internal dictionary so map shows immediately
+    const initialList = routeWaypoints.map((wp) => {
+      const loc = findLocationCoords(wp);
+      return {
+        name: wp,
+        lat: loc?.lat ?? 6.2804,
+        lng: loc?.lng ?? 81.2871,
+      };
+    });
+    setResolvedWaypoints(initialList);
+
+    // 2. Fetch accurate coordinates from free Geocoding API route
+    fetch("/api/geocode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ queries: routeWaypoints }),
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        if (isMounted && json.success && Array.isArray(json.data)) {
+          const liveList = json.data.map((item: any, idx: number) => ({
+            name: routeWaypoints[idx] || item.name || item.query,
+            lat: typeof item.lat === "number" ? item.lat : parseFloat(item.lat),
+            lng: typeof item.lng === "number" ? item.lng : parseFloat(item.lng),
+          }));
+          setResolvedWaypoints(liveList);
+        }
+      })
+      .catch((err) => {
+        console.warn("Live geocoding fallback used:", err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [routeWaypoints]);
+
+  // Map each waypoint stop to SVG coordinate, preserving every waypoint
+  const routePoints: { x: number; y: number; name: string; lat: number; lng: number }[] = [];
+  resolvedWaypoints.forEach((wp, idx) => {
+    let pt = coordsToSvgPoint(wp.lat, wp.lng);
+    const prev = routePoints[routePoints.length - 1];
+    // If consecutive points share the exact same SVG coordinate, apply a tiny 4px visual offset so both markers remain visible
+    if (prev && Math.abs(prev.x - pt.x) < 3 && Math.abs(prev.y - pt.y) < 3) {
+      pt = { x: pt.x + 4, y: pt.y - 4 };
+    }
+    routePoints.push({ ...pt, name: wp.name, lat: wp.lat, lng: wp.lng });
   });
 
   const hasCustomCoords = Boolean(tour.latitude && tour.longitude);
@@ -549,12 +606,6 @@ export default function PackageDetailPage({ params }: PageProps) {
             <h1 className="text-xl xs:text-2xl sm:text-3xl lg:text-4xl font-black text-[#1A1A2E] tracking-tight leading-tight">
               {tour.title}
             </h1>
-
-            {tour.overview && (
-              <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed font-normal">
-                {tour.overview}
-              </p>
-            )}
           </div>
 
           {/* Pricing Highlight & Desktop CTA */}
@@ -948,6 +999,16 @@ export default function PackageDetailPage({ params }: PageProps) {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
+                        {/* Solid base guide line */}
+                        <path
+                          d={routePathD}
+                          fill="none"
+                          stroke="#FF6500"
+                          strokeWidth="2.5"
+                          opacity="0.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                         {/* Main dashed animated route path */}
                         <path
                           d={routePathD}
@@ -958,6 +1019,57 @@ export default function PackageDetailPage({ params }: PageProps) {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
+
+                        {/* ── Continuous Live Movement Dot Traveling Along the Route Circuit ── */}
+                        <g className="pointer-events-none select-none">
+                          {/* Pulsing Beacon Aura */}
+                          <circle r="12" fill="#FF6500" opacity="0.35">
+                            <animateMotion
+                              path={routePathD}
+                              dur="6s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="r"
+                              values="6;16;6"
+                              dur="1.5s"
+                              repeatCount="indefinite"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0.45;0.05;0.45"
+                              dur="1.5s"
+                              repeatCount="indefinite"
+                            />
+                          </circle>
+
+                          {/* Bright Center Dot with White Border & Orange Glow */}
+                          <circle
+                            r="5.5"
+                            fill="#FF6500"
+                            stroke="#FFFFFF"
+                            strokeWidth="2"
+                            filter="drop-shadow(0 0 6px rgba(255, 101, 0, 0.95))"
+                          >
+                            <animateMotion
+                              path={routePathD}
+                              dur="6s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                          </circle>
+
+                          {/* Inner White Gleam */}
+                          <circle r="2" fill="#FFFFFF">
+                            <animateMotion
+                              path={routePathD}
+                              dur="6s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                          </circle>
+                        </g>
                       </>
                     )}
 
@@ -966,6 +1078,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                       routePoints.map((pt, idx) => {
                         const isStart = idx === 0;
                         const isEnd = idx === routePoints.length - 1;
+                        const isEven = idx % 2 === 0;
                         return (
                           <g key={`pt-${idx}`}>
                             {/* Ping animation on start and end points */}
@@ -983,27 +1096,42 @@ export default function PackageDetailPage({ params }: PageProps) {
                             <circle
                               cx={pt.x}
                               cy={pt.y}
-                              r={isStart || isEnd ? 7 : 5}
-                              fill={isStart ? "#1A7A6E" : "#FF6500"}
+                              r={8}
+                              fill={isStart ? "#1A7A6E" : isEnd ? "#FF6500" : "#1A1A2E"}
                               stroke="#FFFFFF"
-                              strokeWidth={2.5}
+                              strokeWidth={2}
+                              className="drop-shadow-xs"
                             />
-                            {/* Small waypoint number badge */}
+                            {/* Stop Number Inside Pin */}
+                            <text
+                              x={pt.x}
+                              y={pt.y + 2.5}
+                              textAnchor="middle"
+                              fontSize="7.5"
+                              fontWeight="bold"
+                              fill="#FFFFFF"
+                              className="pointer-events-none select-none font-mono"
+                            >
+                              {idx + 1}
+                            </text>
+
+                            {/* Waypoint Name Badge */}
                             <g className="pointer-events-none select-none">
                               <rect
-                                x={pt.x > 360 ? pt.x - 72 : pt.x + 8}
-                                y={pt.y - 9}
-                                width={Math.min(90, Math.max(36, pt.name.length * 6.5 + 16))}
-                                height="18"
-                                rx="9"
+                                x={pt.x > 330 ? pt.x - 76 : pt.x + 9}
+                                y={isEven ? pt.y - 18 : pt.y + 3}
+                                width={Math.min(84, Math.max(34, pt.name.length * 6 + 14))}
+                                height="15"
+                                rx="7.5"
                                 fill="rgba(255, 255, 255, 0.95)"
                                 stroke={isStart ? "#1A7A6E" : isEnd ? "#FF6500" : "#CBD5E1"}
-                                strokeWidth="1"
+                                strokeWidth="0.8"
+                                className="drop-shadow-xs"
                               />
                               <text
-                                x={pt.x > 360 ? pt.x - 66 : pt.x + 14}
-                                y={pt.y + 3.5}
-                                fontSize="9"
+                                x={pt.x > 330 ? pt.x - 70 : pt.x + 15}
+                                y={isEven ? pt.y - 7 : pt.y + 14}
+                                fontSize="8"
                                 fontWeight="bold"
                                 fill="#1A1A2E"
                               >
