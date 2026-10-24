@@ -27,11 +27,64 @@ export const DEFAULT_ROOMS: RoomItem[] = [];
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082";
 
+export function cleanImageUrl(url: string): string {
+  if (!url) return "";
+  let cleaned = url.trim();
+  // Strip leading/trailing JSON bracket/quote artifacts e.g. ["item" or "]
+  cleaned = cleaned.replace(/^\[\s*["']?/, "").replace(/["']?\s*\]$/, "");
+  cleaned = cleaned.replace(/^["']/, "").replace(/["']$/, "").trim();
+  return cleaned;
+}
+
+export function parseGalleryImages(galleryImages?: string, mainImage?: string): string[] {
+  const images: string[] = [];
+
+  if (mainImage) {
+    const cleanedMain = cleanImageUrl(mainImage);
+    if (cleanedMain && !images.includes(cleanedMain)) {
+      images.push(cleanedMain);
+    }
+  }
+
+  if (galleryImages) {
+    // Try JSON array first
+    try {
+      const parsed = JSON.parse(galleryImages);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((img) => {
+          const s = cleanImageUrl(String(img));
+          if (s && !images.includes(s)) images.push(s);
+        });
+      }
+    } catch {
+      // Continue with delimiter splitting
+    }
+
+    // Split by comma, newline, or semicolon
+    const items = galleryImages
+      .split(/[,\n;]/)
+      .map((s) => cleanImageUrl(s))
+      .filter((s) => s.length > 5);
+
+    items.forEach((url) => {
+      if (url && !images.includes(url)) {
+        images.push(url);
+      }
+    });
+  }
+
+  if (images.length === 0) {
+    images.push("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80");
+  }
+
+  return images;
+}
+
 function mapRoomEntity(r: any): RoomItem {
   let features: string[] = [];
   if (r.features) {
     features = r.features
-      .split("\n")
+      .split(/[\n,]/)
       .map((s: string) => s.trim())
       .filter(Boolean);
   }
@@ -39,7 +92,7 @@ function mapRoomEntity(r: any): RoomItem {
   let notAllowedThings: string[] = [];
   if (r.notAllowedThings) {
     notAllowedThings = r.notAllowedThings
-      .split("\n")
+      .split(/[\n,]/)
       .map((s: string) => s.trim())
       .filter(Boolean);
   }

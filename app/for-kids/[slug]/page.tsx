@@ -24,6 +24,7 @@ import {
 import {
   fetchKidActivityBySlug,
   fetchActiveKidActivities,
+  parseGalleryImages,
   KidActivityItem,
 } from "@/lib/kidActivityData";
 
@@ -103,16 +104,8 @@ export default function KidActivityDetailPage({
     );
   }
 
-  // Combine primary image and gallery images into a list
-  const galleryList = [
-    activity.primaryImage || activity.image,
-    ...(activity.galleryImages
-      ? activity.galleryImages
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : []),
-  ].filter((url, idx, self) => url && self.indexOf(url) === idx);
+  // Combine primary image and gallery images cleanly
+  const galleryList = parseGalleryImages(activity.galleryImages, activity.primaryImage || activity.image);
 
   const youtubeEmbedUrl = getYouTubeEmbedUrl(activity.videoUrl);
   const isDirectVideo = activity.videoUrl && !youtubeEmbedUrl;

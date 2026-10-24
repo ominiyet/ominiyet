@@ -117,7 +117,7 @@ export default function ContactFAB() {
             {[0, 1, 2].map((i) => (
               <motion.span
                 key={`sonar-wave-fill-${i}`}
-                className="absolute inset-0 rounded-full bg-[#FF6500] pointer-events-none"
+                className="absolute inset-0 rounded-full bg-[#25D366] pointer-events-none"
                 initial={{ scale: 1, opacity: 0.6 }}
                 animate={{
                   scale: [1, 1.8, 2.4],
@@ -134,7 +134,7 @@ export default function ContactFAB() {
             {[0, 1].map((i) => (
               <motion.span
                 key={`sonar-wave-ring-${i}`}
-                className="absolute inset-0 rounded-full border-2 border-[#FF6500] pointer-events-none"
+                className="absolute inset-0 rounded-full border-2 border-[#25D366] pointer-events-none"
                 initial={{ scale: 1, opacity: 0.8 }}
                 animate={{
                   scale: [1, 1.65, 2.2],
@@ -153,7 +153,7 @@ export default function ContactFAB() {
 
         <motion.button
           onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close contact options" : "Contact us"}
+          aria-label={open ? "Close contact options" : "Contact us on WhatsApp"}
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
           transition={{ type: "spring", stiffness: 400, damping: 20 }}
@@ -161,7 +161,7 @@ export default function ContactFAB() {
             relative z-10 w-14 h-14 rounded-full shadow-2xl
             flex items-center justify-center cursor-pointer
             transition-colors duration-300
-            ${open ? "bg-primary" : "bg-warning hover:bg-accent"}
+            ${open ? "bg-primary" : "bg-[#25D366] hover:bg-[#20ba59] shadow-lg shadow-[#25D366]/30"}
           `}
         >
           <motion.div
@@ -184,7 +184,7 @@ export default function ContactFAB() {
             {open ? (
               <i className="fa-solid fa-plus text-white text-xl" />
             ) : (
-              <i className="fa-solid fa-phone text-white text-xl" />
+              <i className="fa-brands fa-whatsapp text-white text-2xl" />
             )}
           </motion.div>
         </motion.button>

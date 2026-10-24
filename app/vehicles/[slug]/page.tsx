@@ -30,6 +30,7 @@ import {
 import {
   fetchVehicleBySlug,
   fetchActiveVehicles,
+  parseGalleryImages,
   VehicleItem,
 } from "@/lib/vehicleData";
 
@@ -110,12 +111,7 @@ export default function VehicleDetailPage({
   }
 
   // Combine primary image and gallery images into a list
-  const galleryList = [
-    vehicle.image || vehicle.imageUrl,
-    ...(vehicle.galleryImages
-      ? vehicle.galleryImages.split("\n").map((s) => s.trim()).filter(Boolean)
-      : []),
-  ].filter((url, idx, self) => url && self.indexOf(url) === idx) as string[];
+  const galleryList = parseGalleryImages(vehicle.galleryImages, vehicle.image || vehicle.imageUrl);
 
   const youtubeEmbedUrl = getYouTubeEmbedUrl(vehicle.videoUrl);
   const isDirectVideo = vehicle.videoUrl && !youtubeEmbedUrl;

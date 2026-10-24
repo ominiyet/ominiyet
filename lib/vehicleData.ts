@@ -25,6 +25,36 @@ export const DEFAULT_VEHICLES: VehicleItem[] = [];
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082";
 
+export function parseGalleryImages(galleryImages?: string, mainImage?: string): string[] {
+  const images: string[] = [];
+  if (mainImage) {
+    const cleaned = mainImage.trim().replace(/^\[\s*["']?/, "").replace(/["']?\s*\]$/, "").replace(/^["']|["']$/g, "").trim();
+    if (cleaned && !images.includes(cleaned)) images.push(cleaned);
+  }
+  if (galleryImages) {
+    try {
+      const parsed = JSON.parse(galleryImages);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((img) => {
+          const s = String(img).trim().replace(/^["']|["']$/g, "");
+          if (s && !images.includes(s)) images.push(s);
+        });
+      }
+    } catch {}
+    const items = galleryImages
+      .split(/[,\n;]/)
+      .map((s) => s.trim().replace(/^\[\s*["']?/, "").replace(/["']?\s*\]$/, "").replace(/^["']|["']$/g, "").trim())
+      .filter((s) => s.length > 5);
+    items.forEach((url) => {
+      if (url && !images.includes(url)) images.push(url);
+    });
+  }
+  if (images.length === 0) {
+    images.push("https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&q=80");
+  }
+  return images;
+}
+
 function mapVehicleEntity(v: any): VehicleItem {
   let features: string[] = [];
   if (Array.isArray(v.featureList) && v.featureList.length > 0) {

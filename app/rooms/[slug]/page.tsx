@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   PhoneCall,
   Sparkles,
+  ChevronLeft,
   ChevronRight,
   ShieldCheck,
   Play,
@@ -24,7 +25,7 @@ import {
   CheckCircle2,
   Loader2,
 } from "lucide-react";
-import { fetchRoomBySlug, fetchActiveRooms, RoomItem } from "@/lib/roomData";
+import { fetchRoomBySlug, fetchActiveRooms, parseGalleryImages, RoomItem } from "@/lib/roomData";
 
 function getYouTubeEmbedUrl(url?: string): string | null {
   if (!url) return null;
@@ -60,7 +61,11 @@ export default function RoomDetailPage({
         ]);
         if (foundRoom) {
           setRoom(foundRoom);
-          setSelectedImage(foundRoom.primaryImage || foundRoom.image);
+          const parsed = parseGalleryImages(
+            foundRoom.galleryImages,
+            foundRoom.primaryImage || foundRoom.image
+          );
+          setSelectedImage(parsed[0] || foundRoom.primaryImage || foundRoom.image);
         }
         setAllRooms(roomsList || []);
       } catch (err) {
@@ -102,11 +107,29 @@ export default function RoomDetailPage({
     );
   }
 
-  // Combine primary image and gallery images into a list
-  const galleryList = [
-    room.primaryImage || room.image,
-    ...(room.galleryImages ? room.galleryImages.split("\n").map((s) => s.trim()).filter(Boolean) : []),
-  ].filter((url, idx, self) => url && self.indexOf(url) === idx);
+  // Combine primary image and gallery images cleanly
+  const galleryList = parseGalleryImages(
+    room.galleryImages,
+    room.primaryImage || room.image
+  );
+
+  const currentImage =
+    selectedImage && galleryList.includes(selectedImage)
+      ? selectedImage
+      : galleryList[0] || room.primaryImage || room.image;
+  const currentIndex = Math.max(0, galleryList.indexOf(currentImage));
+
+  const handlePrevImage = () => {
+    if (galleryList.length <= 1) return;
+    const prevIdx = (currentIndex - 1 + galleryList.length) % galleryList.length;
+    setSelectedImage(galleryList[prevIdx]);
+  };
+
+  const handleNextImage = () => {
+    if (galleryList.length <= 1) return;
+    const nextIdx = (currentIndex + 1) % galleryList.length;
+    setSelectedImage(galleryList[nextIdx]);
+  };
 
   const youtubeEmbedUrl = getYouTubeEmbedUrl(room.videoUrl);
   const isDirectVideo = room.videoUrl && !youtubeEmbedUrl;
@@ -212,20 +235,46 @@ export default function RoomDetailPage({
         {activeMediaTab === "photos" ? (
           <div className="space-y-4">
             {/* Primary Featured Photo */}
-            <div className="relative h-[320px] sm:h-[480px] lg:h-[540px] w-full rounded-3xl overflow-hidden shadow-md bg-stone-900 group">
+            <div className="relative h-[320px] sm:h-[480px] lg:h-[540px] w-full rounded-3xl overflow-hidden shadow-md bg-stone-900 group select-none">
               <img
-                src={selectedImage || room.image}
+                src={currentImage}
                 alt={room.title}
                 className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-102"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src =
+                    "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80";
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
-              <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between text-white text-xs gap-2">
+              {/* Prev / Next Arrows */}
+              {galleryList.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Previous photo"
+                    className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-md text-white flex items-center justify-center transition-all opacity-85 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer shadow-lg border border-white/20 z-10"
+                  >
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Next photo"
+                    className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-md text-white flex items-center justify-center transition-all opacity-85 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer shadow-lg border border-white/20 z-10"
+                  >
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </>
+              )}
+
+              <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between text-white text-xs gap-2 pointer-events-none">
                 <span className="bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full font-semibold border border-white/20">
                   {room.size} · {room.guests}
                 </span>
                 <span className="bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full text-white/90">
-                  Photo {galleryList.indexOf(selectedImage) + 1 || 1} of {galleryList.length}
+                  Photo {currentIndex + 1} of {galleryList.length}
                 </span>
               </div>
             </div>
@@ -238,13 +287,22 @@ export default function RoomDetailPage({
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(img)}
+                    aria-label={`View photo ${idx + 1}`}
                     className={`relative w-20 sm:w-28 h-16 sm:h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                      selectedImage === img
-                        ? "border-[#FF6500] scale-98 shadow-md"
+                      currentImage === img
+                        ? "border-[#FF6500] ring-2 ring-[#FF6500]/30 scale-98 shadow-md"
                         : "border-transparent opacity-75 hover:opacity-100 hover:border-gray-300"
                     }`}
                   >
-                    <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt={`Thumbnail ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src =
+                          "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&q=70";
+                      }}
+                    />
                   </button>
                 ))}
               </div>

@@ -8,7 +8,6 @@ import {
   Users,
   Search,
   Compass,
-  Car,
   Palmtree,
   Plane,
   ChevronDown,
@@ -22,7 +21,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-type TabType = "packages" | "vehicles" | "activities" | "transfers";
+type TabType = "packages" | "activities" | "transfers";
 
 const WHATSAPP_PHONE = "94706459413";
 
@@ -78,6 +77,41 @@ const activityOptions = [
 
 export default function QuickBookingBar() {
   const [activeTab, setActiveTab] = useState<TabType>("packages");
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const checkTabScroll = () => {
+    if (tabsContainerRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = tabsContainerRef.current;
+      setCanScrollLeft(scrollLeft > 4);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 4);
+    }
+  };
+
+  useEffect(() => {
+    const el = tabsContainerRef.current;
+    if (el) {
+      checkTabScroll();
+      el.addEventListener("scroll", checkTabScroll, { passive: true });
+      window.addEventListener("resize", checkTabScroll);
+      return () => {
+        el.removeEventListener("scroll", checkTabScroll);
+        window.removeEventListener("resize", checkTabScroll);
+      };
+    }
+  }, []);
+
+  const scrollTabs = (direction: "left" | "right") => {
+    if (tabsContainerRef.current) {
+      const scrollAmount = 180;
+      tabsContainerRef.current.scrollBy({
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
+      });
+      setTimeout(checkTabScroll, 350);
+    }
+  };
 
   // Sri Lanka tourist destinations fetched from free open API
   const [allDestinations, setAllDestinations] = useState<DestinationItem[]>(baseCuratedDestinations);
@@ -113,18 +147,7 @@ export default function QuickBookingBar() {
   const [children, setChildren] = useState(0);
   const [isGuestsOpen, setIsGuestsOpen] = useState(false);
 
-  // ── Tab 2: Vehicle hire state ──
-  const [pickupLocation, setPickupLocation] = useState("Bandaranaike Intl Airport (CMB)");
-  const [isPickupOpen, setIsPickupOpen] = useState(false);
-  const [pickupSearch, setPickupSearch] = useState("");
-  const [vehicleStartDate, setVehicleStartDate] = useState("");
-  const [vehicleEndDate, setVehicleEndDate] = useState("");
-  const [vehicleHoverDate, setVehicleHoverDate] = useState<string | null>(null);
-  const [isVehicleDateRangeOpen, setIsVehicleDateRangeOpen] = useState(false);
-  const [vehicleCalendarMonth, setVehicleCalendarMonth] = useState(() => new Date());
-  const [vehicleType, setVehicleType] = useState("All Vehicles");
-
-  // ── Tab 3: Day activities state ──
+  // ── Tab 2: Day activities state ──
   const [activityCategory, setActivityCategory] = useState("Wildlife Safari (Yala / Wilpattu)");
   const [isActivityOpen, setIsActivityOpen] = useState(false);
   const [activitySearch, setActivitySearch] = useState("");
@@ -134,25 +157,54 @@ export default function QuickBookingBar() {
   const [actGuests, setActGuests] = useState(2);
   const [isActGuestsOpen, setIsActGuestsOpen] = useState(false);
 
-  // ── Tab 4: Airport transfer state ──
+  // ── Tab 3: Airport transfer state ──
   const [transferType, setTransferType] = useState("Airport (CMB) → Hotel / Villa");
+  const [transferLocation, setTransferLocation] = useState("Ominiyet Villa / Bentota");
+  const [transferLocSearch, setTransferLocSearch] = useState("");
+  const [isTransferLocOpen, setIsTransferLocOpen] = useState(false);
+  const [placesList, setPlacesList] = useState<any[]>([]);
+  const [isPlacesLoading, setIsPlacesLoading] = useState(false);
   const [flightDate, setFlightDate] = useState("");
   const [isFlightDateOpen, setIsFlightDateOpen] = useState(false);
   const [flightCalendarMonth, setFlightCalendarMonth] = useState(() => new Date());
   const [passengers, setPassengers] = useState(2);
+
+  // Free API search for any place, hotel, or city in Sri Lanka
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        setIsPlacesLoading(true);
+        const res = await fetch(`/api/places?q=${encodeURIComponent(transferLocSearch)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (active && json.success && Array.isArray(json.data)) {
+            setPlacesList(json.data);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch places from /api/places", err);
+      } finally {
+        if (active) setIsPlacesLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [transferLocSearch, isTransferLocOpen]);
 
   // Refs for click outside
   const destRef = useRef<HTMLDivElement>(null);
   const dateRangeRef = useRef<HTMLDivElement>(null);
   const guestsRef = useRef<HTMLDivElement>(null);
 
-  const pickupRef = useRef<HTMLDivElement>(null);
-  const vehicleDateRangeRef = useRef<HTMLDivElement>(null);
-
   const activityTypeRef = useRef<HTMLDivElement>(null);
   const activityDateRef = useRef<HTMLDivElement>(null);
   const actGuestsRef = useRef<HTMLDivElement>(null);
 
+  const transferLocRef = useRef<HTMLDivElement>(null);
   const transferDateRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -162,13 +214,11 @@ export default function QuickBookingBar() {
       if (dateRangeRef.current && !dateRangeRef.current.contains(target)) setIsDateRangeOpen(false);
       if (guestsRef.current && !guestsRef.current.contains(target)) setIsGuestsOpen(false);
 
-      if (pickupRef.current && !pickupRef.current.contains(target)) setIsPickupOpen(false);
-      if (vehicleDateRangeRef.current && !vehicleDateRangeRef.current.contains(target)) setIsVehicleDateRangeOpen(false);
-
       if (activityTypeRef.current && !activityTypeRef.current.contains(target)) setIsActivityOpen(false);
       if (activityDateRef.current && !activityDateRef.current.contains(target)) setIsActivityDateOpen(false);
       if (actGuestsRef.current && !actGuestsRef.current.contains(target)) setIsActGuestsOpen(false);
 
+      if (transferLocRef.current && !transferLocRef.current.contains(target)) setIsTransferLocOpen(false);
       if (transferDateRef.current && !transferDateRef.current.contains(target)) setIsFlightDateOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -180,12 +230,6 @@ export default function QuickBookingBar() {
     (d) =>
       d.name.toLowerCase().includes(destSearch.toLowerCase()) ||
       d.desc.toLowerCase().includes(destSearch.toLowerCase())
-  );
-
-  const filteredPickups = allDestinations.filter(
-    (d) =>
-      d.name.toLowerCase().includes(pickupSearch.toLowerCase()) ||
-      d.desc.toLowerCase().includes(pickupSearch.toLowerCase())
   );
 
   const filteredActivities = activityOptions.filter(
@@ -243,21 +287,6 @@ export default function QuickBookingBar() {
         `Hello Ominiyet Team! Please provide curated package itinerary options, private chauffeur details, and pricing. Thank you!`;
 
       sendWhatsAppInquiry(message);
-    } else if (activeTab === "vehicles") {
-      const days = calculateDays(vehicleStartDate, vehicleEndDate);
-      const datesText = vehicleStartDate && vehicleEndDate
-        ? `${formatDisplayDate(vehicleStartDate)} to ${formatDisplayDate(vehicleEndDate)} (${days} Days)`
-        : vehicleStartDate
-        ? `From ${formatDisplayDate(vehicleStartDate)}`
-        : "Flexible hire dates";
-
-      const message = `*Vehicle Hire Inquiry — Ominiyet Villa*\n\n` +
-        `📍 *Pick-up Location:* ${pickupLocation}\n` +
-        `📅 *Hire Period:* ${datesText}\n` +
-        `🚙 *Vehicle Type:* ${vehicleType}\n\n` +
-        `Hello Ominiyet Team! Please share vehicle availability, private driver rates, and fuel inclusions. Thank you!`;
-
-      sendWhatsAppInquiry(message);
     } else if (activeTab === "activities") {
       const dateText = activityDate ? formatDisplayDate(activityDate) : "Flexible date";
 
@@ -272,10 +301,11 @@ export default function QuickBookingBar() {
       const dateText = flightDate ? formatDisplayDate(flightDate) : "Flexible date";
 
       const message = `*Airport Transfer Inquiry — Ominiyet Villa*\n\n` +
-        `✈️ *Transfer Type:* ${transferType}\n` +
-        `📅 *Date / Flight Schedule:* ${dateText}\n` +
+        `✈️ *Transfer Direction:* ${transferType}\n` +
+        `📍 *Pick-up / Destination:* ${transferLocation || "Anywhere in Sri Lanka"}\n` +
+        `📅 *Date / Schedule:* ${dateText}\n` +
         `👥 *Passengers:* ${passengers} ${passengers === 1 ? "Person" : "Persons"}\n\n` +
-        `Hello Ominiyet Team! Please confirm private airport transfer rates and vehicle assignment. Thank you!`;
+        `Hello Ominiyet Team! Please confirm private transfer rates, vehicle assignment, and schedule. Thank you!`;
 
       sendWhatsAppInquiry(message);
     }
@@ -416,68 +446,88 @@ export default function QuickBookingBar() {
     ? `${formatDisplayDate(checkInDate)} — Check-out`
     : "Check-in — Check-out";
 
-  const vehicleDays = calculateDays(vehicleStartDate, vehicleEndDate);
-  const vehicleDateLabel = vehicleStartDate && vehicleEndDate
-    ? `${formatDisplayDate(vehicleStartDate)} — ${formatDisplayDate(vehicleEndDate)}`
-    : vehicleStartDate
-    ? `${formatDisplayDate(vehicleStartDate)} — Return Date`
-    : "Pick-up — Return Date";
-
   return (
     <section className="relative w-full z-30 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-18 lg:-mt-22 pb-8 sm:pb-12 font-sans">
       <div className="bg-white rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.22)] border border-gray-100 p-2 sm:p-3">
-          {/* Tab Selector Buttons */}
-          <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-hide pb-2 sm:pb-2.5 border-b border-gray-100">
+          {/* Tab Selector Buttons with Mobile Scroll Arrows */}
+          <div className="relative flex items-center border-b border-gray-100 pb-2 sm:pb-2.5">
+            {/* Left Scroll Arrow (Mobile) */}
             <button
               type="button"
-              onClick={() => setActiveTab("packages")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
-                activeTab === "packages"
-                  ? "bg-[#1A1A2E] text-white shadow-md"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-              }`}
+              onClick={() => scrollTabs("left")}
+              disabled={!canScrollLeft}
+              aria-label="Scroll tabs left"
+              className={`md:hidden flex items-center justify-center w-7 h-7 shrink-0 rounded-full bg-gray-100 hover:bg-[#FF6500] hover:text-white text-gray-700 transition-all mr-1 cursor-pointer disabled:opacity-20 disabled:pointer-events-none active:scale-95`}
             >
-              <Compass className={`w-4 h-4 ${activeTab === "packages" ? "text-[#FF6500]" : "text-gray-400"}`} />
-              <span>Tour Packages</span>
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("vehicles")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
-                activeTab === "vehicles"
-                  ? "bg-[#1A1A2E] text-white shadow-md"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-              }`}
+            {/* Scrollable Tabs Container */}
+            <div
+              ref={tabsContainerRef}
+              className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide scroll-smooth flex-1 py-0.5"
             >
-              <Car className={`w-4 h-4 ${activeTab === "vehicles" ? "text-[#FF6500]" : "text-gray-400"}`} />
-              <span>Vehicle Hire</span>
-            </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  setActiveTab("packages");
+                  e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                }}
+                className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
+                  activeTab === "packages"
+                    ? "bg-[#1A1A2E] text-white shadow-md rounded-full"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full"
+                }`}
+                style={{ borderRadius: "9999px" }}
+              >
+                <Compass className={`w-4 h-4 ${activeTab === "packages" ? "text-[#FF6500]" : "text-gray-400"}`} />
+                <span>Tour Packages</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("activities")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
-                activeTab === "activities"
-                  ? "bg-[#1A1A2E] text-white shadow-md"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-              }`}
-            >
-              <Palmtree className={`w-4 h-4 ${activeTab === "activities" ? "text-[#FF6500]" : "text-gray-400"}`} />
-              <span>Day Activities</span>
-            </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  setActiveTab("activities");
+                  e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                }}
+                className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
+                  activeTab === "activities"
+                    ? "bg-[#1A1A2E] text-white shadow-md rounded-full"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full"
+                }`}
+                style={{ borderRadius: "9999px" }}
+              >
+                <Palmtree className={`w-4 h-4 ${activeTab === "activities" ? "text-[#FF6500]" : "text-gray-400"}`} />
+                <span>Day Activities</span>
+              </button>
 
+              <button
+                type="button"
+                onClick={(e) => {
+                  setActiveTab("transfers");
+                  e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                }}
+                className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
+                  activeTab === "transfers"
+                    ? "bg-[#1A1A2E] text-white shadow-md rounded-full"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full"
+                }`}
+                style={{ borderRadius: "9999px" }}
+              >
+                <Plane className={`w-4 h-4 ${activeTab === "transfers" ? "text-[#FF6500]" : "text-gray-400"}`} />
+                <span>Airport Transfers</span>
+              </button>
+            </div>
+
+            {/* Right Scroll Arrow (Mobile) */}
             <button
               type="button"
-              onClick={() => setActiveTab("transfers")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
-                activeTab === "transfers"
-                  ? "bg-[#1A1A2E] text-white shadow-md"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-              }`}
+              onClick={() => scrollTabs("right")}
+              disabled={!canScrollRight}
+              aria-label="Scroll tabs right"
+              className={`md:hidden flex items-center justify-center w-7 h-7 shrink-0 rounded-full bg-gray-100 hover:bg-[#FF6500] hover:text-white text-gray-700 transition-all ml-1 cursor-pointer disabled:opacity-20 disabled:pointer-events-none active:scale-95`}
             >
-              <Plane className={`w-4 h-4 ${activeTab === "transfers" ? "text-[#FF6500]" : "text-gray-400"}`} />
-              <span>Airport Transfers</span>
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -819,272 +869,7 @@ export default function QuickBookingBar() {
               </div>
             )}
 
-            {/* ══════════════════════════════════════════════════════════════════════════ */}
-            {/* 2. VEHICLE HIRE FORM (Booking.com style range + Free API Pickups) */}
-            {/* ══════════════════════════════════════════════════════════════════════════ */}
-            {activeTab === "vehicles" && (
-              <div className="rounded-2xl border-2 border-[#FF6500] bg-white shadow-md overflow-visible">
-                <div className="flex flex-col lg:flex-row items-stretch divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
-                  {/* Pick-up Location (Searchable Popover with Free Cities API) */}
-                  <div
-                    ref={pickupRef}
-                    className="relative flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsPickupOpen(!isPickupOpen)}
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <MapPin className="w-5 h-5 text-[#FF6500]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Pick-up Location
-                      </span>
-                      <p className="text-sm font-semibold text-gray-900 truncate">
-                        {pickupLocation}
-                      </p>
-                    </div>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isPickupOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
 
-                    {isPickupOpen && (
-                      <div
-                        className="absolute left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
-                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
-                          <input
-                            type="text"
-                            placeholder="Search pick-up city, airport..."
-                            value={pickupSearch}
-                            onChange={(e) => setPickupSearch(e.target.value)}
-                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
-                            autoFocus
-                          />
-                          {pickupSearch && (
-                            <button
-                              type="button"
-                              onClick={() => setPickupSearch("")}
-                              className="text-gray-400 hover:text-gray-600"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                          {filteredPickups.map((d, idx) => (
-                            <button
-                              key={`pickup-${d.id}-${idx}`}
-                              type="button"
-                              onClick={() => {
-                                setPickupLocation(d.name);
-                                setIsPickupOpen(false);
-                              }}
-                              className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
-                                pickupLocation === d.name
-                                  ? "bg-orange-50 text-[#FF6500] font-semibold"
-                                  : "hover:bg-gray-50 text-gray-700"
-                              }`}
-                            >
-                              <div className="flex items-start gap-2.5 min-w-0 pr-2">
-                                <MapPin className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${pickupLocation === d.name ? "text-[#FF6500]" : "text-gray-400"}`} />
-                                <div className="min-w-0">
-                                  <span className="font-semibold block truncate">{d.name}</span>
-                                  <span className="text-[11px] text-gray-500 font-normal truncate block">{d.desc}</span>
-                                </div>
-                              </div>
-                              {d.badge && (
-                                <span className="shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
-                                  {d.badge}
-                                </span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Pick-up & Return Date Range Picker (Same as tour packages) */}
-                  <div
-                    ref={vehicleDateRangeRef}
-                    className="relative flex-[1.6] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsVehicleDateRangeOpen(!isVehicleDateRangeOpen)}
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <Calendar className="w-5 h-5 text-[#FF6500]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Pick-up — Return Date
-                      </span>
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <p className={`text-xs sm:text-sm font-semibold truncate ${vehicleStartDate ? "text-gray-900" : "text-gray-400"}`}>
-                          {vehicleDateLabel}
-                        </p>
-                        {vehicleDays > 0 && (
-                          <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px]">
-                            {vehicleDays} {vehicleDays === 1 ? "day" : "days"}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isVehicleDateRangeOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
-
-                    {isVehicleDateRangeOpen && (
-                      <div
-                        className="absolute left-0 sm:-left-12 lg:left-0 top-[calc(100%+8px)] w-[calc(100vw-32px)] sm:w-[620px] bg-white rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-4 sm:p-5 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center justify-between pb-3 mb-2 border-b border-gray-100">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#FF6500]" />
-                            <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
-                              Select Rental Period
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setVehicleCalendarMonth(new Date(vehicleCalendarMonth.getFullYear(), vehicleCalendarMonth.getMonth() - 1, 1))}
-                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-                            >
-                              <ChevronLeft className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setVehicleCalendarMonth(new Date(vehicleCalendarMonth.getFullYear(), vehicleCalendarMonth.getMonth() + 1, 1))}
-                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-                            >
-                              <ChevronRight className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {renderRangeCalendar(
-                            vehicleCalendarMonth,
-                            vehicleStartDate,
-                            vehicleEndDate,
-                            vehicleHoverDate,
-                            (d) => {
-                              if (!vehicleStartDate || (vehicleStartDate && vehicleEndDate)) {
-                                setVehicleStartDate(d);
-                                setVehicleEndDate("");
-                                setVehicleHoverDate(null);
-                              } else {
-                                if (d < vehicleStartDate) {
-                                  setVehicleStartDate(d);
-                                  setVehicleEndDate("");
-                                } else {
-                                  setVehicleEndDate(d);
-                                  setIsVehicleDateRangeOpen(false);
-                                }
-                              }
-                            },
-                            setVehicleHoverDate
-                          )}
-                          <div className="hidden md:block">
-                            {renderRangeCalendar(
-                              new Date(vehicleCalendarMonth.getFullYear(), vehicleCalendarMonth.getMonth() + 1, 1),
-                              vehicleStartDate,
-                              vehicleEndDate,
-                              vehicleHoverDate,
-                              (d) => {
-                                if (!vehicleStartDate || (vehicleStartDate && vehicleEndDate)) {
-                                  setVehicleStartDate(d);
-                                  setVehicleEndDate("");
-                                  setVehicleHoverDate(null);
-                                } else {
-                                  if (d < vehicleStartDate) {
-                                    setVehicleStartDate(d);
-                                    setVehicleEndDate("");
-                                  } else {
-                                    setVehicleEndDate(d);
-                                    setIsVehicleDateRangeOpen(false);
-                                  }
-                                }
-                              },
-                              setVehicleHoverDate
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 border-t border-gray-100 mt-3 text-xs">
-                          <div className="text-[11px] text-gray-600">
-                            {vehicleStartDate && vehicleEndDate ? (
-                              <span>
-                                <strong className="text-gray-900">{formatDisplayDate(vehicleStartDate)}</strong> to{" "}
-                                <strong className="text-gray-900">{formatDisplayDate(vehicleEndDate)}</strong> ({vehicleDays} {vehicleDays === 1 ? "Day" : "Days"})
-                              </span>
-                            ) : vehicleStartDate ? (
-                              <span className="text-[#FF6500] font-medium">Select your return date</span>
-                            ) : (
-                              <span className="text-gray-400">Click a date to select pick-up date</span>
-                            )}
-                          </div>
-                          <div className="flex items-center justify-end gap-2">
-                            {(vehicleStartDate || vehicleEndDate) && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setVehicleStartDate("");
-                                  setVehicleEndDate("");
-                                  setVehicleHoverDate(null);
-                                }}
-                                className="px-2.5 py-1.5 text-gray-500 hover:text-gray-800 text-xs font-semibold"
-                              >
-                                Clear
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setIsVehicleDateRangeOpen(false)}
-                              className="px-4 py-1.5 rounded-lg bg-[#FF6500] hover:bg-[#E05500] text-white text-xs font-semibold shadow-xs"
-                            >
-                              Done
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Vehicle Type */}
-                  <div className="flex-[1.1] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 hover:bg-orange-50/30 transition-colors">
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500]">
-                      <Car className="w-5 h-5 text-[#FF6500]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Vehicle Type
-                      </span>
-                      <select
-                        value={vehicleType}
-                        onChange={(e) => setVehicleType(e.target.value)}
-                        className="w-full text-xs sm:text-sm font-semibold text-gray-900 bg-transparent outline-none cursor-pointer"
-                      >
-                        <option value="All Vehicles">All Vehicles (Sedan / SUV / Van)</option>
-                        <option value="Sedan (Prius / Axio)">Sedan (Prius / Axio)</option>
-                        <option value="Luxury SUV (Prado / Harrier)">Luxury SUV (Prado / Harrier)</option>
-                        <option value="Van (KDH High-Roof)">Van (KDH High-Roof)</option>
-                        <option value="Mini Coach (22-29 Seats)">Mini Coach (22-29 Seats)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Submit Button: Inquire Now */}
-                  <div className="p-2 flex items-center justify-center shrink-0">
-                    <button
-                      type="submit"
-                      className="w-full lg:w-auto h-full min-h-[48px] px-8 flex items-center justify-center gap-2.5 bg-[#FF6500] hover:bg-[#E05500] text-white font-bold rounded-xl text-sm transition-all duration-200 cursor-pointer shadow-md shadow-[#FF6500]/25 active:scale-95 group"
-                    >
-                      <i className="fa-brands fa-whatsapp text-lg" />
-                      <span>Inquire Now</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* ══════════════════════════════════════════════════════════════════════════ */}
             {/* 3. DAY ACTIVITIES FORM (Autocomplete search + Single Date + Region Removed) */}
@@ -1319,7 +1104,7 @@ export default function QuickBookingBar() {
               <div className="rounded-2xl border-2 border-[#FF6500] bg-white shadow-md overflow-visible">
                 <div className="flex flex-col lg:flex-row items-stretch divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
                   {/* Direction */}
-                  <div className="flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 hover:bg-orange-50/30 transition-colors">
+                  <div className="flex-[1.3] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 hover:bg-orange-50/30 transition-colors">
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500]">
                       <Plane className="w-5 h-5 text-[#FF6500]" />
                     </div>
@@ -1337,6 +1122,116 @@ export default function QuickBookingBar() {
                         <option value="Inter-Hotel / Cross-Island Transfer">Inter-Hotel / Cross-Island Transfer</option>
                       </select>
                     </div>
+                  </div>
+
+                  {/* Pick-up / Drop-off Location Anywhere in Sri Lanka (Searchable Free Places API) */}
+                  <div
+                    ref={transferLocRef}
+                    className="relative flex-[1.6] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => setIsTransferLocOpen(!isTransferLocOpen)}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
+                      <MapPin className="w-5 h-5 text-[#FF6500]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        {transferType.startsWith("Airport")
+                          ? "Drop-off Hotel / Villa / City"
+                          : transferType.includes("Airport")
+                          ? "Pick-up Hotel / Villa / Address"
+                          : "Pick-up / Destination"}
+                      </span>
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {transferLocation || "Search any hotel, villa, or city..."}
+                      </p>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isTransferLocOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
+
+                    {/* Searchable Sri Lanka Places Popover */}
+                    {isTransferLocOpen && (
+                      <div
+                        className="absolute left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
+                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Type any hotel, villa, town, or city in Sri Lanka..."
+                            value={transferLocSearch}
+                            onChange={(e) => setTransferLocSearch(e.target.value)}
+                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
+                            autoFocus
+                          />
+                          {isPlacesLoading && (
+                            <span className="w-3.5 h-3.5 border-2 border-[#FF6500] border-t-transparent rounded-full animate-spin shrink-0" />
+                          )}
+                          {transferLocSearch && !isPlacesLoading && (
+                            <button
+                              type="button"
+                              onClick={() => setTransferLocSearch("")}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Custom typed option if user entered specific address/hotel */}
+                        {transferLocSearch.trim().length > 1 && (
+                          <div className="mb-1.5 px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTransferLocation(transferLocSearch.trim());
+                                setIsTransferLocOpen(false);
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500] text-xs font-semibold flex items-center gap-2 transition-colors"
+                            >
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">Use &quot;{transferLocSearch.trim()}&quot;</span>
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                          {placesList.length === 0 && !isPlacesLoading ? (
+                            <p className="text-center py-4 text-xs text-gray-400">
+                              No places found. You can type and use your custom location above.
+                            </p>
+                          ) : (
+                            placesList.map((p, idx) => (
+                              <button
+                                key={`${p.id || idx}-${p.name}`}
+                                type="button"
+                                onClick={() => {
+                                  setTransferLocation(p.name);
+                                  setIsTransferLocOpen(false);
+                                }}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
+                                  transferLocation === p.name
+                                    ? "bg-orange-50 text-[#FF6500] font-semibold"
+                                    : "hover:bg-gray-50 text-gray-700"
+                                }`}
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0 pr-2">
+                                  <MapPin className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${transferLocation === p.name ? "text-[#FF6500]" : "text-gray-400"}`} />
+                                  <div className="min-w-0">
+                                    <span className="font-semibold block truncate">{p.name}</span>
+                                    <span className="text-[11px] text-gray-500 font-normal truncate block">{p.fullName || p.city}</span>
+                                  </div>
+                                </div>
+                                {p.badge && (
+                                  <span className="shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                                    {p.badge}
+                                  </span>
+                                )}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Transfer Date (Custom look & feel single date calendar) */}
