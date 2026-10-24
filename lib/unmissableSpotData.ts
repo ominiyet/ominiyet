@@ -60,7 +60,13 @@ export async function fetchActiveUnmissableSpots(): Promise<SpotItem[]> {
               ([name]) => titleKey.includes(name) || name.includes(titleKey)
             )?.[1];
 
-          const propertyId = matchedDestinationId || d.id;
+          const targetSlugOrId =
+            matchedDestinationId ||
+            (d.destinationSlug && d.destinationSlug.trim() ? d.destinationSlug.trim() : null) ||
+            d.id;
+
+          const rawLink = (d.link || "").trim();
+          const finalLink = rawLink.length > 0 ? rawLink : `/destinations/${targetSlugOrId}`;
 
           return {
             id: d.id,
@@ -76,7 +82,7 @@ export async function fetchActiveUnmissableSpots(): Promise<SpotItem[]> {
                   color: (d.badgeColor as any) || "amber",
                 }
               : undefined,
-            link: `/destinations/${propertyId}`,
+            link: finalLink,
             destinationSlug: d.destinationSlug,
             youtubeVideoUrl: d.youtubeVideoUrl,
             displayOrder: d.displayOrder,

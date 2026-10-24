@@ -212,10 +212,24 @@ export default function DestinationDetailPage({ params }: PageProps) {
               {destination.tag}
             </span>
 
+            {destination.regionLabel && (
+              <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-white font-semibold text-xs border border-white/20 flex items-center gap-1 shadow-sm">
+                <Compass className="w-3.5 h-3.5 text-white" />
+                <span>{destination.regionLabel}</span>
+              </span>
+            )}
+
             {destination.badge && (
               <span className="px-3 py-1 rounded-full bg-[#FF6500] text-white font-bold text-xs shadow-md flex items-center gap-1">
                 <span>{destination.badge.icon}</span>
                 <span>{destination.badge.text}</span>
+              </span>
+            )}
+
+            {destination.locationName && (
+              <span className="px-3 py-1 rounded-full bg-black/40 backdrop-blur-xs text-white text-xs font-medium border border-white/15 flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-[#FF6500]" />
+                <span>{destination.locationName}</span>
               </span>
             )}
 
@@ -262,10 +276,94 @@ export default function DestinationDetailPage({ params }: PageProps) {
         </div>
       </section>
 
+      {/* ── Quick Facts Strip ── */}
+      {(destination.bestMonths ||
+        destination.recommendedDuration ||
+        destination.distanceFromVilla ||
+        destination.ticketInfo) && (
+        <div className="border-b border-gray-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-20 shadow-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-5 sm:gap-8 shrink-0">
+              {destination.bestMonths && (
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-50 text-[#137333] flex items-center justify-center shrink-0">
+                    <Calendar className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider leading-none">
+                      Best Season
+                    </span>
+                    <span className="text-xs font-bold text-[#1A1A2E] leading-tight">
+                      {destination.bestMonths}
+                    </span>
+                  </div>
+                </div>
+              )}
 
+              {destination.recommendedDuration && (
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-amber-50 text-[#FF6500] flex items-center justify-center shrink-0">
+                    <Clock className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider leading-none">
+                      Duration
+                    </span>
+                    <span className="text-xs font-bold text-[#1A1A2E] leading-tight">
+                      {destination.recommendedDuration}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {destination.distanceFromVilla && (
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#1A73E8] flex items-center justify-center shrink-0">
+                    <Car className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider leading-none">
+                      From Villa
+                    </span>
+                    <span className="text-xs font-bold text-[#1A1A2E] leading-tight">
+                      {destination.distanceFromVilla}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {destination.ticketInfo && (
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-purple-50 text-[#9333EA] flex items-center justify-center shrink-0">
+                    <Ticket className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-gray-400 block tracking-wider leading-none">
+                      Admission
+                    </span>
+                    <span className="text-xs font-bold text-[#1A1A2E] leading-tight max-w-[200px] truncate block">
+                      {destination.ticketInfo}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <a
+              href={`https://wa.me/94706459413?text=${whatsappMessage}`}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#1A7A6E] hover:bg-[#146358] text-white text-xs font-bold shrink-0 transition-colors shadow-xs"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Inquire Tour</span>
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* ── Main Content Grid ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-14">
         {/* ROW 1: YouTube 4K Showcase + Overview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Narrative Overview (7 cols) */}
@@ -279,10 +377,23 @@ export default function DestinationDetailPage({ params }: PageProps) {
               </h2>
             </div>
 
-            <div className="prose prose-sm sm:prose text-gray-700 leading-relaxed space-y-4">
-              <p className="text-sm sm:text-base leading-relaxed text-gray-700">
-                {destination.overview || destination.sub}
-              </p>
+            <div className="text-gray-700 leading-relaxed space-y-4">
+              {destination.overview ? (
+                <>
+                  {destination.sub && (
+                    <p className="text-base sm:text-lg font-medium text-gray-800 leading-relaxed border-l-3 border-[#1A7A6E] pl-4 italic bg-emerald-50/40 py-2 rounded-r-xl">
+                      {destination.sub}
+                    </p>
+                  )}
+                  <p className="text-sm sm:text-base leading-relaxed text-gray-700 whitespace-pre-line">
+                    {destination.overview}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm sm:text-base leading-relaxed text-gray-700">
+                  {destination.sub}
+                </p>
+              )}
             </div>
 
             {/* Bucket List Highlights */}
@@ -419,6 +530,185 @@ export default function DestinationDetailPage({ params }: PageProps) {
             </div>
           </div>
         </div>
+
+        {/* ── ROW 2: Practical Foreign Visitor Guide & Logistics ── */}
+        {(destination.bestMonths ||
+          destination.recommendedDuration ||
+          destination.distanceFromVilla ||
+          destination.ticketInfo ||
+          destination.dressCode ||
+          destination.packingTips) && (
+          <div className="space-y-6 pt-2">
+            <div className="border-b border-gray-200/80 pb-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#1A7A6E] uppercase tracking-wider mb-1">
+                <Compass className="w-4 h-4 text-[#1A7A6E]" />
+                <span>Foreign Traveler Information & Practical Guide</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1A2E] tracking-tight">
+                Visiting {destination.name}: Practical Essentials
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl">
+                Everything international visitors need to know for a smooth, comfortable, and memorable trip from Ominiyet Villa.
+              </p>
+            </div>
+
+            {/* 4 Essential Logistics Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {/* Best Season */}
+              {destination.bestMonths && (
+                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs hover:border-[#1A7A6E]/50 hover:shadow-md transition-all space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#137333] flex items-center justify-center">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                      Best Visiting Season
+                    </span>
+                    <p className="text-base font-extrabold text-[#1A1A2E] mt-0.5 leading-snug">
+                      {destination.bestMonths}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-gray-500 leading-normal pt-1 border-t border-gray-100">
+                    Prime weather window and optimal visibility for day tours.
+                  </p>
+                </div>
+              )}
+
+              {/* Recommended Duration */}
+              {destination.recommendedDuration && (
+                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs hover:border-[#FF6500]/50 hover:shadow-md transition-all space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#FF6500] flex items-center justify-center">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                      Recommended Duration
+                    </span>
+                    <p className="text-base font-extrabold text-[#1A1A2E] mt-0.5 leading-snug">
+                      {destination.recommendedDuration}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-gray-500 leading-normal pt-1 border-t border-gray-100">
+                    Suggested excursion length to comfortably explore key sights.
+                  </p>
+                </div>
+              )}
+
+              {/* Distance from Villa */}
+              {destination.distanceFromVilla && (
+                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs hover:border-[#1A73E8]/50 hover:shadow-md transition-all space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1A73E8] flex items-center justify-center">
+                    <Car className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                      From Ominiyet Villa
+                    </span>
+                    <p className="text-base font-extrabold text-[#1A1A2E] mt-0.5 leading-snug">
+                      {destination.distanceFromVilla}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-gray-500 leading-normal pt-1 border-t border-gray-100">
+                    Chauffeured, climate-controlled door-to-door transfer.
+                  </p>
+                </div>
+              )}
+
+              {/* Entrance Tickets */}
+              {destination.ticketInfo && (
+                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs hover:border-[#9333EA]/50 hover:shadow-md transition-all space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-[#9333EA] flex items-center justify-center">
+                    <Ticket className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                      Tariffs & Admission
+                    </span>
+                    <p className="text-sm font-bold text-[#1A1A2E] mt-0.5 leading-snug">
+                      {destination.ticketInfo}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-gray-500 leading-normal pt-1 border-t border-gray-100">
+                    Concierge can pre-book tickets and arrange local currency.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* 2 Detailed Advisory Panels: Dress Code & Packing Checklist */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3">
+              {/* Dress Code & Cultural Etiquette */}
+              {destination.dressCode && (
+                <div className="bg-white rounded-2xl p-6 sm:p-7 border border-emerald-100/80 shadow-xs space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">
+                        Cultural & Practical Guidelines
+                      </span>
+                      <h3 className="text-base sm:text-lg font-bold text-[#1A1A2E]">
+                        Dress Code & Etiquette
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                    {destination.dressCode}
+                  </p>
+
+                  <div className="flex items-center gap-2 text-[11px] text-emerald-800 bg-emerald-50/80 px-3.5 py-2.5 rounded-xl border border-emerald-100">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Adhering to local guidance ensures a safe and welcoming experience.</span>
+                  </div>
+                </div>
+              )}
+
+              {/* What to Pack & Bring Checklist */}
+              {destination.packingTips && (
+                <div className="bg-white rounded-2xl p-6 sm:p-7 border border-amber-100/80 shadow-xs space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#FF6500] flex items-center justify-center shrink-0">
+                      <ShoppingBag className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-[#FF6500] uppercase tracking-wider block">
+                        Foreigner Gear Checklist
+                      </span>
+                      <h3 className="text-base sm:text-lg font-bold text-[#1A1A2E]">
+                        What to Pack & Bring
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                    {destination.packingTips}
+                  </p>
+
+                  {/* Parse into chips if comma-separated */}
+                  {destination.packingTips.includes(",") && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {destination.packingTips
+                        .split(",")
+                        .map((item) => item.trim())
+                        .filter(Boolean)
+                        .map((item, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2.5 py-1 rounded-lg bg-amber-50/80 text-amber-900 text-[11px] font-medium border border-amber-200/60 inline-flex items-center gap-1.5"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6500]" />
+                            {item}
+                          </span>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
 
 
