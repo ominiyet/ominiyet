@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -12,8 +12,6 @@ import {
   Check,
   ArrowRight,
   Flame,
-  ChevronLeft,
-  ChevronRight,
   DollarSign,
   HeartHandshake,
 } from "lucide-react";
@@ -43,18 +41,6 @@ const ACTIVITIES: Activity[] = [];
 
 export default function ActivitiesPage() {
   const [activitiesList, setActivitiesList] = useState<Activity[]>(ACTIVITIES);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollTabs = (direction: "left" | "right") => {
-    if (scrollContainerRef.current) {
-      const scrollAmount = 200;
-      scrollContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
 
   useEffect(() => {
     async function load() {
@@ -111,88 +97,26 @@ export default function ActivitiesPage() {
     load();
   }, []);
 
-  const categories = [
-    { id: "all", label: "All Activities" },
-    { id: "wildlife", label: "Wildlife Safari" },
-    { id: "train", label: "Scenic Trains" },
-    { id: "whales", label: "Whale Watching" },
-    { id: "culture", label: "Culture & Heritage" },
-    { id: "surfing", label: "Surfing & Ocean" },
-    { id: "trekking", label: "Trekking & Hiking" },
-    { id: "wellness", label: "Ayurveda & Spa" },
-  ];
-
-  const filteredActivities = activitiesList.filter((act) => {
-    return selectedCategory === "all" || act.category === selectedCategory;
-  });
-
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-[#1A1A2E] font-sans pb-24 pt-24 sm:pt-28">
-      {/* ── Category Pill Filter Navigation ── */}
-      <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="relative flex items-center">
-          {/* Left Slide Arrow */}
-          <button
-            type="button"
-            onClick={() => scrollTabs("left")}
-            aria-label="Slide categories left"
-            className="absolute left-1 sm:left-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          {/* Scrollable Tabs */}
-          <div
-            ref={scrollContainerRef}
-            className="w-full bg-white rounded-2xl md:rounded-full p-1.5 sm:p-2 shadow-sm border border-gray-200/80 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth px-11 sm:px-12"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                  selectedCategory === cat.id
-                    ? "bg-[#1A7A6E] text-white shadow-md shadow-[#1A7A6E]/20"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/70"
-                }`}
-                style={{ borderRadius: "9999px" }}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Right Slide Arrow */}
-          <button
-            type="button"
-            onClick={() => scrollTabs("right")}
-            aria-label="Slide categories right"
-            className="absolute right-1 sm:right-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
       {/* ── Activities Grid ── */}
-      <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-12">
-        {filteredActivities.length === 0 ? (
+      <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8">
+        {activitiesList.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-[#D4DDE5] p-8 max-w-xl mx-auto shadow-sm">
             <Compass className="w-12 h-12 text-[#FF6500] mx-auto mb-4" />
             <h3 className="text-xl font-bold text-[#1A1A2E] mb-2">No activities available</h3>
-            <p className="text-sm text-[#5C6B7A] mb-6">There are currently no experiences listed under this category.</p>
-            <button
-              onClick={() => setSelectedCategory("all")}
-              className="px-6 py-2.5 rounded-full bg-[#1A7A6E] text-white text-xs sm:text-sm font-semibold cursor-pointer hover:bg-[#156359] transition-colors"
+            <p className="text-sm text-[#5C6B7A] mb-6">Our concierge is currently curating bespoke island excursions. Please check back soon or contact us directly.</p>
+            <Link
+              href="/contact"
+              className="inline-block px-6 py-2.5 rounded-full bg-[#1A7A6E] text-white text-xs sm:text-sm font-semibold hover:bg-[#156359] transition-colors"
               style={{ borderRadius: "9999px" }}
             >
-              Reset to All Activities
-            </button>
+              Contact Concierge
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredActivities.map((act, idx) => (
+            {activitiesList.map((act, idx) => (
               <motion.div
                 key={act.id}
                 initial={{ opacity: 0, y: 25 }}
