@@ -1,6 +1,6 @@
 import HeroSlider from "@/app/home/HeroSlider";
 import QuickBookingBar from "@/app/home/QuickBookingBar";
-import DestinationsSection from "@/app/home/DestinationsSection";
+import TourPackagesSlider from "@/app/home/TourPackagesSlider";
 import UnmissableSpotsCarousel from "@/app/home/UnmissableSpotsCarousel";
 import ExperiencesSection from "@/app/home/ExperiencesSection";
 import RegionGuide from "@/app/home/RegionGuide";
@@ -14,7 +14,7 @@ export default function Home() {
       <HeroSlider />
       <QuickBookingBar />
       <UnmissableSpotsCarousel />
-      <DestinationsSection />
+      <TourPackagesSlider />
       <ExperiencesSection />
       <RegionGuide />
       <ChauffeurVehicles />

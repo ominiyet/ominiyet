@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -67,13 +68,19 @@ export default function Navbar() {
           whileTap={{ scale: 0.96 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className="font-bold text-xl tracking-wide leading-none text-white">
-              OMINIYET<span className="text-accent">.</span>
-            </span>
-            <span className="text-[10px] font-light tracking-[0.2em] uppercase hidden sm:inline text-white/50">
-              Sri Lanka
-            </span>
+          <Link
+            href="/"
+            className="flex items-center shrink-0"
+            aria-label="Ominiyet - Return to home"
+          >
+            <Image
+              src="/logo.png"
+              alt="Ominiyet Logo"
+              width={48}
+              height={48}
+              className="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+              priority
+            />
           </Link>
         </motion.div>
 

@@ -44,6 +44,7 @@ export function getYouTubeEmbedUrl(url?: string): string | null {
 
 export const DEFAULT_PACKAGES: PackageItem[] = [];
 
+
 export interface TourCategoryItem {
   id: string;
   slug: string;
@@ -187,21 +188,13 @@ export function mapPackageDto(p: RawPackageDto): PackageItem {
     badge: p.badgeText ? { text: p.badgeText, color: badgeColor } : undefined,
     category: (p.category || "cultural") as FilterCategory,
     categoryLabel: p.categoryLabel || p.category?.toUpperCase(),
-    image: p.imageUrl || "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
-    meta: p.days || "Full Day",
-    days: p.days || "Full Day",
-    pax: p.pax || "1 – 8 Travelers (Private)",
-    vehicleType: p.vehicleType || "VIP Air-Conditioned Vehicle",
-    title: p.title || "Tour Package",
-    inclusions:
-      inclusions.length > 0
-        ? inclusions
-        : [
-            "Dedicated English-speaking Private Chauffeur Guide",
-            "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
-            "Complimentary Chilled Bottled Water & Refreshing Towels",
-            "Flexible Stops for Photography",
-          ],
+    image: p.imageUrl || "",
+    meta: p.days || "",
+    days: p.days || "",
+    pax: p.pax || "",
+    vehicleType: p.vehicleType || "",
+    title: p.title || "",
+    inclusions: inclusions,
     description: p.overview || "",
     overview: p.overview || "",
     price: p.price ? (p.price.toString().startsWith("$") ? p.price.toString() : `$${p.price}`) : "",
@@ -282,7 +275,7 @@ export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | 
     console.warn(`fetchPackageById (${idOrSlug}) API call failed:`, err);
   }
 
-  // 2. Fallback to active packages search
+  // 2. Fallback to active packages search from database
   try {
     const all = await fetchActivePackages();
     const found = all.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
@@ -293,3 +286,4 @@ export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | 
 
   return null;
 }
+
