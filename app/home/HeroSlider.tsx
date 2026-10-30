@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+interface TransitionData {
+  fromImage: string;
+  direction: "next" | "prev";
+  key: number;
+}
 
 export interface SlideItem {
   id?: string;
@@ -66,8 +73,11 @@ export default function HeroSlider() {
   const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
+  const [direction, setDirection] = useState<"next" | "prev">("next");
+  const [transitionData, setTransitionData] = useState<TransitionData | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const API_BASE = useMemo(() => {
     return (
@@ -75,6 +85,29 @@ export default function HeroSlider() {
       process.env.NEXT_PUBLIC_API_URL ||
       "http://localhost:8082"
     );
+  }, []);
+
+  // Preload slide images for seamless transitions
+  useEffect(() => {
+    if (!slides || slides.length === 0) return;
+    slides.forEach((slide) => {
+      if (slide.image) {
+        const img = new Image();
+        img.src = slide.image;
+      }
+      if (slide.mobileImage) {
+        const img = new Image();
+        img.src = slide.mobileImage;
+      }
+    });
+  }, [slides]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    };
   }, []);
 
   // Detect screen size for responsive media (Desktop vs Mobile)
@@ -143,15 +176,44 @@ export default function HeroSlider() {
   }, [API_BASE]);
 
   const goTo = useCallback(
-    (idx: number) => {
-      if (transitioning || idx === current) return;
+    (idx: number, forcedDir?: "next" | "prev") => {
+      if (transitioning || idx === current || slides.length <= 1) return;
+
+      const dir =
+        forcedDir ||
+        (idx > current
+          ? current === 0 && idx === slides.length - 1
+            ? "prev"
+            : "next"
+          : current === slides.length - 1 && idx === 0
+          ? "next"
+          : "prev");
+
+      const fromSlide = slides[current];
+      const fromImage =
+        isMobile && fromSlide?.mobileImage
+          ? fromSlide.mobileImage
+          : fromSlide?.image || "";
+
+      setDirection(dir);
       setTransitioning(true);
-      setTimeout(() => {
-        setCurrent(idx);
+      setTransitionData({
+        fromImage,
+        direction: dir,
+        key: Date.now(),
+      });
+      setCurrent(idx);
+
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+
+      transitionTimerRef.current = setTimeout(() => {
+        setTransitionData(null);
         setTransitioning(false);
-      }, 600);
+      }, 1350);
     },
-    [current, transitioning]
+    [current, transitioning, slides, isMobile]
   );
 
   // Auto-advance slides in SLIDER mode
@@ -161,7 +223,7 @@ export default function HeroSlider() {
     if (isPaused) return;
 
     const timer = setInterval(() => {
-      goTo((current + 1) % slides.length);
+      goTo((current + 1) % slides.length, "next");
     }, 5500);
     return () => clearInterval(timer);
   }, [current, goTo, slides.length, heroSetting?.heroMode, isPaused]);
@@ -345,6 +407,14 @@ export default function HeroSlider() {
   const slideTelegramText = currentSlide.telegramText || "Telegram";
   const slideTelegramLink = currentSlide.telegramLink || "https://t.me/+94706459413";
 
+  const numRows = 6;
+  const numCols = isMobile ? 4 : 8;
+
+  const currentSlideImage =
+    isMobile && currentSlide.mobileImage
+      ? currentSlide.mobileImage
+      : currentSlide.image;
+
   return (
     <section
       className="relative w-full overflow-hidden"
@@ -352,28 +422,158 @@ export default function HeroSlider() {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Slide Backgrounds with Responsive Desktop / Mobile image switching */}
-      {slides.map((slide, i) => {
-        const slideImage =
-          isMobile && slide.mobileImage ? slide.mobileImage : slide.image;
+      {/* 3D Shatter / Row Transition Styles */}
+      <style>{`
+        @keyframes ominiyetBreak3DLeft {
+          0% {
+            transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+            opacity: 1;
+            filter: brightness(1);
+          }
+          18% {
+            transform: perspective(1400px) translate3d(-10px, 0, 26px) rotateY(-14deg) rotateX(var(--rx, 0deg)) scale(1.02);
+            filter: brightness(1.22);
+            opacity: 1;
+          }
+          100% {
+            transform: perspective(1400px) translate3d(-140%, 0, -280px) rotateY(-82deg) rotateX(var(--rx, 0deg)) scale(0.82);
+            opacity: 0;
+            filter: brightness(0.35);
+          }
+        }
 
-        return (
-          <div
-            key={slide.id || i}
-            aria-hidden={i !== current}
-            style={{
-              position: "absolute",
-              inset: 0,
-              backgroundImage: `url(${slideImage})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              transition: "opacity 0.9s ease",
-              opacity: i === current ? 1 : 0,
-              zIndex: i === current ? 1 : 0,
-            }}
-          />
-        );
-      })}
+        @keyframes ominiyetBreak3DRight {
+          0% {
+            transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+            opacity: 1;
+            filter: brightness(1);
+          }
+          18% {
+            transform: perspective(1400px) translate3d(10px, 0, 26px) rotateY(14deg) rotateX(var(--rx, 0deg)) scale(1.02);
+            filter: brightness(1.22);
+            opacity: 1;
+          }
+          100% {
+            transform: perspective(1400px) translate3d(140%, 0, -280px) rotateY(82deg) rotateX(var(--rx, 0deg)) scale(0.82);
+            opacity: 0;
+            filter: brightness(0.35);
+          }
+        }
+
+        @keyframes ominiyetIncomingSlide {
+          0% {
+            transform: scale(1.06);
+            filter: brightness(0.92);
+          }
+          100% {
+            transform: scale(1);
+            filter: brightness(1);
+          }
+        }
+      `}</style>
+
+      {/* Base Active / Incoming Slide (Always underneath) */}
+      <div
+        key={`current-slide-${current}`}
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: `url(${currentSlideImage})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          zIndex: 1,
+          animation: transitionData
+            ? "ominiyetIncomingSlide 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards"
+            : "none",
+        }}
+      />
+
+      {/* 3D Shattered Rows & Pieces Transition Layer */}
+      {transitionData && (
+        <div
+          key={`breaking-layer-${transitionData.key}`}
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+          style={{
+            zIndex: 2,
+            perspective: "1400px",
+            perspectiveOrigin: "50% 50%",
+            transformStyle: "preserve-3d",
+          }}
+        >
+          {Array.from({ length: numRows }).map((_, r) => {
+            const rx = (r - (numRows - 1) / 2) * 5;
+            return (
+              <div
+                key={`row-${r}`}
+                style={{
+                  position: "absolute",
+                  top: `${(r * 100) / numRows}%`,
+                  left: 0,
+                  width: "100%",
+                  height: `${100 / numRows}%`,
+                  transformStyle: "preserve-3d",
+                }}
+              >
+                {Array.from({ length: numCols }).map((_, c) => {
+                  const pieceWidth = 100 / numCols;
+                  const rowDelay = r * 0.07;
+                  const colDelay =
+                    (transitionData.direction === "next"
+                      ? c
+                      : numCols - 1 - c) * 0.025;
+                  const delay = rowDelay + colDelay;
+                  const animName =
+                    transitionData.direction === "next"
+                      ? "ominiyetBreak3DLeft"
+                      : "ominiyetBreak3DRight";
+
+                  return (
+                    <div
+                      key={`piece-${r}-${c}`}
+                      style={{
+                        position: "absolute",
+                        left: `${c * pieceWidth}%`,
+                        top: 0,
+                        width: `${pieceWidth}%`,
+                        height: "100%",
+                        overflow: "hidden",
+                        transformStyle: "preserve-3d",
+                        animation: `${animName} 0.75s cubic-bezier(0.25, 1, 0.5, 1) ${delay}s forwards`,
+                        willChange: "transform, opacity",
+                        boxShadow: "0 0 1px rgba(0,0,0,0.35)",
+                        ...({ "--rx": `${rx}deg` } as React.CSSProperties),
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: `-${r * 100}%`,
+                          left: `-${c * 100}%`,
+                          width: `${numCols * 100}%`,
+                          height: `${numRows * 100}%`,
+                          backgroundImage: `url(${transitionData.fromImage})`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }}
+                      />
+                      {/* Subtle 3D Depth / Lighting Glaze */}
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          background:
+                            "linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.22) 100%)",
+                          pointerEvents: "none",
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Full Page Gradient Overlay (Desktop Only) */}
       <div
@@ -381,7 +581,7 @@ export default function HeroSlider() {
         style={{
           background:
             "linear-gradient(105deg, var(--color-primary) 0%, rgba(26,26,46,0.70) 42%, rgba(26,26,46,0.18) 100%)",
-          zIndex: 2,
+          zIndex: 3,
         }}
       />
 
@@ -393,67 +593,92 @@ export default function HeroSlider() {
         <div
           className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/50 sm:bg-transparent"
         >
-          {currentSlide.location && (
-            <div
-              className="inline-flex items-center gap-2 mb-3 sm:mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
-              style={{
-                background: "var(--color-info-tint-12)",
-                border: "1px solid var(--color-info)",
-                color: "var(--color-info-hover)",
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={currentSlide.id || current}
+              custom={direction}
+              variants={{
+                enter: (dir: "next" | "prev") => ({
+                  opacity: 0,
+                  x: dir === "next" ? 24 : -24,
+                }),
+                center: {
+                  opacity: 1,
+                  x: 0,
+                },
+                exit: (dir: "next" | "prev") => ({
+                  opacity: 0,
+                  x: dir === "next" ? -24 : 24,
+                }),
               }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
             >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span>{currentSlide.location}</span>
-            </div>
-          )}
+              {currentSlide.location && (
+                <div
+                  className="inline-flex items-center gap-2 mb-3 sm:mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+                  style={{
+                    background: "var(--color-info-tint-12)",
+                    border: "1px solid var(--color-info)",
+                    color: "var(--color-info-hover)",
+                  }}
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>{currentSlide.location}</span>
+                </div>
+              )}
 
-          {currentSlide.label && (
-            <h1
-              className="text-white font-bold leading-tight mb-2"
-              style={{ fontSize: "clamp(1.85rem, 5vw, 3.8rem)", fontFamily: "var(--font-sans)" }}
-            >
-              {currentSlide.label}
-            </h1>
-          )}
+              {currentSlide.label && (
+                <h1
+                  className="text-white font-bold leading-tight mb-2"
+                  style={{ fontSize: "clamp(1.85rem, 5vw, 3.8rem)", fontFamily: "var(--font-sans)" }}
+                >
+                  {currentSlide.label}
+                </h1>
+              )}
 
-          {currentSlide.label && (
-            <div
-              className="mb-3 sm:mb-5"
-              style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
-            />
-          )}
+              {currentSlide.label && (
+                <div
+                  className="mb-3 sm:mb-5"
+                  style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
+                />
+              )}
 
-          {currentSlide.sub && (
-            <p
-              className="mb-4 sm:mb-8 leading-relaxed"
-              style={{
-                fontSize: "clamp(0.85rem, 1.3vw, 1rem)",
-                maxWidth: 520,
-                color: "rgba(255,255,255,0.85)",
-              }}
-            >
-              {currentSlide.sub}
-            </p>
-          )}
+              {currentSlide.sub && (
+                <p
+                  className="mb-4 sm:mb-8 leading-relaxed"
+                  style={{
+                    fontSize: "clamp(0.85rem, 1.3vw, 1rem)",
+                    maxWidth: 520,
+                    color: "rgba(255,255,255,0.85)",
+                  }}
+                >
+                  {currentSlide.sub}
+                </p>
+              )}
 
-          {/* Action & Contact Buttons: Primary */}
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            {showSlidePrimary && (
-              <a
-                href={currentSlide.primaryButtonLink || "#"}
-                className="w-full sm:w-auto justify-center flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95 text-center"
-                style={{ background: "var(--color-accent)", color: "#ffffff" }}
-              >
-                <span>{currentSlide.primaryButtonText}</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </a>
-            )}
-          </div>
+              {/* Action & Contact Buttons: Primary */}
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                {showSlidePrimary && (
+                  <a
+                    href={currentSlide.primaryButtonLink || "#"}
+                    className="w-full sm:w-auto justify-center flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95 text-center"
+                    style={{ background: "var(--color-accent)", color: "#ffffff" }}
+                  >
+                    <span>{currentSlide.primaryButtonText}</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
 
@@ -461,7 +686,7 @@ export default function HeroSlider() {
       {slides.length > 1 && (
         <>
           <button
-            onClick={() => goTo((current - 1 + slides.length) % slides.length)}
+            onClick={() => goTo((current - 1 + slides.length) % slides.length, "prev")}
             aria-label="Previous slide"
             className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full hidden sm:flex items-center justify-center text-white transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-xl"
             style={{
@@ -475,7 +700,7 @@ export default function HeroSlider() {
             </svg>
           </button>
           <button
-            onClick={() => goTo((current + 1) % slides.length)}
+            onClick={() => goTo((current + 1) % slides.length, "next")}
             aria-label="Next slide"
             className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full hidden sm:flex items-center justify-center text-white transition-all hover:scale-110 active:scale-95 cursor-pointer shadow-xl"
             style={{
