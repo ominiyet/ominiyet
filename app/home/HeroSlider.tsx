@@ -228,22 +228,27 @@ export default function HeroSlider() {
           </video>
         )}
 
-        {/* Hero Copy (Dedicated Opacity Panel for Text Area with 15px Padding) */}
+        {/* Full Page Gradient Overlay (Desktop Only) */}
+        <div
+          className="hidden sm:block absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(105deg, var(--color-primary) 0%, rgba(26,26,46,0.70) 42%, rgba(26,26,46,0.18) 100%)",
+            zIndex: 2,
+          }}
+        />
+
+        {/* Hero Copy (Mobile: 15px padded 0.5 opacity panel | Desktop: Clean text directly over full page overlay) */}
         <div
           className="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-10 lg:px-16 pointer-events-none"
           style={{ paddingTop: "90px" }}
         >
           <div
-            className="pointer-events-auto rounded-2xl backdrop-blur-md border border-white/15 shadow-2xl w-full sm:w-fit"
-            style={{
-              padding: "15px",
-              background: "rgba(26, 26, 46, 0.50)",
-              maxWidth: 680,
-            }}
+            className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none backdrop-blur-md sm:backdrop-blur-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/50 sm:bg-transparent"
           >
             {videoLocation && (
               <div
-                className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+                className="inline-flex items-center gap-2 mb-3 sm:mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
                 style={{
                   background: "var(--color-info-tint-12)",
                   border: "1px solid var(--color-info)",
@@ -261,7 +266,7 @@ export default function HeroSlider() {
             {videoTitle && (
               <h1
                 className="text-white font-bold leading-tight mb-2"
-                style={{ fontSize: "clamp(1.85rem, 4.5vw, 3.4rem)", fontFamily: "var(--font-sans)" }}
+                style={{ fontSize: "clamp(1.85rem, 5vw, 3.8rem)", fontFamily: "var(--font-sans)" }}
               >
                 {videoTitle}
               </h1>
@@ -269,16 +274,16 @@ export default function HeroSlider() {
 
             {videoTitle && (
               <div
-                className="mb-3"
+                className="mb-3 sm:mb-5"
                 style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
               />
             )}
 
             {videoSub && (
               <p
-                className="mb-4 leading-relaxed"
+                className="mb-4 sm:mb-8 leading-relaxed"
                 style={{
-                  fontSize: "clamp(0.85rem, 1.3vw, 0.975rem)",
+                  fontSize: "clamp(0.85rem, 1.3vw, 1rem)",
                   maxWidth: 520,
                   color: "rgba(255,255,255,0.85)",
                 }}
@@ -288,7 +293,7 @@ export default function HeroSlider() {
             )}
 
             {/* Action & Contact Buttons: Primary */}
-            <div className="flex flex-wrap items-center gap-3 w-full">
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
               {showPrimary && (
                 <a
                   href={heroSetting.videoPrimaryButtonLink || "#"}
@@ -370,22 +375,27 @@ export default function HeroSlider() {
         );
       })}
 
-      {/* Hero Copy (Dedicated Opacity Panel for Text Area with 15px Padding) */}
+      {/* Full Page Gradient Overlay (Desktop Only) */}
+      <div
+        className="hidden sm:block absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(105deg, var(--color-primary) 0%, rgba(26,26,46,0.70) 42%, rgba(26,26,46,0.18) 100%)",
+          zIndex: 2,
+        }}
+      />
+
+      {/* Hero Copy (Mobile: 15px padded 0.5 opacity panel | Desktop: Clean text directly over full page overlay) */}
       <div
         className="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-10 lg:px-16 pointer-events-none"
         style={{ paddingTop: "90px" }}
       >
         <div
-          className="pointer-events-auto rounded-2xl backdrop-blur-md border border-white/15 shadow-2xl w-full sm:w-fit"
-          style={{
-            padding: "15px",
-            background: "rgba(26, 26, 46, 0.50)",
-            maxWidth: 680,
-          }}
+          className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none backdrop-blur-md sm:backdrop-blur-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/50 sm:bg-transparent"
         >
           {currentSlide.location && (
             <div
-              className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+              className="inline-flex items-center gap-2 mb-3 sm:mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
               style={{
                 background: "var(--color-info-tint-12)",
                 border: "1px solid var(--color-info)",
@@ -403,7 +413,7 @@ export default function HeroSlider() {
           {currentSlide.label && (
             <h1
               className="text-white font-bold leading-tight mb-2"
-              style={{ fontSize: "clamp(1.85rem, 4.5vw, 3.4rem)", fontFamily: "var(--font-sans)" }}
+              style={{ fontSize: "clamp(1.85rem, 5vw, 3.8rem)", fontFamily: "var(--font-sans)" }}
             >
               {currentSlide.label}
             </h1>
@@ -411,16 +421,16 @@ export default function HeroSlider() {
 
           {currentSlide.label && (
             <div
-              className="mb-3"
+              className="mb-3 sm:mb-5"
               style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
             />
           )}
 
           {currentSlide.sub && (
             <p
-              className="mb-4 leading-relaxed"
+              className="mb-4 sm:mb-8 leading-relaxed"
               style={{
-                fontSize: "clamp(0.85rem, 1.3vw, 0.975rem)",
+                fontSize: "clamp(0.85rem, 1.3vw, 1rem)",
                 maxWidth: 520,
                 color: "rgba(255,255,255,0.85)",
               }}
@@ -430,7 +440,7 @@ export default function HeroSlider() {
           )}
 
           {/* Action & Contact Buttons: Primary */}
-          <div className="flex flex-wrap items-center gap-3 w-full">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             {showSlidePrimary && (
               <a
                 href={currentSlide.primaryButtonLink || "#"}
