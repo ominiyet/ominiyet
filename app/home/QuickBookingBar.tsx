@@ -10,6 +10,7 @@ import {
   Compass,
   Palmtree,
   Plane,
+  Car,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -135,6 +136,13 @@ export default function QuickBookingBar() {
   }, []);
 
   // ── Tab 1: Tour packages state ──
+  const [packagePickup, setPackagePickup] = useState("Bandaranaike Intl Airport (CMB)");
+  const [packagePickupSearch, setPackagePickupSearch] = useState("");
+  const [isPackagePickupOpen, setIsPackagePickupOpen] = useState(false);
+  const [packagePickupPlaces, setPackagePickupPlaces] = useState<any[]>([]);
+  const [isPackagePickupLoading, setIsPackagePickupLoading] = useState(false);
+  const packagePickupRef = useRef<HTMLDivElement>(null);
+
   const [destination, setDestination] = useState("All Destinations");
   const [isDestOpen, setIsDestOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
@@ -168,6 +176,32 @@ export default function QuickBookingBar() {
   const [isFlightDateOpen, setIsFlightDateOpen] = useState(false);
   const [flightCalendarMonth, setFlightCalendarMonth] = useState(() => new Date());
   const [passengers, setPassengers] = useState(2);
+
+  // Free API search for Tour Package Pick-up location in Sri Lanka
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        setIsPackagePickupLoading(true);
+        const res = await fetch(`/api/places?q=${encodeURIComponent(packagePickupSearch)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (active && json.success && Array.isArray(json.data)) {
+            setPackagePickupPlaces(json.data);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch package pickup places from /api/places", err);
+      } finally {
+        if (active) setIsPackagePickupLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [packagePickupSearch, isPackagePickupOpen]);
 
   // Free API search for any place, hotel, or city in Sri Lanka
   useEffect(() => {
@@ -210,6 +244,7 @@ export default function QuickBookingBar() {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
+      if (packagePickupRef.current && !packagePickupRef.current.contains(target)) setIsPackagePickupOpen(false);
       if (destRef.current && !destRef.current.contains(target)) setIsDestOpen(false);
       if (dateRangeRef.current && !dateRangeRef.current.contains(target)) setIsDateRangeOpen(false);
       if (guestsRef.current && !guestsRef.current.contains(target)) setIsGuestsOpen(false);
@@ -281,6 +316,7 @@ export default function QuickBookingBar() {
         : "Flexible travel dates";
 
       const message = `*Tour Package Inquiry — Ominiyet Villa*\n\n` +
+        `🚗 *Pick-up Location:* ${packagePickup || "Anywhere in Sri Lanka"}\n` +
         `📍 *Destination:* ${destination}\n` +
         `📅 *Dates:* ${datesText}\n` +
         `👥 *Travellers:* ${adults} ${adults === 1 ? "Adult" : "Adults"}${children > 0 ? `, ${children} Children` : ""}\n\n` +
@@ -539,10 +575,116 @@ export default function QuickBookingBar() {
             {activeTab === "packages" && (
               <div className="rounded-2xl border-2 border-[#FF6500] bg-white shadow-md overflow-visible">
                 <div className="flex flex-col lg:flex-row items-stretch divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
-                  {/* Field 1: Destination Selector (Free API + Curated) */}
+                  {/* Field 1: Pick-up Location (Searchable Free Places API) */}
+                  <div
+                    ref={packagePickupRef}
+                    className="relative flex-[1.2] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => setIsPackagePickupOpen(!isPackagePickupOpen)}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
+                      <Car className="w-5 h-5 text-[#FF6500]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        Pick-up Location
+                      </span>
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {packagePickup || "Search city, airport, hotel..."}
+                      </p>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isPackagePickupOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
+
+                    {/* Searchable Sri Lanka Places Popover */}
+                    {isPackagePickupOpen && (
+                      <div
+                        className="absolute left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
+                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Type airport, hotel, or city in Sri Lanka..."
+                            value={packagePickupSearch}
+                            onChange={(e) => setPackagePickupSearch(e.target.value)}
+                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
+                            autoFocus
+                          />
+                          {isPackagePickupLoading && (
+                            <span className="w-3.5 h-3.5 border-2 border-[#FF6500] border-t-transparent rounded-full animate-spin shrink-0" />
+                          )}
+                          {packagePickupSearch && !isPackagePickupLoading && (
+                            <button
+                              type="button"
+                              onClick={() => setPackagePickupSearch("")}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Custom typed option if user entered specific address/hotel */}
+                        {packagePickupSearch.trim().length > 1 && (
+                          <div className="mb-1.5 px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPackagePickup(packagePickupSearch.trim());
+                                setIsPackagePickupOpen(false);
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500] text-xs font-semibold flex items-center gap-2 transition-colors"
+                            >
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">Use &quot;{packagePickupSearch.trim()}&quot;</span>
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                          {packagePickupPlaces.length === 0 && !isPackagePickupLoading ? (
+                            <p className="text-center py-4 text-xs text-gray-400">
+                              No locations found. You can type and use your custom location above.
+                            </p>
+                          ) : (
+                            packagePickupPlaces.map((p, idx) => (
+                              <button
+                                key={`${p.id || idx}-${p.name}`}
+                                type="button"
+                                onClick={() => {
+                                  setPackagePickup(p.name);
+                                  setIsPackagePickupOpen(false);
+                                }}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
+                                  packagePickup === p.name
+                                    ? "bg-orange-50 text-[#FF6500] font-semibold"
+                                    : "hover:bg-gray-50 text-gray-700"
+                                }`}
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0 pr-2">
+                                  <MapPin className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${packagePickup === p.name ? "text-[#FF6500]" : "text-gray-400"}`} />
+                                  <div className="min-w-0">
+                                    <span className="font-semibold block truncate">{p.name}</span>
+                                    <span className="text-[11px] text-gray-500 font-normal truncate block">{p.fullName || p.city}</span>
+                                  </div>
+                                </div>
+                                {p.badge && (
+                                  <span className="shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                                    {p.badge}
+                                  </span>
+                                )}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Field 2: Destination Selector (Free API + Curated) */}
                   <div
                     ref={destRef}
-                    className="relative flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    className="relative flex-[1.2] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
                     onClick={() => setIsDestOpen(!isDestOpen)}
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
@@ -619,10 +761,10 @@ export default function QuickBookingBar() {
                     )}
                   </div>
 
-                  {/* Field 2: Check-in — Check-out Date Range Picker */}
+                  {/* Field 3: Check-in — Check-out Date Range Picker */}
                   <div
                     ref={dateRangeRef}
-                    className="relative flex-[1.6] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    className="relative flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
                     onClick={() => setIsDateRangeOpen(!isDateRangeOpen)}
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">

@@ -246,7 +246,7 @@ export default function HeroSlider() {
         >
           {videoLocation && (
             <div
-              className="inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+              className="hidden sm:inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
               style={{
                 background: "var(--color-info-tint-12)",
                 border: "1px solid var(--color-info)",
@@ -279,7 +279,7 @@ export default function HeroSlider() {
 
           {videoSub && (
             <p
-              className="mb-8 leading-relaxed"
+              className="hidden sm:block mb-8 leading-relaxed"
               style={{
                 fontSize: "clamp(0.875rem, 1.4vw, 1rem)",
                 maxWidth: 520,
@@ -291,11 +291,11 @@ export default function HeroSlider() {
           )}
 
           {/* Action & Contact Buttons: Primary + 2 Contact Options (WhatsApp & Telegram) */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             {showPrimary && (
               <a
                 href={heroSetting.videoPrimaryButtonLink || "#"}
-                className="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95 text-center"
                 style={{ background: "var(--color-accent)", color: "#ffffff" }}
               >
                 <span>{heroSetting.videoPrimaryButtonText}</span>
@@ -390,7 +390,7 @@ export default function HeroSlider() {
       >
         {currentSlide.location && (
           <div
-            className="inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+            className="hidden sm:inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
             style={{
               background: "var(--color-info-tint-12)",
               border: "1px solid var(--color-info)",
@@ -423,7 +423,7 @@ export default function HeroSlider() {
 
         {currentSlide.sub && (
           <p
-            className="mb-8 leading-relaxed"
+            className="hidden sm:block mb-8 leading-relaxed"
             style={{
               fontSize: "clamp(0.875rem, 1.4vw, 1rem)",
               maxWidth: 520,
@@ -435,11 +435,11 @@ export default function HeroSlider() {
         )}
 
         {/* Action & Contact Buttons: Primary + 2 Contact Options (WhatsApp & Telegram) */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           {showSlidePrimary && (
             <a
               href={currentSlide.primaryButtonLink || "#"}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95 text-center"
               style={{ background: "var(--color-accent)", color: "#ffffff" }}
             >
               <span>{currentSlide.primaryButtonText}</span>
