@@ -238,13 +238,13 @@ export default function HeroSlider() {
           }}
         />
 
-        {/* Hero Copy (Mobile: 15px padded 0.3 opacity panel | Desktop: Clean text directly over full page overlay) */}
+        {/* Hero Copy (Mobile: 15px padded 0.5 opacity panel | Desktop: Clean text directly over full page overlay) */}
         <div
           className="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-10 lg:px-16 pointer-events-none"
           style={{ paddingTop: "90px" }}
         >
           <div
-            className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none backdrop-blur-md sm:backdrop-blur-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/30 sm:bg-transparent"
+            className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/50 sm:bg-transparent"
           >
             {videoLocation && (
               <div
@@ -385,13 +385,13 @@ export default function HeroSlider() {
         }}
       />
 
-      {/* Hero Copy (Mobile: 15px padded 0.3 opacity panel | Desktop: Clean text directly over full page overlay) */}
+      {/* Hero Copy (Mobile: 15px padded 0.5 opacity panel | Desktop: Clean text directly over full page overlay) */}
       <div
         className="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-10 lg:px-16 pointer-events-none"
         style={{ paddingTop: "90px" }}
       >
         <div
-          className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none backdrop-blur-md sm:backdrop-blur-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/30 sm:bg-transparent"
+          className="pointer-events-auto w-full sm:w-auto sm:max-w-[720px] rounded-2xl sm:rounded-none border border-white/15 sm:border-0 shadow-2xl sm:shadow-none p-[15px] sm:p-0 bg-[#1A1A2E]/50 sm:bg-transparent"
         >
           {currentSlide.location && (
             <div
