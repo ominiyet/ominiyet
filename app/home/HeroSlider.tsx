@@ -228,82 +228,81 @@ export default function HeroSlider() {
           </video>
         )}
 
-        {/* Gradient Overlay */}
+        {/* Hero Copy (Dedicated Opacity Panel for Text Area with 15px Padding) */}
         <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "linear-gradient(105deg, var(--color-primary) 0%, rgba(26,26,46,0.72) 45%, rgba(26,26,46,0.25) 100%)",
-            zIndex: 2,
-          }}
-        />
-
-        {/* Hero Copy (No Right-Side Box Elements) */}
-        <div
-          className="absolute inset-0 z-10 flex flex-col justify-center px-6 sm:px-10 lg:px-16"
-          style={{ paddingTop: "100px", maxWidth: 720 }}
+          className="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-10 lg:px-16 pointer-events-none"
+          style={{ paddingTop: "90px" }}
         >
-          {videoLocation && (
-            <div
-              className="inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
-              style={{
-                background: "var(--color-info-tint-12)",
-                border: "1px solid var(--color-info)",
-                color: "var(--color-info-hover)",
-              }}
-            >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span>{videoLocation}</span>
-            </div>
-          )}
-
-          {videoTitle && (
-            <h1
-              className="text-white font-bold leading-tight mb-2"
-              style={{ fontSize: "clamp(2.2rem, 5.5vw, 3.8rem)", fontFamily: "var(--font-sans)" }}
-            >
-              {videoTitle}
-            </h1>
-          )}
-
-          {videoTitle && (
-            <div
-              className="mb-5"
-              style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
-            />
-          )}
-
-          {videoSub && (
-            <p
-              className="mb-8 leading-relaxed"
-              style={{
-                fontSize: "clamp(0.875rem, 1.4vw, 1rem)",
-                maxWidth: 520,
-                color: "rgba(255,255,255,0.78)",
-              }}
-            >
-              {videoSub}
-            </p>
-          )}
-
-          {/* Action & Contact Buttons: Primary + 2 Contact Options (WhatsApp & Telegram) */}
-          <div className="flex flex-wrap items-center gap-3">
-            {showPrimary && (
-              <a
-                href={heroSetting.videoPrimaryButtonLink || "#"}
-                className="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95"
-                style={{ background: "var(--color-accent)", color: "#ffffff" }}
+          <div
+            className="pointer-events-auto rounded-2xl backdrop-blur-md border border-white/15 shadow-2xl"
+            style={{
+              padding: "15px",
+              background: "rgba(26, 26, 46, 0.70)",
+              maxWidth: 680,
+              width: "fit-content",
+            }}
+          >
+            {videoLocation && (
+              <div
+                className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+                style={{
+                  background: "var(--color-info-tint-12)",
+                  border: "1px solid var(--color-info)",
+                  color: "var(--color-info-hover)",
+                }}
               >
-                <span>{heroSetting.videoPrimaryButtonText}</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-              </a>
+                <span>{videoLocation}</span>
+              </div>
             )}
+
+            {videoTitle && (
+              <h1
+                className="text-white font-bold leading-tight mb-2"
+                style={{ fontSize: "clamp(1.85rem, 4.5vw, 3.4rem)", fontFamily: "var(--font-sans)" }}
+              >
+                {videoTitle}
+              </h1>
+            )}
+
+            {videoTitle && (
+              <div
+                className="mb-3"
+                style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
+              />
+            )}
+
+            {videoSub && (
+              <p
+                className="mb-4 leading-relaxed"
+                style={{
+                  fontSize: "clamp(0.85rem, 1.3vw, 0.975rem)",
+                  maxWidth: 520,
+                  color: "rgba(255,255,255,0.85)",
+                }}
+              >
+                {videoSub}
+              </p>
+            )}
+
+            {/* Action & Contact Buttons: Primary + 2 Contact Options (WhatsApp & Telegram) */}
+            <div className="flex flex-wrap items-center gap-3">
+              {showPrimary && (
+                <a
+                  href={heroSetting.videoPrimaryButtonLink || "#"}
+                  className="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95"
+                  style={{ background: "var(--color-accent)", color: "#ffffff" }}
+                >
+                  <span>{heroSetting.videoPrimaryButtonText}</span>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -372,82 +371,81 @@ export default function HeroSlider() {
         );
       })}
 
-      {/* Gradient Overlay */}
+      {/* Hero Copy (Dedicated Opacity Panel for Text Area with 15px Padding) */}
       <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "linear-gradient(105deg, var(--color-primary) 0%, rgba(26,26,46,0.70) 42%, rgba(26,26,46,0.18) 100%)",
-          zIndex: 2,
-        }}
-      />
-
-      {/* Hero Copy (No Right-Side Box Elements) */}
-      <div
-        className="absolute inset-0 z-10 flex flex-col justify-center px-6 sm:px-10 lg:px-16"
-        style={{ paddingTop: "100px", maxWidth: 720 }}
+        className="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-10 lg:px-16 pointer-events-none"
+        style={{ paddingTop: "90px" }}
       >
-        {currentSlide.location && (
-          <div
-            className="inline-flex items-center gap-2 mb-5 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
-            style={{
-              background: "var(--color-info-tint-12)",
-              border: "1px solid var(--color-info)",
-              color: "var(--color-info-hover)",
-            }}
-          >
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>{currentSlide.location}</span>
-          </div>
-        )}
-
-        {currentSlide.label && (
-          <h1
-            className="text-white font-bold leading-tight mb-2"
-            style={{ fontSize: "clamp(2.2rem, 5.5vw, 3.8rem)", fontFamily: "var(--font-sans)" }}
-          >
-            {currentSlide.label}
-          </h1>
-        )}
-
-        {currentSlide.label && (
-          <div
-            className="mb-5"
-            style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
-          />
-        )}
-
-        {currentSlide.sub && (
-          <p
-            className="mb-8 leading-relaxed"
-            style={{
-              fontSize: "clamp(0.875rem, 1.4vw, 1rem)",
-              maxWidth: 520,
-              color: "rgba(255,255,255,0.72)",
-            }}
-          >
-            {currentSlide.sub}
-          </p>
-        )}
-
-        {/* Action & Contact Buttons: Primary + 2 Contact Options (WhatsApp & Telegram) */}
-        <div className="flex flex-wrap items-center gap-3">
-          {showSlidePrimary && (
-            <a
-              href={currentSlide.primaryButtonLink || "#"}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95"
-              style={{ background: "var(--color-accent)", color: "#ffffff" }}
+        <div
+          className="pointer-events-auto rounded-2xl backdrop-blur-md border border-white/15 shadow-2xl"
+          style={{
+            padding: "15px",
+            background: "rgba(26, 26, 46, 0.70)",
+            maxWidth: 680,
+            width: "fit-content",
+          }}
+        >
+          {currentSlide.location && (
+            <div
+              className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full w-fit text-xs font-medium tracking-wide uppercase"
+              style={{
+                background: "var(--color-info-tint-12)",
+                border: "1px solid var(--color-info)",
+                color: "var(--color-info-hover)",
+              }}
             >
-              <span>{currentSlide.primaryButtonText}</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-            </a>
+              <span>{currentSlide.location}</span>
+            </div>
           )}
+
+          {currentSlide.label && (
+            <h1
+              className="text-white font-bold leading-tight mb-2"
+              style={{ fontSize: "clamp(1.85rem, 4.5vw, 3.4rem)", fontFamily: "var(--font-sans)" }}
+            >
+              {currentSlide.label}
+            </h1>
+          )}
+
+          {currentSlide.label && (
+            <div
+              className="mb-3"
+              style={{ width: 56, height: 3, borderRadius: 9999, background: "var(--color-accent)" }}
+            />
+          )}
+
+          {currentSlide.sub && (
+            <p
+              className="mb-4 leading-relaxed"
+              style={{
+                fontSize: "clamp(0.85rem, 1.3vw, 0.975rem)",
+                maxWidth: 520,
+                color: "rgba(255,255,255,0.85)",
+              }}
+            >
+              {currentSlide.sub}
+            </p>
+          )}
+
+          {/* Action & Contact Buttons: Primary + 2 Contact Options (WhatsApp & Telegram) */}
+          <div className="flex flex-wrap items-center gap-3">
+            {showSlidePrimary && (
+              <a
+                href={currentSlide.primaryButtonLink || "#"}
+                className="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95"
+                style={{ background: "var(--color-accent)", color: "#ffffff" }}
+              >
+                <span>{currentSlide.primaryButtonText}</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
