@@ -26,7 +26,6 @@ import {
   PackageItem,
   TourCategoryItem,
   DEFAULT_PACKAGES,
-  DEFAULT_ONE_DAY_TOURS,
   fetchActivePackages,
   fetchTourCategories,
   fetchOneDayTours,
@@ -250,10 +249,11 @@ export default function QuickBookingBar() {
   };
 
   // ── Tab 2: One day tours state ──
-  const [oneDayTours, setOneDayTours] = useState<PackageItem[]>(DEFAULT_ONE_DAY_TOURS);
-  const [selectedOneDayTour, setSelectedOneDayTour] = useState<PackageItem | null>(() => DEFAULT_ONE_DAY_TOURS[0] || null);
-  const [oneDayDestination, setOneDayDestination] = useState<string>(() => DEFAULT_ONE_DAY_TOURS[0]?.title || "Sigiriya Rock Fortress & Dambulla Cave Temple");
+  const [oneDayTours, setOneDayTours] = useState<PackageItem[]>([]);
+  const [selectedOneDayTour, setSelectedOneDayTour] = useState<PackageItem | null>(null);
+  const [oneDayDestination, setOneDayDestination] = useState<string>("");
   const [isOneDayDestOpen, setIsOneDayDestOpen] = useState(false);
+  const [isOneDayLoading, setIsOneDayLoading] = useState(true);
   const [oneDayDestSearch, setOneDayDestSearch] = useState("");
   const oneDayDestRef = useRef<HTMLDivElement>(null);
 
@@ -274,21 +274,39 @@ export default function QuickBookingBar() {
   const [isOneDayGuestsOpen, setIsOneDayGuestsOpen] = useState(false);
   const oneDayGuestsRef = useRef<HTMLDivElement>(null);
 
-  // Load 1-day tours
+  // Load 1-day tours strictly from real database (under category "1 Day" / "1 day tours")
   useEffect(() => {
+    let isMounted = true;
     async function loadOneDayData() {
       try {
+        setIsOneDayLoading(true);
         const dayTours = await fetchOneDayTours();
-        if (dayTours && dayTours.length > 0) {
-          setOneDayTours(dayTours);
-          setSelectedOneDayTour((prev) => (prev ? prev : dayTours[0]));
-          setOneDayDestination((prev) => (prev ? prev : dayTours[0]?.title || ""));
+        if (isMounted) {
+          if (dayTours && dayTours.length > 0) {
+            setOneDayTours(dayTours);
+            setSelectedOneDayTour((prev) => prev || dayTours[0]);
+            setOneDayDestination((prev) => prev || dayTours[0]?.title || "");
+          } else {
+            setOneDayTours([]);
+            setSelectedOneDayTour(null);
+            setOneDayDestination("");
+          }
         }
       } catch (err) {
-        console.warn("Could not load 1-day tours:", err);
+        console.warn("Could not load 1-day tours from database:", err);
+        if (isMounted) {
+          setOneDayTours([]);
+          setSelectedOneDayTour(null);
+          setOneDayDestination("");
+        }
+      } finally {
+        if (isMounted) setIsOneDayLoading(false);
       }
     }
     loadOneDayData();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Free API search for 1-Day Tour Pick-up location in Sri Lanka
@@ -1284,7 +1302,9 @@ export default function QuickBookingBar() {
                       </span>
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p className="text-sm font-semibold text-gray-900 truncate">
-                          {selectedOneDayTour?.title || oneDayDestination || "Select 1 Day Tour"}
+                          {isOneDayLoading
+                            ? "Loading 1-Day Tours..."
+                            : selectedOneDayTour?.title || oneDayDestination || (oneDayTours.length > 0 ? "Select 1 Day Tour" : "Select 1 Day Tour")}
                         </p>
                         <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px] tracking-wide">
                           1 Day
@@ -1327,16 +1347,31 @@ export default function QuickBookingBar() {
                             1 Day Tours ({filteredOneDayTours.length})
                           </span>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500]">
-                            Single Day Excursions
+                            Category: 1 Day
                           </span>
                         </div>
 
                         {/* 1 Day Tours List */}
                         <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
-                          {filteredOneDayTours.length === 0 ? (
-                            <p className="text-center py-6 text-xs text-gray-400">
-                              No 1-day tours match your search.
-                            </p>
+                          {isOneDayLoading ? (
+                            <div className="text-center py-8">
+                              <Compass className="w-6 h-6 text-[#FF6500] animate-spin mx-auto mb-2" />
+                              <p className="text-xs text-gray-400">Loading 1-day tours from database...</p>
+                            </div>
+                          ) : filteredOneDayTours.length === 0 ? (
+                            <div className="text-center py-6 px-3">
+                              <Compass className="w-8 h-8 text-orange-200 mx-auto mb-2" />
+                              <p className="text-xs font-semibold text-gray-700">
+                                {oneDayTours.length === 0
+                                  ? "No 1-day tours in database"
+                                  : "No 1-day tours match your search."}
+                              </p>
+                              {oneDayTours.length === 0 && (
+                                <p className="text-[11px] text-gray-400 mt-1 max-w-xs mx-auto">
+                                  Tours created under the &quot;1 Day&quot; category in the database will appear here.
+                                </p>
+                              )}
+                            </div>
                           ) : (
                             filteredOneDayTours.map((pkg) => {
                               const isSelected = selectedOneDayTour?.id === pkg.id || oneDayDestination === pkg.title;
