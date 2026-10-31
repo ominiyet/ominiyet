@@ -769,6 +769,284 @@ export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | 
     console.warn("fetchPackageById fallback error:", err);
   }
 
+  // 3. Fallback to 1-day tours
+  const oneDay = DEFAULT_ONE_DAY_TOURS.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
+  if (oneDay) return oneDay;
+
   return null;
 }
+
+export const DEFAULT_ONE_DAY_TOURS: PackageItem[] = [
+  {
+    id: "sigiriya-dambulla-1d",
+    slug: "sigiriya-dambulla-one-day-tour",
+    title: "Sigiriya Rock Fortress & Dambulla Cave Temple",
+    category: "cultural",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Private A/C Chauffeur Vehicle",
+      "Sigiriya Lion Rock Fortress Visit",
+      "Dambulla Royal Cave Monastery",
+      "Lunch & Mineral Water",
+    ],
+    description: "Full day excursion to the UNESCO World Heritage Sigiriya Lion Rock Fortress and Dambulla Golden Cave Temple.",
+    overview: "Climb the iconic 5th-century rock citadel and explore the ancient painted cave monastery with a dedicated private chauffeur.",
+    price: "$95",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Dambulla Cave Temple → Sigiriya Lion Rock → Drop-off",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "galle-madu-river-1d",
+    slug: "galle-fort-madu-river-one-day-tour",
+    title: "Galle Dutch Fort, Madu River & Turtle Hatchery",
+    category: "cultural",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Private Chauffeur Guide",
+      "Madu River Mangrove Boat Safari",
+      "Kosgoda Sea Turtle Conservation",
+      "Galle Fort UNESCO Walking Tour",
+    ],
+    description: "Scenic southern coastal day tour featuring 400-year-old Dutch ramparts, mangrove boat safari, and turtle sanctuary.",
+    overview: "Walk the historic UNESCO ramparts of Galle Fort, cruise the tranquil mangroves of Madu River, and visit sea turtles.",
+    price: "$85",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Madu River Boat Safari → Sea Turtle Hatchery → Galle Dutch Fort → Drop-off",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "kandy-temple-tooth-1d",
+    slug: "kandy-temple-tooth-botanical-gardens-1d",
+    title: "Kandy Sacred Temple of the Tooth & Botanical Gardens",
+    category: "cultural",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Temple of the Sacred Tooth Relic",
+      "Peradeniya Royal Botanical Gardens",
+      "Tea Plantation & Tasting",
+      "Private Chauffeur",
+    ],
+    description: "Journey into the misty hill capital of Kandy to visit Sri Lanka's holiest Buddhist shrine and lush royal gardens.",
+    overview: "Experience royal Kandy with visits to the Sacred Tooth Relic, Peradeniya Botanical Gardens, and scenic tea hills.",
+    price: "$90",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Kadugannawa Pass → Temple of the Tooth → Peradeniya Gardens → Return",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "yala-safari-1d",
+    slug: "yala-national-park-safari-1d",
+    title: "Yala National Park Leopard Safari Day Tour",
+    category: "wildlife",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 6 Pax (Private)",
+    vehicleType: "Private Vehicle & 4x4 Jeep",
+    image: "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Private 4x4 Safari Jeep",
+      "Yala Park Tracker & Driver",
+      "Leopard & Elephant Tracking",
+      "Highway Tolls & Pick-up",
+    ],
+    description: "Thrilling full day safari into Yala National Park, tracking wild leopards, elephants, and exotic birds.",
+    overview: "Embark on an exhilarating private 4x4 jeep safari tracking leopards, sloth bears, wild elephants, and birds.",
+    price: "$140",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Yala Park Entry → 4-Hour 4x4 Safari → Drop-off",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "mirissa-whale-1d",
+    slug: "mirissa-whale-watching-galle-1d",
+    title: "Mirissa Blue Whale Watching & Coconut Tree Hill",
+    category: "wildlife",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Early Morning Whale Boat Cruise",
+      "Dolphin & Whale Watching",
+      "Coconut Tree Hill Photoshoot",
+      "Private Chauffeur",
+    ],
+    description: "Cruise into the deep Indian Ocean off Mirissa to witness majestic blue whales and playful spinner dolphins.",
+    overview: "Witness giant blue whales in their natural ocean habitat and visit the famous Coconut Tree Hill viewpoint.",
+    price: "$110",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Early Pick-up → Mirissa Harbour Boat → Whale Safari → Coconut Tree Hill → Return",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "udawalawe-safari-1d",
+    slug: "udawalawe-elephant-safari-1d",
+    title: "Udawalawe Wild Elephant Safari & Transit Home",
+    category: "wildlife",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 6 Pax (Private)",
+    vehicleType: "Private Vehicle & 4x4 Jeep",
+    image: "https://images.unsplash.com/photo-1581852017103-68ac6550407b?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Private 4x4 Safari Jeep",
+      "Elephant Transit Home Feeding",
+      "National Park Entrance Assistance",
+      "Private Pick-up",
+    ],
+    description: "Get up close with massive herds of wild elephants and orphaned elephant calves feeding at the Transit Home.",
+    overview: "The ultimate elephant safari in Sri Lanka with guaranteed sightings of wild herds roaming the open plains.",
+    price: "$120",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Elephant Transit Home → Udawalawe Jeep Safari → Drop-off",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "nuwara-eliya-1d",
+    slug: "nuwara-eliya-tea-country-waterfalls-1d",
+    title: "Nuwara Eliya Tea Country & Ramboda Waterfalls",
+    category: "adventure",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Ramboda Twin Waterfalls",
+      "Ceylon Tea Factory & Tea Tasting",
+      "Gregory Lake & Victoria Park",
+      "Private Chauffeur",
+    ],
+    description: "Breathtaking highland day tour through misty tea estates, cascading waterfalls, and British colonial gardens.",
+    overview: "Escape into the cool misty mountains of Little England with tea tastings, waterfall vistas, and scenic lake walks.",
+    price: "$105",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Ramboda Falls → Damro Labookellie Tea Estate → Gregory Lake → Drop-off",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "kitulgala-rafting-1d",
+    slug: "kitulgala-white-water-rafting-1d",
+    title: "Kitulgala White Water Rafting & Jungle Canyoning",
+    category: "adventure",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1507034589631-9433cc6bc453?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "Kelani River White Water Rafting",
+      "Jungle Stream Canyoning & Sliding",
+      "Safety Gear & Certified Instructor",
+      "Buffet Lunch",
+    ],
+    description: "Action-packed adrenaline day tour rafting down Grade 3 & 4 rapids and sliding down natural jungle rock pools.",
+    overview: "Conquer the foaming white water rapids of the Kelani River in Kitulgala with certified adventure river guides.",
+    price: "$80",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Kitulgala Adventure Base → Rafting & Canyoning → Riverside Lunch → Return",
+    badge: { text: "1 Day", color: "amber" },
+  },
+  {
+    id: "sinharaja-trek-1d",
+    slug: "sinharaja-rainforest-nature-trek-1d",
+    title: "Sinharaja Rainforest Guided Trek & Waterfalls",
+    category: "adventure",
+    categoryLabel: "1 Day",
+    days: "1 Day",
+    pax: "1 – 6 Pax (Private)",
+    vehicleType: "Private A/C Sedan or Van",
+    image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200&q=80",
+    meta: "1 Day Tour",
+    inclusions: [
+      "UNESCO Rainforest Entry Pass",
+      "Certified Wildlife Tracker Guide",
+      "Jungle Waterfall Swim",
+      "Private Chauffeur",
+    ],
+    description: "Guided nature expedition through Sri Lanka's last primary tropical rainforest, spotting endemic birds and wildlife.",
+    overview: "Walk beneath ancient giant canopies in the UNESCO World Heritage Sinharaja Forest Reserve with expert naturalists.",
+    price: "$95",
+    pricePer: "per person",
+    link: "/packages",
+    route: "Pick-up → Kudawa Entrance → 4-Hour Forest Trek & Waterfalls → Return",
+    badge: { text: "1 Day", color: "amber" },
+  },
+];
+
+export async function fetchOneDayTours(): Promise<PackageItem[]> {
+  try {
+    // 1. Try public 1-day endpoint
+    const res = await fetch(`${API_BASE}/api/v1/public/packages/one-day`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        const mapped: PackageItem[] = json.data.map((p: RawPackageDto) => mapPackageDto(p));
+        const apiIds = new Set(mapped.map((p: PackageItem) => p.id));
+        const apiSlugs = new Set(mapped.map((p: PackageItem) => p.slug));
+        const fallbacks = DEFAULT_ONE_DAY_TOURS.filter((d: PackageItem) => !apiIds.has(d.id) && !apiSlugs.has(d.slug));
+        return [...mapped, ...fallbacks];
+      }
+    }
+  } catch (err) {
+    console.warn("fetchOneDayTours endpoint failed, falling back to all packages filter:", err);
+  }
+
+  // 2. Try fetching from general packages if any are 1-day
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/public/packages`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        const mapped: PackageItem[] = json.data.map((p: RawPackageDto) => mapPackageDto(p));
+        const oneDayApi = mapped.filter((p: PackageItem) => isOneDayTour(p));
+        if (oneDayApi.length > 0) {
+          const apiIds = new Set(oneDayApi.map((p: PackageItem) => p.id));
+          const apiSlugs = new Set(oneDayApi.map((p: PackageItem) => p.slug));
+          const fallbacks = DEFAULT_ONE_DAY_TOURS.filter((d: PackageItem) => !apiIds.has(d.id) && !apiSlugs.has(d.slug));
+          return [...oneDayApi, ...fallbacks];
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("fetchOneDayTours general API fallback:", err);
+  }
+
+  return DEFAULT_ONE_DAY_TOURS;
+}
+
 
