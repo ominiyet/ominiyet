@@ -45,7 +45,7 @@ export function getYouTubeEmbedUrl(url?: string): string | null {
 export function formatCategoryBadge(categoryName?: string, categoryLabel?: string, days?: string): string {
   const raw = (categoryLabel || categoryName || "").trim();
   if (raw) {
-    const rangeMatch = raw.match(/^(\d+)\s*-\s*(\d+)\s*days?(?:\s*tours?)?$/i);
+    const rangeMatch = raw.match(/^(\d+)\s*-\s*(\d+)[\s-]*(?:days?|nights?)[\s-]*(?:tours?)?$/i);
     if (rangeMatch) {
       return `${rangeMatch[1]} - ${rangeMatch[2]} Days`;
     }
@@ -61,7 +61,7 @@ export function formatCategoryBadge(categoryName?: string, categoryLabel?: strin
   }
 
   if (days) {
-    const rangeMatch = days.match(/(\d+)\s*-\s*(\d+)\s*days?/i);
+    const rangeMatch = days.match(/(\d+)\s*-\s*(\d+)[\s-]*(?:days?|nights?)/i);
     if (rangeMatch) {
       return `${rangeMatch[1]} - ${rangeMatch[2]} Days`;
     }
@@ -73,6 +73,195 @@ export function formatCategoryBadge(categoryName?: string, categoryLabel?: strin
   }
 
   return "Tour";
+}
+
+/**
+ * Checks if a category corresponds to a 1-day category (which should not be loaded).
+ */
+export function isOneDayCategory(cat?: { slug?: string; name?: string } | null): boolean {
+  if (!cat) return false;
+  const slug = (cat.slug || "").toLowerCase().trim();
+  const name = (cat.name || "").toLowerCase().trim();
+
+  if (
+    slug === "1-day" ||
+    slug === "1-day-tours" ||
+    slug === "1-day-tour" ||
+    slug === "1day" ||
+    slug === "1day-tours"
+  ) {
+    return true;
+  }
+
+  if (/^1\s*day(\s*tours?)?$/i.test(name)) {
+    return true;
+  }
+
+  const badge = formatCategoryBadge(slug, name);
+  if (badge.toLowerCase() === "1 day" || badge.toLowerCase() === "1 day tour") {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Checks if a package is a 1-day tour (which should not be loaded).
+ */
+export function isOneDayTour(pkg?: PackageItem | null): boolean {
+  if (!pkg) return false;
+
+  const cat = (pkg.category || "").toLowerCase().trim();
+  const catLabel = (pkg.categoryLabel || "").toLowerCase().trim();
+  const days = (pkg.days || "").toLowerCase().trim();
+  const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days).toLowerCase().trim();
+
+  // Explicit 1-day category / label / badge
+  if (
+    cat === "1-day" ||
+    cat === "1-day-tours" ||
+    cat === "1-day-tour" ||
+    cat === "1day" ||
+    cat === "1day-tours" ||
+    catLabel === "1 day" ||
+    catLabel === "1 day tour" ||
+    catLabel === "1 day tours" ||
+    catLabel === "1-day" ||
+    catLabel === "1-day-tours" ||
+    badge === "1 day" ||
+    badge === "1 day tour"
+  ) {
+    return true;
+  }
+
+  // If days string is literally 1 day and not a range like 1 - 2 Days
+  const hasRange = /\d+\s*-\s*\d+/i.test(`${cat} ${catLabel} ${days} ${badge}`);
+  if (!hasRange) {
+    if (/^1\s*day(\s*tour)?$/i.test(catLabel)) return true;
+    if (/^1\s*day/i.test(days) && !/nights?/i.test(days)) return true;
+    if (days.includes("1 day") && !days.includes("night") && !hasRange) return true;
+  }
+
+  return false;
+}
+
+/**
+ * Extracts numerical days for duration sorting (e.g. 1 - 2 Days -> 2, 1 - 7 Days -> 7, 1 - 12 Days -> 12).
+ */
+export function extractTourDays(pkg?: PackageItem | null): number {
+  if (!pkg) return 999;
+
+  const catText = `${pkg.categoryLabel || ""} ${pkg.category || ""}`;
+
+  // 1. Check range in categoryLabel or category e.g. "1 - 7 day tours", "1-12-day-tours"
+  const catRange = catText.match(/(\d+)\s*-\s*(\d+)[\s-]*(?:days?|nights?)/i);
+  if (catRange) {
+    return parseInt(catRange[2], 10);
+  }
+
+  // 2. Check range in formatted badge e.g. "1 - 7 Days"
+  const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days);
+  const badgeRange = badge.match(/(\d+)\s*-\s*(\d+)\s*Days?/i);
+  if (badgeRange) {
+    return parseInt(badgeRange[2], 10);
+  }
+
+  // 3. Check days string e.g. "4 Days / 3 Nights", "12 Days / 11 Nights", "6 Nights / 7 Days"
+  if (pkg.days) {
+    const rangeInDays = pkg.days.match(/(\d+)\s*-\s*(\d+)[\s-]*(?:days?|nights?)/i);
+    if (rangeInDays) {
+      return parseInt(rangeInDays[2], 10);
+    }
+    const singleInDays = pkg.days.match(/(\d+)\s*days?/i);
+    if (singleInDays) {
+      return parseInt(singleInDays[1], 10);
+    }
+    const nightsMatch = pkg.days.match(/(\d+)\s*nights?/i);
+    if (nightsMatch) {
+      return parseInt(nightsMatch[1], 10) + 1;
+    }
+  }
+
+  // 4. Check single day in category e.g. "10-days"
+  const catSingle = catText.match(/(\d+)\s*day/i);
+  if (catSingle) {
+    return parseInt(catSingle[1], 10);
+  }
+
+  // 5. Special / theme tours (e.g. Wild Safari) return 0 to place them nicely at the start
+  return 0;
+}
+
+/**
+ * Extracts numerical days for category sorting (e.g. 1 - 2 day tours -> 2, 1 - 12 day tours -> 12).
+ */
+export function extractCategoryDays(cat?: { slug?: string; name?: string } | null): number {
+  if (!cat) return 999;
+  const text = `${cat.name || ""} ${cat.slug || ""}`;
+
+  const rangeMatch = text.match(/(\d+)\s*-\s*(\d+)[\s-]*(?:days?|nights?)/i);
+  if (rangeMatch) {
+    return parseInt(rangeMatch[2], 10);
+  }
+
+  const singleMatch = text.match(/(\d+)\s*day/i);
+  if (singleMatch) {
+    return parseInt(singleMatch[1], 10);
+  }
+
+  return 0;
+}
+
+/**
+ * Sorts tour packages ascending by duration days (1 - 2 Days, 1 - 3 Days, ..., 1 - 7 Days, ..., 1 - 12 Days).
+ */
+export function sortPackagesAscending(packages: PackageItem[]): PackageItem[] {
+  return [...packages].sort((a, b) => {
+    const daysA = extractTourDays(a);
+    const daysB = extractTourDays(b);
+
+    // Both have duration days > 0
+    if (daysA > 0 && daysB > 0) {
+      if (daysA !== daysB) return daysA - daysB;
+      const orderA = a.displayOrder ?? 999;
+      const orderB = b.displayOrder ?? 999;
+      if (orderA !== orderB) return orderA - orderB;
+      return a.title.localeCompare(b.title);
+    }
+
+    // Special / theme tours (days === 0, e.g. Wild Safari) stay before day ranges
+    if (daysA === 0 && daysB > 0) return -1;
+    if (daysB === 0 && daysA > 0) return 1;
+
+    // Both are theme tours
+    const orderA = a.displayOrder ?? 999;
+    const orderB = b.displayOrder ?? 999;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.title.localeCompare(b.title);
+  });
+}
+
+/**
+ * Sorts categories ascending by duration days (1 - 2 Days, 1 - 3 Days, ..., 1 - 7 Days, ..., 1 - 12 Days).
+ */
+export function sortCategoriesAscending(categories: TourCategoryItem[]): TourCategoryItem[] {
+  return [...categories].sort((a, b) => {
+    if (a.slug === "all") return -1;
+    if (b.slug === "all") return 1;
+
+    const daysA = extractCategoryDays(a);
+    const daysB = extractCategoryDays(b);
+
+    if (daysA > 0 && daysB > 0) {
+      if (daysA !== daysB) return daysA - daysB;
+      return (a.displayOrder ?? 999) - (b.displayOrder ?? 999);
+    }
+
+    if (daysA === 0 && daysB > 0) return -1;
+    if (daysB === 0 && daysA > 0) return 1;
+
+    return (a.displayOrder ?? 999) - (b.displayOrder ?? 999);
+  });
 }
 
 export function parsePackageDuration(pkg?: PackageItem | null): { days: number; nights: number; label: string } {
@@ -318,26 +507,6 @@ export const DEFAULT_PACKAGES: PackageItem[] = [
     route: "South Coast / Airport → Udawalawe → Yala National Park → Drop-off",
     badge: { text: "Wildlife", color: "teal" },
   },
-  {
-    id: "sigiriya-day-excursion",
-    slug: "sigiriya-rock-dambulla-day-excursion",
-    title: "Sigiriya Lion Rock & Dambulla Day Excursion",
-    category: "cultural",
-    categoryLabel: "1 Day",
-    days: "1 Day / Full Day",
-    pax: "1 – 8 Pax (Private)",
-    vehicleType: "Private A/C Sedan or VIP Van",
-    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
-    meta: "1 Day / Full Day",
-    inclusions: ["Early Morning Departure with Chauffeur", "Sigiriya Lion Rock Climb", "Dambulla Royal Cave Temple", "Authentic Sri Lankan Buffet Lunch"],
-    description: "Full day private chauffeured excursion to Sri Lanka's most iconic ancient rock fortress and cave monastery.",
-    overview: "Full day private chauffeured excursion to Sri Lanka's most iconic ancient rock fortress and cave monastery.",
-    price: "$140",
-    pricePer: "per person",
-    link: "/packages/sigiriya-rock-dambulla-day-excursion",
-    route: "Colombo / Negombo / Bentota → Sigiriya → Dambulla → Return",
-    badge: { text: "Day Tour", color: "orange" },
-  },
 ];
 
 export interface TourCategoryItem {
@@ -515,32 +684,41 @@ export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
     if (res.ok) {
       const json = await res.json();
       if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        return [
-          { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
-          ...json.data.map((c: RawCategoryDto) => ({
+        const rawCats: TourCategoryItem[] = json.data
+          .filter((c: RawCategoryDto) => !isOneDayCategory(c))
+          .map((c: RawCategoryDto) => ({
             id: c.id,
             slug: c.slug || c.id,
             name: c.name,
             description: c.description,
             displayOrder: c.displayOrder,
-          })),
+          }));
+
+        const sortedCats = sortCategoriesAscending(rawCats);
+        return [
+          { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+          ...sortedCats,
         ];
       }
     }
   } catch (err) {
     console.warn("fetchTourCategories: API unreachable.", err);
   }
+
+  const fallbackCats: TourCategoryItem[] = [
+    { id: "wild-safari", slug: "wild-safari", name: "Wild Safari", displayOrder: 1 },
+    { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours", displayOrder: 2 },
+    { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours", displayOrder: 3 },
+    { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours", displayOrder: 4 },
+    { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours", displayOrder: 5 },
+    { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours", displayOrder: 6 },
+    { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours", displayOrder: 7 },
+    { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours", displayOrder: 8 },
+  ];
+
   return [
     { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
-    { id: "wild-safari", slug: "wild-safari", name: "Wild Safari", displayOrder: 1 },
-    { id: "1-day", slug: "1-day-tours", name: "1 day tours", displayOrder: 2 },
-    { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours", displayOrder: 3 },
-    { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours", displayOrder: 4 },
-    { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours", displayOrder: 5 },
-    { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours", displayOrder: 6 },
-    { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours", displayOrder: 7 },
-    { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours", displayOrder: 8 },
-    { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours", displayOrder: 9 },
+    ...sortCategoriesAscending(fallbackCats),
   ];
 }
 
@@ -552,13 +730,16 @@ export async function fetchActivePackages(): Promise<PackageItem[]> {
     if (res.ok) {
       const json = await res.json();
       if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        return json.data.map((p: RawPackageDto) => mapPackageDto(p));
+        const mapped = json.data.map((p: RawPackageDto) => mapPackageDto(p));
+        const nonOneDay = mapped.filter((p: PackageItem) => !isOneDayTour(p));
+        return sortPackagesAscending(nonOneDay);
       }
     }
   } catch (err) {
     console.warn("fetchActivePackages: API unreachable.", err);
   }
-  return DEFAULT_PACKAGES;
+  const defaultNonOneDay = DEFAULT_PACKAGES.filter((p) => !isOneDayTour(p));
+  return sortPackagesAscending(defaultNonOneDay);
 }
 
 export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | null> {

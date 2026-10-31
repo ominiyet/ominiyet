@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
-import { fetchActivePackages, fetchTourCategories, DEFAULT_PACKAGES } from "@/lib/packageData";
+import {
+  fetchActivePackages,
+  fetchTourCategories,
+  DEFAULT_PACKAGES,
+  isOneDayTour,
+  isOneDayCategory,
+  sortPackagesAscending,
+  sortCategoriesAscending,
+} from "@/lib/packageData";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -7,12 +15,15 @@ export async function GET(request: Request) {
   const q = searchParams.get("q")?.toLowerCase() || "";
 
   try {
-    const [packages, categories] = await Promise.all([
+    const [rawPackages, rawCategories] = await Promise.all([
       fetchActivePackages(),
       fetchTourCategories(),
     ]);
 
-    let filtered = packages && packages.length > 0 ? packages : DEFAULT_PACKAGES;
+    const packages = sortPackagesAscending((rawPackages || []).filter((p) => !isOneDayTour(p)));
+    const categories = sortCategoriesAscending((rawCategories || []).filter((c) => !isOneDayCategory(c)));
+
+    let filtered = packages.length > 0 ? packages : sortPackagesAscending(DEFAULT_PACKAGES.filter((p) => !isOneDayTour(p)));
 
     if (category && category !== "all") {
       filtered = filtered.filter(

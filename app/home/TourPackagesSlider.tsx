@@ -17,6 +17,8 @@ import {
 import {
   PackageItem,
   fetchActivePackages,
+  isOneDayTour,
+  sortPackagesAscending,
 } from "@/lib/packageData";
 import { motion } from "framer-motion";
 
@@ -51,7 +53,8 @@ export default function TourPackagesSlider() {
     async function load() {
       try {
         const data = await fetchActivePackages();
-        setPackages(data || []);
+        const nonOneDay = (data || []).filter((p) => !isOneDayTour(p));
+        setPackages(sortPackagesAscending(nonOneDay));
       } catch (err) {
         console.error("Error loading packages for slider:", err);
         setPackages([]);

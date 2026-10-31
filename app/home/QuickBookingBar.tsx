@@ -31,6 +31,10 @@ import {
   formatCategoryBadge,
   parsePackageDuration,
   calculateAutoCheckOutDate,
+  isOneDayCategory,
+  isOneDayTour,
+  sortPackagesAscending,
+  sortCategoriesAscending,
 } from "@/lib/packageData";
 
 type TabType = "packages" | "activities" | "transfers";
@@ -181,12 +185,15 @@ export default function QuickBookingBar() {
           fetchActivePackages(),
         ]);
         if (cats && cats.length > 0) {
-          setTourCategories(cats);
+          const nonOneDayCats = cats.filter((c) => !isOneDayCategory(c));
+          setTourCategories(sortCategoriesAscending(nonOneDayCats));
         }
         if (pkgs && pkgs.length > 0) {
-          setTourPackages(pkgs);
-          setSelectedPackage((prev) => prev || pkgs[0]);
-          setDestination((prev) => (prev && prev !== "All Destinations" ? prev : pkgs[0].title));
+          const nonOneDayPkgs = pkgs.filter((p) => !isOneDayTour(p));
+          const sorted = sortPackagesAscending(nonOneDayPkgs);
+          setTourPackages(sorted);
+          setSelectedPackage((prev) => (prev && !isOneDayTour(prev) ? prev : sorted[0]));
+          setDestination((prev) => (prev && prev !== "All Destinations" ? prev : sorted[0]?.title || ""));
         }
       } catch (err) {
         console.warn("Could not load tour packages or categories:", err);
@@ -345,44 +352,49 @@ export default function QuickBookingBar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Filtered tour packages list (Search + Category Filter)
-  const filteredTourPackages = tourPackages.filter((pkg) => {
-    const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days);
+  // Filtered tour packages list (Search + Category Filter), sorted ascending by duration
+  const filteredTourPackages = sortPackagesAscending(
+    tourPackages.filter((pkg) => {
+      if (isOneDayTour(pkg)) return false;
+      const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days);
 
-    // Category filter matching
-    if (selectedPkgCategoryFilter !== "all") {
-      const targetCat = tourCategories.find((c) => c.slug === selectedPkgCategoryFilter);
-      const targetBadge = targetCat ? formatCategoryBadge(targetCat.slug, targetCat.name) : selectedPkgCategoryFilter;
-      const matchesCategory =
-        badge.toLowerCase() === targetBadge.toLowerCase() ||
-        (pkg.category && pkg.category.toLowerCase() === selectedPkgCategoryFilter.toLowerCase());
-      if (!matchesCategory) return false;
-    }
+      // Category filter matching
+      if (selectedPkgCategoryFilter !== "all") {
+        const targetCat = tourCategories.find((c) => c.slug === selectedPkgCategoryFilter);
+        const targetBadge = targetCat ? formatCategoryBadge(targetCat.slug, targetCat.name) : selectedPkgCategoryFilter;
+        const matchesCategory =
+          badge.toLowerCase() === targetBadge.toLowerCase() ||
+          (pkg.category && pkg.category.toLowerCase() === selectedPkgCategoryFilter.toLowerCase());
+        if (!matchesCategory) return false;
+      }
 
-    if (!destSearch.trim()) return true;
-    const q = destSearch.toLowerCase();
-    return (
-      pkg.title.toLowerCase().includes(q) ||
-      (pkg.days && pkg.days.toLowerCase().includes(q)) ||
-      (pkg.route && pkg.route.toLowerCase().includes(q)) ||
-      (pkg.overview && pkg.overview.toLowerCase().includes(q)) ||
-      badge.toLowerCase().includes(q)
-    );
-  });
+      if (!destSearch.trim()) return true;
+      const q = destSearch.toLowerCase();
+      return (
+        pkg.title.toLowerCase().includes(q) ||
+        (pkg.days && pkg.days.toLowerCase().includes(q)) ||
+        (pkg.route && pkg.route.toLowerCase().includes(q)) ||
+        (pkg.overview && pkg.overview.toLowerCase().includes(q)) ||
+        badge.toLowerCase().includes(q)
+      );
+    })
+  );
 
-  const availableTourCategories = tourCategories.length > 1
-    ? tourCategories.filter((c) => c.slug !== "all")
-    : [
-        { id: "wild-safari", slug: "wild-safari", name: "Wild Safari" },
-        { id: "1-day", slug: "1-day-tours", name: "1 day tours" },
-        { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours" },
-        { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours" },
-        { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours" },
-        { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours" },
-        { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours" },
-        { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours" },
-        { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours" },
-      ];
+  const availableTourCategories = sortCategoriesAscending(
+    (tourCategories.length > 1
+      ? tourCategories.filter((c) => c.slug !== "all" && !isOneDayCategory(c))
+      : [
+          { id: "wild-safari", slug: "wild-safari", name: "Wild Safari" },
+          { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours" },
+          { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours" },
+          { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours" },
+          { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours" },
+          { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours" },
+          { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours" },
+          { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours" },
+        ]
+    ).filter((c) => !isOneDayCategory(c))
+  );
 
   // Filtered destination lists
   const filteredDestinations = allDestinations.filter(
@@ -767,7 +779,7 @@ export default function QuickBookingBar() {
                                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                             }`}
                           >
-                            All Tours ({tourPackages.length})
+                            All Tours ({tourPackages.filter((p) => !isOneDayTour(p)).length})
                           </button>
                           {availableTourCategories.map((cat) => {
                             const catBadge = formatCategoryBadge(cat.slug, cat.name);

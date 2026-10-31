@@ -22,6 +22,10 @@ import {
   fetchTourCategories,
   PackageItem,
   TourCategoryItem,
+  isOneDayCategory,
+  isOneDayTour,
+  sortPackagesAscending,
+  sortCategoriesAscending,
 } from "@/lib/packageData";
 import { motion } from "framer-motion";
 
@@ -51,8 +55,10 @@ export default function PackagesPage() {
           fetchTourCategories(),
           fetchActivePackages(),
         ]);
-        setCategories(cats || []);
-        setPackagesList(pkgs || []);
+        const nonOneDayCats = (cats || []).filter((c) => !isOneDayCategory(c));
+        const nonOneDayPkgs = (pkgs || []).filter((p) => !isOneDayTour(p));
+        setCategories(sortCategoriesAscending(nonOneDayCats));
+        setPackagesList(sortPackagesAscending(nonOneDayPkgs));
       } catch (err) {
         console.error("Error loading tour packages data:", err);
         setCategories([]);
