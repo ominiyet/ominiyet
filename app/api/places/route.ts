@@ -50,7 +50,70 @@ export async function GET(request: Request) {
       p.fullName.toLowerCase().includes(qLower)
   );
 
-  // Free OpenStreetMap Nominatim search for any town, street, hotel, or village in Sri Lanka
+  // 1. Try Photon Geocoding API (OpenStreetMap data, fast and no strict rate limits)
+  try {
+    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8`;
+    const photonRes = await fetch(photonUrl, {
+      signal: AbortSignal.timeout(2500),
+      headers: { "Accept-Language": "en" },
+    });
+
+    if (photonRes.ok) {
+      const photonData = await photonRes.json();
+      const features = photonData?.features || [];
+
+      // Prioritize Sri Lanka results (countrycode === "LK")
+      const lkFeatures = features.filter((f: any) => f.properties?.countrycode === "LK");
+      const chosenFeatures = lkFeatures.length > 0 ? lkFeatures : features.slice(0, 5);
+
+      if (chosenFeatures.length > 0) {
+        const photonPlaces: PlaceItem[] = chosenFeatures.map((f: any, idx: number) => {
+          const p = f.properties || {};
+          const name = p.name || p.street || p.city || "Sri Lanka Location";
+          const parts = [p.name, p.district || p.county, p.city || p.state, p.country].filter(Boolean);
+          const fullName = parts.join(", ");
+          const badge =
+            p.type === "city" || p.osm_value === "city"
+              ? "City"
+              : p.type === "town" || p.osm_value === "town"
+              ? "Town"
+              : p.osm_key === "tourism" || p.osm_key === "amenity"
+              ? "Attraction"
+              : p.osm_key === "aeroway"
+              ? "Airport"
+              : undefined;
+
+          return {
+            id: `photon-${p.osm_id || idx}`,
+            name,
+            fullName,
+            city: p.city || p.district || p.state,
+            badge,
+          };
+        });
+
+        // Merge with local matches
+        const seen = new Set<string>();
+        const combined: PlaceItem[] = [];
+        for (const item of [...photonPlaces, ...localMatches]) {
+          const key = item.name.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            combined.push(item);
+          }
+        }
+
+        return NextResponse.json({
+          success: true,
+          data: combined.slice(0, 10),
+        });
+      }
+    }
+  } catch {
+    // Continue to Nominatim fallback
+  }
+
+  // 2. Free OpenStreetMap Nominatim search for any town, street, hotel, or village in Sri Lanka
   try {
     const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
       q

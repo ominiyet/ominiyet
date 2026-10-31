@@ -22,6 +22,17 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+import {
+  PackageItem,
+  TourCategoryItem,
+  DEFAULT_PACKAGES,
+  fetchActivePackages,
+  fetchTourCategories,
+  formatCategoryBadge,
+  parsePackageDuration,
+  calculateAutoCheckOutDate,
+} from "@/lib/packageData";
+
 type TabType = "packages" | "activities" | "transfers";
 
 const WHATSAPP_PHONE = "94706459413";
@@ -136,6 +147,21 @@ export default function QuickBookingBar() {
   }, []);
 
   // ── Tab 1: Tour packages state ──
+  const [tourPackages, setTourPackages] = useState<PackageItem[]>(DEFAULT_PACKAGES);
+  const [tourCategories, setTourCategories] = useState<TourCategoryItem[]>([]);
+  const [selectedPackage, setSelectedPackage] = useState<PackageItem | null>(() => DEFAULT_PACKAGES[0] || null);
+  const [selectedPkgCategoryFilter, setSelectedPkgCategoryFilter] = useState<string>("all");
+
+  const [destination, setDestination] = useState<string>(() => DEFAULT_PACKAGES[0]?.title || "Sigiriya Lion Rock & Cultural Heritage");
+  const [isDestOpen, setIsDestOpen] = useState(false);
+  const [destSearch, setDestSearch] = useState("");
+
+  const [checkInDate, setCheckInDate] = useState("");
+  const [checkOutDate, setCheckOutDate] = useState("");
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
+  const [isDateRangeOpen, setIsDateRangeOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date());
+
   const [packagePickup, setPackagePickup] = useState("Bandaranaike Intl Airport (CMB)");
   const [packagePickupSearch, setPackagePickupSearch] = useState("");
   const [isPackagePickupOpen, setIsPackagePickupOpen] = useState(false);
@@ -143,17 +169,76 @@ export default function QuickBookingBar() {
   const [isPackagePickupLoading, setIsPackagePickupLoading] = useState(false);
   const packagePickupRef = useRef<HTMLDivElement>(null);
 
-  const [destination, setDestination] = useState("All Destinations");
-  const [isDestOpen, setIsDestOpen] = useState(false);
-  const [destSearch, setDestSearch] = useState("");
-  const [checkInDate, setCheckInDate] = useState("");
-  const [checkOutDate, setCheckOutDate] = useState("");
-  const [hoverDate, setHoverDate] = useState<string | null>(null);
-  const [isDateRangeOpen, setIsDateRangeOpen] = useState(false);
-  const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [isGuestsOpen, setIsGuestsOpen] = useState(false);
+
+  useEffect(() => {
+    async function loadTourData() {
+      try {
+        const [cats, pkgs] = await Promise.all([
+          fetchTourCategories(),
+          fetchActivePackages(),
+        ]);
+        if (cats && cats.length > 0) {
+          setTourCategories(cats);
+        }
+        if (pkgs && pkgs.length > 0) {
+          setTourPackages(pkgs);
+          setSelectedPackage((prev) => prev || pkgs[0]);
+          setDestination((prev) => (prev && prev !== "All Destinations" ? prev : pkgs[0].title));
+        }
+      } catch (err) {
+        console.warn("Could not load tour packages or categories:", err);
+      }
+    }
+    loadTourData();
+  }, []);
+
+  const handleSelectPackage = (pkg: PackageItem) => {
+    setSelectedPackage(pkg);
+    setDestination(pkg.title);
+    setIsDestOpen(false);
+
+    // If check-in date is already selected, auto-calculate and update check-out date based on package duration!
+    if (checkInDate) {
+      const autoEnd = calculateAutoCheckOutDate(checkInDate, pkg);
+      setCheckOutDate(autoEnd);
+    }
+  };
+
+  const handleSelectCalendarDate = (d: string) => {
+    if (!checkInDate) {
+      // Step 1: select check-in date AND auto-select check-out date based on the selected package duration!
+      setCheckInDate(d);
+      const targetPkg = selectedPackage || tourPackages[0] || null;
+      const autoEnd = calculateAutoCheckOutDate(d, targetPkg);
+      setCheckOutDate(autoEnd);
+      setHoverDate(null);
+    } else if (checkInDate && !checkOutDate) {
+      if (d < checkInDate) {
+        setCheckInDate(d);
+        const targetPkg = selectedPackage || tourPackages[0] || null;
+        setCheckOutDate(calculateAutoCheckOutDate(d, targetPkg));
+      } else {
+        setCheckOutDate(d);
+        setIsDateRangeOpen(false);
+      }
+    } else {
+      // Both already set
+      if (d > checkInDate) {
+        // User is manually adjusting check-out date
+        setCheckOutDate(d);
+        setIsDateRangeOpen(false);
+      } else {
+        // User clicks a new check-in date
+        setCheckInDate(d);
+        const targetPkg = selectedPackage || tourPackages[0] || null;
+        setCheckOutDate(calculateAutoCheckOutDate(d, targetPkg));
+        setHoverDate(null);
+      }
+    }
+  };
 
   // ── Tab 2: Day activities state ──
   const [activityCategory, setActivityCategory] = useState("Wildlife Safari (Yala / Wilpattu)");
@@ -260,6 +345,45 @@ export default function QuickBookingBar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Filtered tour packages list (Search + Category Filter)
+  const filteredTourPackages = tourPackages.filter((pkg) => {
+    const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days);
+
+    // Category filter matching
+    if (selectedPkgCategoryFilter !== "all") {
+      const targetCat = tourCategories.find((c) => c.slug === selectedPkgCategoryFilter);
+      const targetBadge = targetCat ? formatCategoryBadge(targetCat.slug, targetCat.name) : selectedPkgCategoryFilter;
+      const matchesCategory =
+        badge.toLowerCase() === targetBadge.toLowerCase() ||
+        (pkg.category && pkg.category.toLowerCase() === selectedPkgCategoryFilter.toLowerCase());
+      if (!matchesCategory) return false;
+    }
+
+    if (!destSearch.trim()) return true;
+    const q = destSearch.toLowerCase();
+    return (
+      pkg.title.toLowerCase().includes(q) ||
+      (pkg.days && pkg.days.toLowerCase().includes(q)) ||
+      (pkg.route && pkg.route.toLowerCase().includes(q)) ||
+      (pkg.overview && pkg.overview.toLowerCase().includes(q)) ||
+      badge.toLowerCase().includes(q)
+    );
+  });
+
+  const availableTourCategories = tourCategories.length > 1
+    ? tourCategories.filter((c) => c.slug !== "all")
+    : [
+        { id: "wild-safari", slug: "wild-safari", name: "Wild Safari" },
+        { id: "1-day", slug: "1-day-tours", name: "1 day tours" },
+        { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours" },
+        { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours" },
+        { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours" },
+        { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours" },
+        { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours" },
+        { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours" },
+        { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours" },
+      ];
+
   // Filtered destination lists
   const filteredDestinations = allDestinations.filter(
     (d) =>
@@ -309,6 +433,9 @@ export default function QuickBookingBar() {
 
     if (activeTab === "packages") {
       const nights = calculateDays(checkInDate, checkOutDate);
+      const pkgBadge = selectedPackage
+        ? formatCategoryBadge(selectedPackage.category, selectedPackage.categoryLabel, selectedPackage.days)
+        : "";
       const datesText = checkInDate && checkOutDate
         ? `${formatDisplayDate(checkInDate)} to ${formatDisplayDate(checkOutDate)} (${nights} Nights)`
         : checkInDate
@@ -316,9 +443,9 @@ export default function QuickBookingBar() {
         : "Flexible travel dates";
 
       const message = `*Tour Package Inquiry — Ominiyet Villa*\n\n` +
-        `🚗 *Pick-up Location:* ${packagePickup || "Anywhere in Sri Lanka"}\n` +
-        `📍 *Destination:* ${destination}\n` +
+        `📍 *Destination / Tour Package:* ${destination}${pkgBadge ? ` [${pkgBadge}]` : ""}\n` +
         `📅 *Dates:* ${datesText}\n` +
+        `🚗 *Pick-up Location:* ${packagePickup || "Anywhere in Sri Lanka"}\n` +
         `👥 *Travellers:* ${adults} ${adults === 1 ? "Adult" : "Adults"}${children > 0 ? `, ${children} Children` : ""}\n\n` +
         `Hello Ominiyet Team! Please provide curated package itinerary options, private chauffeur details, and pricing. Thank you!`;
 
@@ -575,7 +702,280 @@ export default function QuickBookingBar() {
             {activeTab === "packages" && (
               <div className="rounded-2xl border-2 border-[#FF6500] bg-white shadow-md overflow-visible">
                 <div className="flex flex-col lg:flex-row items-stretch divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
-                  {/* Field 1: Pick-up Location (Searchable Free Places API) */}
+                  {/* Field 1: Destination / Tour Package Selection */}
+                  <div
+                    ref={destRef}
+                    className="relative flex-[1.3] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => setIsDestOpen(!isDestOpen)}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
+                      <Compass className="w-5 h-5 text-[#FF6500]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        Destination
+                      </span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 truncate">
+                          {destination || "Select Tour Package"}
+                        </p>
+                        {selectedPackage && (
+                          <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px] tracking-wide">
+                            {formatCategoryBadge(selectedPackage.category, selectedPackage.categoryLabel, selectedPackage.days)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isDestOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
+
+                    {/* Searchable & Filterable Tour Packages Dropdown Popover */}
+                    {isDestOpen && (
+                      <div
+                        className="absolute left-0 top-[calc(100%+8px)] w-full sm:w-[500px] bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3.5 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* Search Input */}
+                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
+                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Search tour packages, routes, duration..."
+                            value={destSearch}
+                            onChange={(e) => setDestSearch(e.target.value)}
+                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
+                            autoFocus
+                          />
+                          {destSearch && (
+                            <button
+                              type="button"
+                              onClick={() => setDestSearch("")}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Category Filter Pills (matching user's categories) */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-gray-100 no-scrollbar scrollbar-none">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPkgCategoryFilter("all")}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                              selectedPkgCategoryFilter === "all"
+                                ? "bg-[#FF6500] text-white shadow-xs"
+                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                            }`}
+                          >
+                            All Tours ({tourPackages.length})
+                          </button>
+                          {availableTourCategories.map((cat) => {
+                            const catBadge = formatCategoryBadge(cat.slug, cat.name);
+                            const count = tourPackages.filter((p) => {
+                              const b = formatCategoryBadge(p.category, p.categoryLabel, p.days);
+                              return (
+                                b.toLowerCase() === catBadge.toLowerCase() ||
+                                (p.category && p.category.toLowerCase() === cat.slug.toLowerCase())
+                              );
+                            }).length;
+                            return (
+                              <button
+                                key={cat.id || cat.slug}
+                                type="button"
+                                onClick={() => setSelectedPkgCategoryFilter(cat.slug)}
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1 ${
+                                  selectedPkgCategoryFilter === cat.slug
+                                    ? "bg-[#FF6500] text-white shadow-xs"
+                                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                }`}
+                              >
+                                <span>{catBadge}</span>
+                                {count > 0 && <span className="text-[10px] opacity-75">({count})</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Tour Packages List with prominent category autofill labels */}
+                        <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
+                          {filteredTourPackages.length === 0 ? (
+                            <p className="text-center py-5 text-xs text-gray-400">
+                              No tour packages found matching &quot;{destSearch}&quot;.
+                            </p>
+                          ) : (
+                            filteredTourPackages.map((pkg, idx) => {
+                              const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days);
+                              const isSelected = destination === pkg.title;
+                              return (
+                                <button
+                                  key={`${pkg.id || idx}-${pkg.title}`}
+                                  type="button"
+                                  onClick={() => handleSelectPackage(pkg)}
+                                  className={`w-full text-left px-3 py-2.5 rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? "bg-orange-50 text-[#FF6500] font-semibold ring-1 ring-[#FF6500]/30"
+                                      : "hover:bg-gray-50 text-gray-800"
+                                  }`}
+                                >
+                                  <div className="flex items-start gap-2.5 min-w-0 pr-2">
+                                    <Compass className={`w-4 h-4 mt-0.5 shrink-0 ${isSelected ? "text-[#FF6500]" : "text-gray-400"}`} />
+                                    <div className="min-w-0">
+                                      <span className="font-semibold block truncate text-xs text-gray-900">{pkg.title}</span>
+                                      <span className="text-[11px] text-gray-500 font-normal truncate block mt-0.5">
+                                        {pkg.days ? `${pkg.days} • ` : ""}{pkg.route || pkg.overview || "Private Chauffeured Journey"}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="shrink-0 flex items-center gap-1.5 ml-2">
+                                    {/* Autofill Element Label: Tour Package Category like "1 - 2 Days" */}
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-100/90 text-[#FF6500] border border-orange-200/80 whitespace-nowrap shadow-2xs">
+                                      {badge}
+                                    </span>
+                                    {isSelected && <Check className="w-3.5 h-3.5 text-[#FF6500]" />}
+                                  </div>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Field 2: Check-in — Check-out Date Picker (with Auto Check-out Date Calculation) */}
+                  <div
+                    ref={dateRangeRef}
+                    className="relative flex-[1.3] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => setIsDateRangeOpen(!isDateRangeOpen)}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
+                      <Calendar className="w-5 h-5 text-[#FF6500]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        Check-in — Check-out
+                      </span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <p className={`text-xs sm:text-sm font-semibold truncate ${checkInDate ? "text-gray-900" : "text-gray-400"}`}>
+                          {packageDateLabel}
+                        </p>
+                        {packageNights > 0 ? (
+                          <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px]">
+                            {packageNights} {packageNights === 1 ? "night" : "nights"}
+                          </span>
+                        ) : checkInDate && checkInDate === checkOutDate ? (
+                          <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px]">
+                            1 Day Tour
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isDateRangeOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
+
+                    {/* Booking.com Interactive Date Range Popover */}
+                    {isDateRangeOpen && (
+                      <div
+                        className="absolute left-0 sm:-left-12 lg:left-0 top-[calc(100%+8px)] w-[calc(100vw-32px)] sm:w-[620px] bg-white rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-4 sm:p-5 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-between pb-3 mb-2 border-b border-gray-100">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-[#FF6500]" />
+                            <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                              Select Travel Dates
+                            </span>
+                            {selectedPackage && (
+                              <span className="hidden sm:inline-block text-[11px] text-gray-500 font-medium truncate max-w-xs">
+                                (Auto check-out: <strong>{formatCategoryBadge(selectedPackage.category, selectedPackage.categoryLabel, selectedPackage.days)}</strong>)
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1))}
+                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1))}
+                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {renderRangeCalendar(
+                            calendarMonth,
+                            checkInDate,
+                            checkOutDate,
+                            hoverDate,
+                            handleSelectCalendarDate,
+                            setHoverDate
+                          )}
+                          <div className="hidden md:block">
+                            {renderRangeCalendar(
+                              new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1),
+                              checkInDate,
+                              checkOutDate,
+                              hoverDate,
+                              handleSelectCalendarDate,
+                              setHoverDate
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 border-t border-gray-100 mt-3 text-xs">
+                          <div className="text-[11px] text-gray-600">
+                            {checkInDate && checkOutDate ? (
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span>
+                                  <strong className="text-gray-900">{formatDisplayDate(checkInDate)}</strong> to{" "}
+                                  <strong className="text-gray-900">{formatDisplayDate(checkOutDate)}</strong>
+                                  {packageNights > 0 ? ` (${packageNights} ${packageNights === 1 ? "Night" : "Nights"})` : " (1 Day Tour)"}
+                                </span>
+                                {selectedPackage && (
+                                  <span className="px-1.5 py-0.5 rounded bg-orange-100 text-[#FF6500] font-semibold text-[10px]">
+                                    Auto: {formatCategoryBadge(selectedPackage.category, selectedPackage.categoryLabel, selectedPackage.days)}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[#FF6500] font-medium">Click check-in date (Check-out date will be auto-selected)</span>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-end gap-2">
+                            {(checkInDate || checkOutDate) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCheckInDate("");
+                                  setCheckOutDate("");
+                                  setHoverDate(null);
+                                }}
+                                className="px-2.5 py-1.5 text-gray-500 hover:text-gray-800 text-xs font-semibold"
+                              >
+                                Clear
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setIsDateRangeOpen(false)}
+                              className="px-4 py-1.5 rounded-lg bg-[#FF6500] hover:bg-[#E05500] text-white text-xs font-semibold shadow-xs"
+                            >
+                              Done
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Field 3: Pick-up Location (Searchable Free Places API) */}
                   <div
                     ref={packagePickupRef}
                     className="relative flex-[1.2] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
@@ -681,233 +1081,7 @@ export default function QuickBookingBar() {
                     )}
                   </div>
 
-                  {/* Field 2: Destination Selector (Free API + Curated) */}
-                  <div
-                    ref={destRef}
-                    className="relative flex-[1.2] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsDestOpen(!isDestOpen)}
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <MapPin className="w-5 h-5 text-[#FF6500]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Destination
-                      </span>
-                      <p className="text-sm font-semibold text-gray-900 truncate">
-                        {destination}
-                      </p>
-                    </div>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isDestOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
-
-                    {/* Searchable Popover Dropdown */}
-                    {isDestOpen && (
-                      <div
-                        className="absolute left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
-                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
-                          <input
-                            type="text"
-                            placeholder="Search Sri Lankan city or destination..."
-                            value={destSearch}
-                            onChange={(e) => setDestSearch(e.target.value)}
-                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
-                            autoFocus
-                          />
-                          {destSearch && (
-                            <button
-                              type="button"
-                              onClick={() => setDestSearch("")}
-                              className="text-gray-400 hover:text-gray-600"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                          {filteredDestinations.map((d, idx) => (
-                            <button
-                              key={`${d.id}-${idx}`}
-                              type="button"
-                              onClick={() => {
-                                setDestination(d.name);
-                                setIsDestOpen(false);
-                              }}
-                              className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
-                                destination === d.name
-                                  ? "bg-orange-50 text-[#FF6500] font-semibold"
-                                  : "hover:bg-gray-50 text-gray-700"
-                              }`}
-                            >
-                              <div className="flex items-start gap-2.5 min-w-0 pr-2">
-                                <MapPin className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${destination === d.name ? "text-[#FF6500]" : "text-gray-400"}`} />
-                                <div className="min-w-0">
-                                  <span className="font-semibold block truncate">{d.name}</span>
-                                  <span className="text-[11px] text-gray-500 font-normal truncate block">{d.desc}</span>
-                                </div>
-                              </div>
-                              {d.badge && (
-                                <span className="shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
-                                  {d.badge}
-                                </span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Field 3: Check-in — Check-out Date Range Picker */}
-                  <div
-                    ref={dateRangeRef}
-                    className="relative flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsDateRangeOpen(!isDateRangeOpen)}
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <Calendar className="w-5 h-5 text-[#FF6500]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Check-in — Check-out
-                      </span>
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <p className={`text-xs sm:text-sm font-semibold truncate ${checkInDate ? "text-gray-900" : "text-gray-400"}`}>
-                          {packageDateLabel}
-                        </p>
-                        {packageNights > 0 && (
-                          <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px]">
-                            {packageNights} {packageNights === 1 ? "night" : "nights"}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isDateRangeOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
-
-                    {/* Booking.com Interactive Date Range Popover */}
-                    {isDateRangeOpen && (
-                      <div
-                        className="absolute left-0 sm:-left-12 lg:left-0 top-[calc(100%+8px)] w-[calc(100vw-32px)] sm:w-[620px] bg-white rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-4 sm:p-5 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center justify-between pb-3 mb-2 border-b border-gray-100">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#FF6500]" />
-                            <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
-                              Select Travel Dates
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1))}
-                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-                            >
-                              <ChevronLeft className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1))}
-                              className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors"
-                            >
-                              <ChevronRight className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {renderRangeCalendar(
-                            calendarMonth,
-                            checkInDate,
-                            checkOutDate,
-                            hoverDate,
-                            (d) => {
-                              if (!checkInDate || (checkInDate && checkOutDate)) {
-                                setCheckInDate(d);
-                                setCheckOutDate("");
-                                setHoverDate(null);
-                              } else {
-                                if (d < checkInDate) {
-                                  setCheckInDate(d);
-                                  setCheckOutDate("");
-                                } else {
-                                  setCheckOutDate(d);
-                                  setIsDateRangeOpen(false);
-                                }
-                              }
-                            },
-                            setHoverDate
-                          )}
-                          <div className="hidden md:block">
-                            {renderRangeCalendar(
-                              new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1),
-                              checkInDate,
-                              checkOutDate,
-                              hoverDate,
-                              (d) => {
-                                if (!checkInDate || (checkInDate && checkOutDate)) {
-                                  setCheckInDate(d);
-                                  setCheckOutDate("");
-                                  setHoverDate(null);
-                                } else {
-                                  if (d < checkInDate) {
-                                    setCheckInDate(d);
-                                    setCheckOutDate("");
-                                  } else {
-                                    setCheckOutDate(d);
-                                    setIsDateRangeOpen(false);
-                                  }
-                                }
-                              },
-                              setHoverDate
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 border-t border-gray-100 mt-3 text-xs">
-                          <div className="text-[11px] text-gray-600">
-                            {checkInDate && checkOutDate ? (
-                              <span>
-                                <strong className="text-gray-900">{formatDisplayDate(checkInDate)}</strong> to{" "}
-                                <strong className="text-gray-900">{formatDisplayDate(checkOutDate)}</strong> ({packageNights} {packageNights === 1 ? "Night" : "Nights"})
-                              </span>
-                            ) : checkInDate ? (
-                              <span className="text-[#FF6500] font-medium">Select your check-out date</span>
-                            ) : (
-                              <span className="text-gray-400">Click a date to select check-in</span>
-                            )}
-                          </div>
-                          <div className="flex items-center justify-end gap-2">
-                            {(checkInDate || checkOutDate) && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setCheckInDate("");
-                                  setCheckOutDate("");
-                                  setHoverDate(null);
-                                }}
-                                className="px-2.5 py-1.5 text-gray-500 hover:text-gray-800 text-xs font-semibold"
-                              >
-                                Clear
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setIsDateRangeOpen(false)}
-                              className="px-4 py-1.5 rounded-lg bg-[#FF6500] hover:bg-[#E05500] text-white text-xs font-semibold shadow-xs"
-                            >
-                              Done
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Field 3: Travellers (Rooms Removed) */}
+                  {/* Field 4: Travellers */}
                   <div
                     ref={guestsRef}
                     className="relative flex-1 min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
@@ -997,7 +1171,7 @@ export default function QuickBookingBar() {
                     )}
                   </div>
 
-                  {/* Field 4: Inquire WhatsApp Action Button */}
+                  {/* Field 5: Inquire WhatsApp Action Button */}
                   <div className="p-2 flex items-center justify-center shrink-0">
                     <button
                       type="submit"

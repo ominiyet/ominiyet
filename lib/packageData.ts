@@ -42,8 +42,303 @@ export function getYouTubeEmbedUrl(url?: string): string | null {
   return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0` : null;
 }
 
-export const DEFAULT_PACKAGES: PackageItem[] = [];
+export function formatCategoryBadge(categoryName?: string, categoryLabel?: string, days?: string): string {
+  const raw = (categoryLabel || categoryName || "").trim();
+  if (raw) {
+    const rangeMatch = raw.match(/^(\d+)\s*-\s*(\d+)\s*days?(?:\s*tours?)?$/i);
+    if (rangeMatch) {
+      return `${rangeMatch[1]} - ${rangeMatch[2]} Days`;
+    }
+    const singleMatch = raw.match(/^(\d+)\s*days?(?:\s*tours?)?$/i);
+    if (singleMatch) {
+      const num = parseInt(singleMatch[1], 10);
+      return num === 1 ? "1 Day" : `${num} Days`;
+    }
+    if (/^\d+\s*-\s*\d+\s*days?$/i.test(raw)) {
+      return raw.replace(/days?/i, "Days");
+    }
+    return raw;
+  }
 
+  if (days) {
+    const rangeMatch = days.match(/(\d+)\s*-\s*(\d+)\s*days?/i);
+    if (rangeMatch) {
+      return `${rangeMatch[1]} - ${rangeMatch[2]} Days`;
+    }
+    const daysMatch = days.match(/(\d+)\s*days?/i);
+    if (daysMatch) {
+      const num = parseInt(daysMatch[1], 10);
+      return num === 1 ? "1 Day" : `${num} Days`;
+    }
+  }
+
+  return "Tour";
+}
+
+export function parsePackageDuration(pkg?: PackageItem | null): { days: number; nights: number; label: string } {
+  if (!pkg) {
+    return { days: 2, nights: 1, label: "1 - 2 Days" };
+  }
+
+  const badge = formatCategoryBadge(pkg.category, pkg.categoryLabel, pkg.days);
+
+  // 1. Try explicit nights from days string
+  if (pkg.days) {
+    const nightsMatch = pkg.days.match(/(\d+)\s*nights?/i);
+    const daysMatch = pkg.days.match(/(\d+)\s*days?/i);
+    if (nightsMatch && daysMatch) {
+      return {
+        days: parseInt(daysMatch[1], 10),
+        nights: parseInt(nightsMatch[1], 10),
+        label: badge,
+      };
+    }
+    if (nightsMatch) {
+      const n = parseInt(nightsMatch[1], 10);
+      return { days: n + 1, nights: n, label: badge };
+    }
+  }
+
+  // 2. Try range from category/days e.g. "1 - 4 day tours" or "1 - 4 Days"
+  const text = `${pkg.category || ""} ${pkg.categoryLabel || ""} ${pkg.days || ""}`;
+  const rangeMatch = text.match(/(\d+)\s*-\s*(\d+)\s*day/i);
+  if (rangeMatch) {
+    const upper = parseInt(rangeMatch[2], 10);
+    const nights = Math.max(1, upper - 1);
+    return { days: upper, nights, label: badge };
+  }
+
+  // 3. Try single day match e.g. "1 day tours", "4 days"
+  const singleMatch = text.match(/(\d+)\s*day/i);
+  if (singleMatch) {
+    const d = parseInt(singleMatch[1], 10);
+    const nights = d === 1 ? 1 : d - 1;
+    return { days: d, nights, label: badge };
+  }
+
+  // 4. Try itinerary steps length
+  if (pkg.itinerary && pkg.itinerary.length > 0) {
+    const d = pkg.itinerary.length;
+    return { days: d, nights: Math.max(1, d - 1), label: badge };
+  }
+
+  return { days: 2, nights: 1, label: badge || "1 - 2 Days" };
+}
+
+export function calculateAutoCheckOutDate(checkInDateStr: string, pkg?: PackageItem | null): string {
+  if (!checkInDateStr) return "";
+  const { nights } = parsePackageDuration(pkg);
+  const [y, m, d] = checkInDateStr.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() + Math.max(1, nights));
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export const DEFAULT_PACKAGES: PackageItem[] = [
+  {
+    id: "sigiriya-gateway-2d",
+    slug: "sigiriya-dambulla-heritage-gateway",
+    title: "Sigiriya Lion Rock & Cultural Heritage",
+    category: "cultural",
+    categoryLabel: "1 - 2 Days",
+    days: "2 Days / 1 Night",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or VIP Van",
+    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
+    meta: "2 Days / 1 Night",
+    inclusions: ["Private A/C Vehicle with Chauffeur", "Sigiriya & Dambulla Sightseeing", "4-Star Hotel Stay with Breakfast", "All Highway & Parking Tolls"],
+    description: "Explore the ancient 5th-century Sigiriya Sky Fortress and Dambulla Golden Rock Temple with private chauffeur.",
+    overview: "Explore the ancient 5th-century Sigiriya Sky Fortress and Dambulla Golden Rock Temple with private chauffeur.",
+    price: "$240",
+    pricePer: "per person",
+    link: "/packages/sigiriya-dambulla-heritage-gateway",
+    route: "Bandaranaike Airport → Dambulla → Sigiriya → Negombo",
+    badge: { text: "Popular", color: "orange" },
+  },
+  {
+    id: "kandy-tea-3d",
+    slug: "kandy-tea-country-scenic-highlands",
+    title: "Kandy & Tea Country Scenic Highlands",
+    category: "adventure",
+    categoryLabel: "1 - 3 Days",
+    days: "3 Days / 2 Nights",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private Luxury SUV or Van",
+    image: "https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80",
+    meta: "3 Days / 2 Nights",
+    inclusions: ["Temple of the Sacred Tooth Relic", "Ceylon Tea Plantation & Factory", "Scenic Highland Chauffeur", "Boutique Hotel Stays"],
+    description: "Experience misty hills, royal botanical gardens, tea factories, and panoramic mountain waterfalls.",
+    overview: "Experience misty hills, royal botanical gardens, tea factories, and panoramic mountain waterfalls.",
+    price: "$360",
+    pricePer: "per person",
+    link: "/packages/kandy-tea-country-scenic-highlands",
+    route: "Colombo / Airport → Kandy → Nuwara Eliya → Colombo",
+    badge: { text: "Scenic", color: "teal" },
+  },
+  {
+    id: "cultural-wildlife-4d",
+    slug: "cultural-triangle-wildlife-safari",
+    title: "Cultural Triangle & Minneriya Wildlife Safari",
+    category: "cultural",
+    categoryLabel: "1 - 4 Days",
+    days: "4 Days / 3 Nights",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private A/C Vehicle & 4x4 Jeep",
+    image: "https://images.unsplash.com/photo-1578637387939-43c525550085?w=1200&q=80",
+    meta: "4 Days / 3 Nights",
+    inclusions: ["Sigiriya Lion Rock & Pidurangala", "Minneriya Wild Elephant Safari 4x4", "Kandy Temple & Cultural Dance", "Private Dedicated Guide"],
+    description: "The classic Sri Lankan blend: ancient UNESCO world heritage wonders paired with wild elephant safari.",
+    overview: "The classic Sri Lankan blend: ancient UNESCO world heritage wonders paired with wild elephant safari.",
+    price: "$480",
+    pricePer: "per person",
+    link: "/packages/cultural-triangle-wildlife-safari",
+    route: "Airport → Sigiriya → Minneriya → Kandy → Colombo",
+    badge: { text: "Best Seller", color: "orange" },
+  },
+  {
+    id: "south-coast-romance-4d",
+    slug: "southern-coastline-galle-fort-romance",
+    title: "Southern Coastline & Galle Fort Romance",
+    category: "beach",
+    categoryLabel: "1 - 4 Days",
+    days: "4 Days / 3 Nights",
+    pax: "2 – 4 Pax (Private)",
+    vehicleType: "Private Luxury Sedan",
+    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&q=80",
+    meta: "4 Days / 3 Nights",
+    inclusions: ["Bentota Oceanfront Stay", "Galle Dutch Fort Walking Tour", "Mirissa Whale Watching Cruise", "Madu River Mangrove Safari"],
+    description: "Relax on golden sands, explore cobblestone UNESCO fort ramparts, and spot blue whales on the Indian Ocean.",
+    overview: "Relax on golden sands, explore cobblestone UNESCO fort ramparts, and spot blue whales on the Indian Ocean.",
+    price: "$510",
+    pricePer: "per person",
+    link: "/packages/southern-coastline-galle-fort-romance",
+    route: "Airport → Bentota / Ominiyet Villa → Galle → Mirissa",
+    badge: { text: "Trending", color: "blue" },
+  },
+  {
+    id: "hill-country-ella-5d",
+    slug: "hill-country-odyssey-ella-hikes",
+    title: "Hill Country Odyssey & Ella Mountain Trails",
+    category: "adventure",
+    categoryLabel: "1 - 5 Days",
+    days: "5 Days / 4 Nights",
+    pax: "2 – 6 Pax (Private)",
+    vehicleType: "Private A/C Minivan",
+    image: "https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?w=1200&q=80",
+    meta: "5 Days / 4 Nights",
+    inclusions: ["Nine Arch Bridge & Little Adam's Peak", "Kandy to Ella Scenic Train Tickets", "Tea Factory Guided Tour", "Private Chauffeur"],
+    description: "Ride the world's most scenic blue train, hike misty mountain ridges, and visit historic tea estates.",
+    overview: "Ride the world's most scenic blue train, hike misty mountain ridges, and visit historic tea estates.",
+    price: "$620",
+    pricePer: "per person",
+    link: "/packages/hill-country-odyssey-ella-hikes",
+    route: "Airport → Kandy → Nuwara Eliya → Ella → Bentota",
+    badge: { text: "Adventure", color: "purple" },
+  },
+  {
+    id: "classic-ceylon-6d",
+    slug: "classic-ceylon-highlights-journey",
+    title: "Classic Ceylon Highlights & Yala Safari",
+    category: "wildlife",
+    categoryLabel: "1 - 6 Days",
+    days: "6 Days / 5 Nights",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private A/C Vehicle & Jeep",
+    image: "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?w=1200&q=80",
+    meta: "6 Days / 5 Nights",
+    inclusions: ["Sigiriya Fortress & Dambulla Caves", "Temple of the Tooth & Botanical Gardens", "Yala Leopard Safari 4x4", "Galle Dutch Fort Sunset Walk"],
+    description: "A comprehensive journey through ancient cities, tea highlands, wild leopard safaris, and colonial sea forts.",
+    overview: "A comprehensive journey through ancient cities, tea highlands, wild leopard safaris, and colonial sea forts.",
+    price: "$750",
+    pricePer: "per person",
+    link: "/packages/classic-ceylon-highlights-journey",
+    route: "Airport → Sigiriya → Kandy → Nuwara Eliya → Yala → Galle → Airport",
+    badge: { text: "Recommended", color: "orange" },
+  },
+  {
+    id: "grand-island-7d",
+    slug: "grand-island-wonders-ceylon",
+    title: "Grand Island Wonders of Sri Lanka",
+    category: "cultural",
+    categoryLabel: "1 - 7 Days",
+    days: "7 Days / 6 Nights",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private Dedicated VIP Chauffeur Vehicle",
+    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&q=80",
+    meta: "7 Days / 6 Nights",
+    inclusions: ["All UNESCO Cultural Triangle Sites", "Scenic Hill Country & Tea Processing", "Yala National Park Safari", "South Coast Beach & Fort Escapes"],
+    description: "The ultimate 7-day Sri Lankan expedition tailored with handpicked hotels, private chauffeur, and VIP experiences.",
+    overview: "The ultimate 7-day Sri Lankan expedition tailored with handpicked hotels, private chauffeur, and VIP experiences.",
+    price: "$890",
+    pricePer: "per person",
+    link: "/packages/grand-island-wonders-ceylon",
+    route: "Colombo → Sigiriya → Kandy → Ella → Yala → Mirissa → Galle → Airport",
+    badge: { text: "Featured", color: "orange" },
+  },
+  {
+    id: "complete-panorama-8d",
+    slug: "complete-sri-lanka-panorama-explorer",
+    title: "Complete Sri Lanka Panorama Explorer",
+    category: "adventure",
+    categoryLabel: "1 - 8 Days",
+    days: "8 Days / 7 Nights",
+    pax: "2 – 8 Pax (Private)",
+    vehicleType: "Private Dedicated VIP Vehicle",
+    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&q=80",
+    meta: "8 Days / 7 Nights",
+    inclusions: ["Anuradhapura & Polonnaruwa Ruins", "Sigiriya, Dambulla & Kandy", "Nuwara Eliya Tea Country", "Yala Safari & Mirissa Beaches"],
+    description: "An immersive 8-day private circuit encompassing sacred kingdoms, misty highlands, wildlife reserves, and tropical coastlines.",
+    overview: "An immersive 8-day private circuit encompassing sacred kingdoms, misty highlands, wildlife reserves, and tropical coastlines.",
+    price: "$980",
+    pricePer: "per person",
+    link: "/packages/complete-sri-lanka-panorama-explorer",
+    route: "Negombo → Anuradhapura → Sigiriya → Kandy → Ella → Yala → Galle → Airport",
+    badge: { text: "Exclusive", color: "purple" },
+  },
+  {
+    id: "wild-safari-expedition",
+    slug: "yala-udawalawe-wild-safari-expedition",
+    title: "Yala & Udawalawe Big Game Wild Safari",
+    category: "wildlife",
+    categoryLabel: "Wild Safari",
+    days: "2 Days / 1 Night",
+    pax: "2 – 6 Pax (Private)",
+    vehicleType: "Private 4x4 Safari Jeep & Chauffeur",
+    image: "https://images.unsplash.com/photo-1581852017103-68ac65503877?w=1200&q=80",
+    meta: "2 Days / 1 Night",
+    inclusions: ["Yala Leopard & Bear Tracking Safari", "Udawalawe Elephant Transit Home Visit", "Jungle Eco-Lodge Stay", "Expert Naturalist Guide"],
+    description: "Track elusive Sri Lankan leopards, wild elephant herds, sloth bears, and endemic birds in top national parks.",
+    overview: "Track elusive Sri Lankan leopards, wild elephant herds, sloth bears, and endemic birds in top national parks.",
+    price: "$320",
+    pricePer: "per person",
+    link: "/packages/yala-udawalawe-wild-safari-expedition",
+    route: "South Coast / Airport → Udawalawe → Yala National Park → Drop-off",
+    badge: { text: "Wildlife", color: "teal" },
+  },
+  {
+    id: "sigiriya-day-excursion",
+    slug: "sigiriya-rock-dambulla-day-excursion",
+    title: "Sigiriya Lion Rock & Dambulla Day Excursion",
+    category: "cultural",
+    categoryLabel: "1 Day",
+    days: "1 Day / Full Day",
+    pax: "1 – 8 Pax (Private)",
+    vehicleType: "Private A/C Sedan or VIP Van",
+    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
+    meta: "1 Day / Full Day",
+    inclusions: ["Early Morning Departure with Chauffeur", "Sigiriya Lion Rock Climb", "Dambulla Royal Cave Temple", "Authentic Sri Lankan Buffet Lunch"],
+    description: "Full day private chauffeured excursion to Sri Lanka's most iconic ancient rock fortress and cave monastery.",
+    overview: "Full day private chauffeured excursion to Sri Lanka's most iconic ancient rock fortress and cave monastery.",
+    price: "$140",
+    pricePer: "per person",
+    link: "/packages/sigiriya-rock-dambulla-day-excursion",
+    route: "Colombo / Negombo / Bentota → Sigiriya → Dambulla → Return",
+    badge: { text: "Day Tour", color: "orange" },
+  },
+];
 
 export interface TourCategoryItem {
   id: string;
@@ -237,6 +532,15 @@ export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
   }
   return [
     { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+    { id: "wild-safari", slug: "wild-safari", name: "Wild Safari", displayOrder: 1 },
+    { id: "1-day", slug: "1-day-tours", name: "1 day tours", displayOrder: 2 },
+    { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours", displayOrder: 3 },
+    { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours", displayOrder: 4 },
+    { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours", displayOrder: 5 },
+    { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours", displayOrder: 6 },
+    { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours", displayOrder: 7 },
+    { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours", displayOrder: 8 },
+    { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours", displayOrder: 9 },
   ];
 }
 
@@ -247,14 +551,14 @@ export async function fetchActivePackages(): Promise<PackageItem[]> {
     });
     if (res.ok) {
       const json = await res.json();
-      if (json.success && Array.isArray(json.data)) {
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
         return json.data.map((p: RawPackageDto) => mapPackageDto(p));
       }
     }
   } catch (err) {
     console.warn("fetchActivePackages: API unreachable.", err);
   }
-  return [];
+  return DEFAULT_PACKAGES;
 }
 
 export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | null> {
