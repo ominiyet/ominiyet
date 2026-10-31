@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -53,25 +53,13 @@ const INITIAL_FALLBACK_IMAGES: GalleryImageItem[] = [
   },
 ];
 
-function sanitizeCategory(cat?: string): string {
-  if (!cat) return "Tour Moments";
-  const lower = cat.toLowerCase();
-  if (lower.includes("villa") || lower.includes("hotel") || lower.includes("resort") || lower.includes("room")) {
-    return "Tour Experience";
-  }
-  return cat;
-}
-
-function sanitizeTitle(title?: string): string {
-  if (!title) return "Sri Lanka Tour Moments";
-  return title.replace(/villa/gi, "Tour Haven");
-}
-
 export default function MeetYourGuide() {
   const [images, setImages] = useState<GalleryImageItem[]>(INITIAL_FALLBACK_IMAGES);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState<number>(1);
+  const [isShuffling, setIsShuffling] = useState(false);
+  const [shuffleDir, setShuffleDir] = useState<"next" | "prev">("next");
   const [isPaused, setIsPaused] = useState(false);
+  const shuffleTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Swipe gesture trackers (without blocking tap clicks)
   const touchStartX = useRef<number | null>(null);
@@ -107,14 +95,25 @@ export default function MeetYourGuide() {
 
   const total = images.length;
 
-  // 3D Shuffle Trigger
+  // 3D Shuffle Trigger with physical slot animation
   const triggerShuffle = useCallback(
-    (dir: number = 1) => {
-      if (total <= 1) return;
-      setDirection(dir);
-      setCurrentIndex((prev) => (dir > 0 ? (prev + 1) % total : (prev - 1 + total) % total));
+    (dir: "next" | "prev" = "next") => {
+      if (isShuffling || total <= 1) return;
+      setIsShuffling(true);
+      setShuffleDir(dir);
+
+      if (shuffleTimerRef.current) {
+        clearTimeout(shuffleTimerRef.current);
+      }
+
+      shuffleTimerRef.current = setTimeout(() => {
+        setCurrentIndex((prev) =>
+          dir === "next" ? (prev + 1) % total : (prev - 1 + total) % total
+        );
+        setIsShuffling(false);
+      }, 550);
     },
-    [total]
+    [isShuffling, total]
   );
 
   // Touch Swipe Handlers (Horizontal only to preserve native vertical scrolling)
@@ -130,9 +129,9 @@ export default function MeetYourGuide() {
 
     if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
       if (deltaX < 0) {
-        triggerShuffle(1); // Swipe left -> Next photo
+        triggerShuffle("next"); // Swipe left -> Next photo
       } else {
-        triggerShuffle(-1); // Swipe right -> Previous photo
+        triggerShuffle("prev"); // Swipe right -> Previous photo
       }
     }
     touchStartX.current = null;
@@ -141,58 +140,23 @@ export default function MeetYourGuide() {
 
   // Autoplay slideshow with 3D shuffle
   useEffect(() => {
-    if (isPaused || total <= 1) return;
+    if (isPaused || isShuffling || total <= 1) return;
     const interval = setInterval(() => {
-      triggerShuffle(1);
+      triggerShuffle("next");
     }, 4800);
     return () => clearInterval(interval);
-  }, [isPaused, total, triggerShuffle]);
+  }, [isPaused, isShuffling, total, triggerShuffle]);
 
-  // Compute layered stacked cards
+  useEffect(() => {
+    return () => {
+      if (shuffleTimerRef.current) clearTimeout(shuffleTimerRef.current);
+    };
+  }, []);
+
+  // Compute 3 distinctly positioned stacked cards (all 100% opaque, no ghosting)
   const frontPhoto = images[currentIndex] || INITIAL_FALLBACK_IMAGES[0];
-  const middlePhoto = images[(currentIndex + 1) % total] || INITIAL_FALLBACK_IMAGES[1];
-  const backPhoto = images[(currentIndex + 2) % total] || INITIAL_FALLBACK_IMAGES[2];
-
-  // 3D Card Deck Variants
-  const cardVariants: Variants = {
-    enter: (dir: number) => ({
-      x: dir > 0 ? 55 : -55,
-      y: dir > 0 ? -12 : 12,
-      rotateZ: dir > 0 ? 7 : -7,
-      rotateY: dir > 0 ? 14 : -14,
-      scale: 0.94,
-      opacity: 0.82,
-      zIndex: 20,
-    }),
-    center: {
-      x: 0,
-      y: 0,
-      rotateZ: 0,
-      rotateY: 0,
-      scale: 1,
-      opacity: 1,
-      zIndex: 30,
-      transition: {
-        type: "spring",
-        stiffness: 280,
-        damping: 24,
-        mass: 0.85,
-      },
-    },
-    exit: (dir: number) => ({
-      x: dir > 0 ? 320 : -320,
-      y: -28,
-      rotateZ: dir > 0 ? 24 : -24,
-      rotateY: dir > 0 ? 38 : -38,
-      scale: 1.05,
-      opacity: 0,
-      zIndex: 40,
-      transition: {
-        duration: 0.44,
-        ease: [0.32, 0.72, 0, 1],
-      },
-    }),
-  };
+  const rightPhoto = images[(currentIndex + 1) % total] || INITIAL_FALLBACK_IMAGES[1];
+  const leftPhoto = images[(currentIndex + 2) % total] || INITIAL_FALLBACK_IMAGES[2];
 
   return (
     <section className="w-full bg-[#FCFBF8] py-16 sm:py-20 lg:py-24 font-sans border-t border-gray-100 overflow-hidden">
@@ -272,7 +236,7 @@ export default function MeetYourGuide() {
             </div>
           </div>
 
-          {/* ── Right Column: Stacked Layered 3D Shuffle Deck ── */}
+          {/* ── Right Column: Stacked Layered 3D Shuffle Deck (Matching Mockup Image 2) ── */}
           <div
             className="lg:col-span-5 flex flex-col items-center justify-center relative select-none w-full"
             onMouseEnter={() => setIsPaused(true)}
@@ -281,70 +245,144 @@ export default function MeetYourGuide() {
             {/* Interactive 3D Perspective Stage */}
             <div
               className="relative w-[285px] h-[310px] sm:w-[370px] sm:h-[370px] lg:w-[410px] lg:h-[390px] flex items-center justify-center cursor-pointer"
-              style={{ perspective: 1200, transformStyle: "preserve-3d" }}
+              style={{ perspective: 1200 }}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              onClick={() => triggerShuffle(1)}
-              title="Click or swipe to 3D shuffle photos"
+              onClick={() => triggerShuffle("next")}
+              title="Click or swipe to shuffle photos"
             >
-              {/* ── Layer 1: Back Card (Tilted Left) ── */}
+              {/* ── Layer 1: Left Back Card (Tilted Left, 100% Solid & Opaque) ── */}
               <motion.div
-                className="absolute inset-1 sm:inset-3 rounded-3xl bg-white p-2 sm:p-2.5 shadow-md border border-gray-100 overflow-hidden pointer-events-none"
-                style={{
-                  transform: "translateX(-20px) translateY(12px) rotateZ(-6deg) rotateY(-6deg) scale(0.88)",
-                  zIndex: 10,
-                  opacity: 0.6,
-                }}
+                className="absolute inset-0 rounded-3xl bg-white p-2.5 sm:p-3 shadow-md border border-gray-100 overflow-hidden pointer-events-none"
+                animate={
+                  isShuffling
+                    ? shuffleDir === "next"
+                      ? {
+                          x: [-24, 0, 24],
+                          y: [8, 0, -6],
+                          rotateZ: [-6.5, 0, 6],
+                          scale: [0.92, 0.94, 0.95],
+                          zIndex: [10, 15, 20],
+                          transition: { duration: 0.55, ease: [0.25, 1, 0.5, 1] },
+                        }
+                      : {
+                          x: [-24, -280, -140, 0],
+                          y: [8, -25, 0, 0],
+                          rotateZ: [-6.5, -18, -6, 0],
+                          scale: [0.92, 1.04, 0.98, 1],
+                          zIndex: [10, 35, 35, 30],
+                          transition: {
+                            duration: 0.55,
+                            times: [0, 0.45, 0.75, 1],
+                            ease: [0.25, 1, 0.5, 1],
+                          },
+                        }
+                    : {
+                        x: -24,
+                        y: 8,
+                        rotateZ: -6.5,
+                        scale: 0.92,
+                        zIndex: 10,
+                        transition: { duration: 0.3 },
+                      }
+                }
               >
-                <div className="w-full h-full rounded-2xl overflow-hidden bg-stone-900">
+                <div className="w-full h-full rounded-2xl overflow-hidden bg-stone-100">
                   <img
-                    src={backPhoto.imageUrl}
+                    src={leftPhoto.imageUrl}
                     alt=""
                     aria-hidden="true"
-                    className="w-full h-full object-cover filter brightness-95"
+                    className="w-full h-full object-cover select-none pointer-events-none"
                   />
                 </div>
               </motion.div>
 
-              {/* ── Layer 2: Middle Card (Tilted Right) ── */}
+              {/* ── Layer 2: Right Back Card (Tilted Right, 100% Solid & Opaque) ── */}
               <motion.div
-                className="absolute inset-0 sm:inset-1 rounded-3xl bg-white p-2 sm:p-2.5 shadow-lg border border-gray-100 overflow-hidden pointer-events-none"
-                style={{
-                  transform: "translateX(20px) translateY(-8px) rotateZ(5deg) rotateY(6deg) scale(0.94)",
-                  zIndex: 20,
-                  opacity: 0.85,
-                }}
+                className="absolute inset-0 rounded-3xl bg-white p-2.5 sm:p-3 shadow-lg border border-gray-100 overflow-hidden pointer-events-none"
+                animate={
+                  isShuffling
+                    ? shuffleDir === "next"
+                      ? {
+                          x: [24, 12, 0],
+                          y: [-6, -3, 0],
+                          rotateZ: [6, 2, 0],
+                          scale: [0.95, 0.98, 1],
+                          zIndex: [20, 25, 30],
+                          transition: { duration: 0.55, ease: [0.25, 1, 0.5, 1] },
+                        }
+                      : {
+                          x: [24, 0, -24],
+                          y: [-6, 0, 8],
+                          rotateZ: [6, 0, -6.5],
+                          scale: [0.95, 0.93, 0.92],
+                          zIndex: [20, 15, 10],
+                          transition: { duration: 0.55, ease: [0.25, 1, 0.5, 1] },
+                        }
+                    : {
+                        x: 24,
+                        y: -6,
+                        rotateZ: 6,
+                        scale: 0.95,
+                        zIndex: 20,
+                        transition: { duration: 0.3 },
+                      }
+                }
               >
-                <div className="w-full h-full rounded-2xl overflow-hidden bg-stone-900">
+                <div className="w-full h-full rounded-2xl overflow-hidden bg-stone-100">
                   <img
-                    src={middlePhoto.imageUrl}
+                    src={rightPhoto.imageUrl}
                     alt=""
                     aria-hidden="true"
-                    className="w-full h-full object-cover filter brightness-95"
+                    className="w-full h-full object-cover select-none pointer-events-none"
                   />
                 </div>
               </motion.div>
 
-              {/* ── Layer 3: Front Card (Interactive 3D Shuffle with AnimatePresence) ── */}
-              <AnimatePresence mode="popLayout" custom={direction} initial={false}>
-                <motion.div
-                  key={frontPhoto.id || frontPhoto.imageUrl}
-                  custom={direction}
-                  variants={cardVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  className="absolute inset-0 rounded-3xl bg-white p-2 sm:p-2.5 shadow-[0_22px_60px_rgba(0,0,0,0.18)] border border-gray-100/90 overflow-hidden cursor-pointer"
-                >
-                  <div className="relative w-full h-full rounded-2xl overflow-hidden bg-stone-100">
-                    <img
-                      src={frontPhoto.imageUrl}
-                      alt={sanitizeTitle(frontPhoto.title)}
-                      className="w-full h-full object-cover select-none pointer-events-none"
-                    />
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+              {/* ── Layer 3: Front Primary Card (Straight, Solid & Fully Visible, Z-Index 30) ── */}
+              <motion.div
+                className="absolute inset-0 rounded-3xl bg-white p-2.5 sm:p-3 shadow-[0_22px_55px_rgba(0,0,0,0.18)] border border-gray-100 overflow-hidden cursor-pointer"
+                animate={
+                  isShuffling
+                    ? shuffleDir === "next"
+                      ? {
+                          x: [0, 280, 140, -24],
+                          y: [0, -25, 0, 8],
+                          rotateZ: [0, 18, 6, -6.5],
+                          scale: [1, 1.04, 0.96, 0.92],
+                          zIndex: [30, 30, 10, 10],
+                          transition: {
+                            duration: 0.55,
+                            times: [0, 0.45, 0.75, 1],
+                            ease: [0.25, 1, 0.5, 1],
+                          },
+                        }
+                      : {
+                          x: [0, 12, 24],
+                          y: [0, -3, -6],
+                          rotateZ: [0, 3, 6],
+                          scale: [1, 0.97, 0.95],
+                          zIndex: [30, 25, 20],
+                          transition: { duration: 0.55, ease: [0.25, 1, 0.5, 1] },
+                        }
+                    : {
+                        x: 0,
+                        y: 0,
+                        rotateZ: 0,
+                        scale: 1,
+                        zIndex: 30,
+                        transition: { duration: 0.3 },
+                      }
+                }
+              >
+                <div className="w-full h-full rounded-2xl overflow-hidden bg-stone-100">
+                  <img
+                    src={frontPhoto.imageUrl}
+                    alt={frontPhoto.title || "Tour Moment"}
+                    className="w-full h-full object-cover select-none pointer-events-none"
+                  />
+                </div>
+              </motion.div>
             </div>
 
             {/* Slider Dots & Gallery Link */}
@@ -355,7 +393,7 @@ export default function MeetYourGuide() {
                   aria-label="Previous photo"
                   onClick={(e) => {
                     e.stopPropagation();
-                    triggerShuffle(-1);
+                    triggerShuffle("prev");
                   }}
                   className="w-7 h-7 rounded-full bg-stone-100 hover:bg-[#FF6500] hover:text-white text-gray-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
                 >
@@ -368,9 +406,8 @@ export default function MeetYourGuide() {
                       key={img.id || idx}
                       type="button"
                       onClick={() => {
-                        if (currentIndex !== idx) {
-                          setDirection(idx > currentIndex ? 1 : -1);
-                          setCurrentIndex(idx);
+                        if (!isShuffling && currentIndex !== idx) {
+                          triggerShuffle(idx > currentIndex ? "next" : "prev");
                         }
                       }}
                       aria-label={`Jump to photo ${idx + 1}`}
@@ -388,7 +425,7 @@ export default function MeetYourGuide() {
                   aria-label="Next photo"
                   onClick={(e) => {
                     e.stopPropagation();
-                    triggerShuffle(1);
+                    triggerShuffle("next");
                   }}
                   className="w-7 h-7 rounded-full bg-stone-100 hover:bg-[#FF6500] hover:text-white text-gray-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
                 >
