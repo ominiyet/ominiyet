@@ -8,7 +8,6 @@ import {
   Users,
   Briefcase,
   Wifi,
-  Check,
   ArrowRight,
   PhoneCall,
   Video,
@@ -80,7 +79,7 @@ export default function VehiclesPage() {
             {vehicles.map((v, idx) => {
               const detailSlug = v.slug || v.id;
               const hasVideo = Boolean(v.videoUrl && v.videoUrl.trim().length > 0);
-              const waMessage = `Hi Ominiyet Tours! I'm interested in booking the ${v.name} ($${v.ratePerDay}/day) with a private chauffeur. Please let me know availability.`;
+              const waMessage = `Hi Ominiyet Tours! I'm interested in booking the ${v.name} with a private chauffeur. Please let me know availability.`;
 
               return (
                 <motion.div
@@ -123,12 +122,6 @@ export default function VehiclesPage() {
                         <h3 className="text-lg sm:text-2xl font-black mt-0.5 leading-tight">{v.name}</h3>
                         <p className="text-xs text-white/80 mt-0.5">{v.model}</p>
                       </div>
-
-                      <div className="text-right shrink-0">
-                        <span className="text-[11px] text-white/70 block uppercase tracking-wider">Daily Rate</span>
-                        <span className="text-2xl sm:text-3xl font-black text-amber-300">${v.ratePerDay}</span>
-                        <span className="text-[11px] text-white/80 block">/ day</span>
-                      </div>
                     </div>
                   </div>
 
@@ -136,7 +129,7 @@ export default function VehiclesPage() {
                   <div className="p-5 sm:p-8 flex-1 flex flex-col justify-between">
                     <div>
                       {/* Passenger & Luggage Specs */}
-                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs font-semibold text-[#1A1A2E] pb-4 mb-4 border-b border-[#D4DDE5]">
+                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs font-semibold text-[#1A1A2E] mb-4">
                         <div className="flex items-center gap-1.5 bg-[#F7F3ED] px-3 py-1.5 rounded-lg border border-[#D4DDE5]">
                           <Users className="w-4 h-4 text-[#FF6500]" />
                           <span>{v.passengers}</span>
@@ -149,21 +142,6 @@ export default function VehiclesPage() {
                           <Wifi className="w-4 h-4 text-[#FF6500]" />
                           <span>Free 4G Wi-Fi</span>
                         </div>
-                      </div>
-
-                      {/* Overview */}
-                      <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed mb-4 line-clamp-2">
-                        {v.description}
-                      </p>
-
-                      {/* Features Checklist */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-5">
-                        {v.features.slice(0, 4).map((f, i) => (
-                          <div key={i} className="flex items-center gap-2 text-xs text-[#1A1A2E]">
-                            <Check className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                            <span className="truncate">{f}</span>
-                          </div>
-                        ))}
                       </div>
 
                       {v.recommendedFor && (
