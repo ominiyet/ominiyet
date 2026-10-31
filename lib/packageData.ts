@@ -410,7 +410,7 @@ export const DEFAULT_PACKAGES: PackageItem[] = [
     price: "$510",
     pricePer: "per person",
     link: "/packages/southern-coastline-galle-fort-romance",
-    route: "Airport → Bentota / Ominiyet Villa → Galle → Mirissa",
+    route: "Airport → Bentota → Galle → Mirissa",
     badge: { text: "Trending", color: "blue" },
   },
   {

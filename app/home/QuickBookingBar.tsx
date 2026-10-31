@@ -336,8 +336,8 @@ export default function QuickBookingBar() {
   }, [oneDayPickupSearch, isOneDayPickupOpen]);
 
   // ── Tab 3: Airport transfer state ──
-  const [transferType, setTransferType] = useState("Airport (CMB) → Hotel / Villa");
-  const [transferLocation, setTransferLocation] = useState("Ominiyet Villa / Bentota");
+  const [transferType, setTransferType] = useState("Airport (CMB) → Hotel / Destination");
+  const [transferLocation, setTransferLocation] = useState("Bentota & Aluthgama Hub");
   const [transferLocSearch, setTransferLocSearch] = useState("");
   const [isTransferLocOpen, setIsTransferLocOpen] = useState(false);
   const [placesList, setPlacesList] = useState<any[]>([]);
@@ -534,35 +534,35 @@ export default function QuickBookingBar() {
         ? `From ${formatDisplayDate(checkInDate)}`
         : "Flexible travel dates";
 
-      const message = `*Tour Package Inquiry — Ominiyet Villa*\n\n` +
+      const message = `*Tour Package Inquiry — Ominiyet Tours*\n\n` +
         `📍 *Destination / Tour Package:* ${destination}${pkgBadge ? ` [${pkgBadge}]` : ""}\n` +
         `📅 *Dates:* ${datesText}\n` +
         `🚗 *Pick-up Location:* ${packagePickup || "Anywhere in Sri Lanka"}\n` +
         `👥 *Travellers:* ${adults} ${adults === 1 ? "Adult" : "Adults"}${children > 0 ? `, ${children} Children` : ""}\n\n` +
-        `Hello Ominiyet Team! Please provide curated package itinerary options, private chauffeur details, and pricing. Thank you!`;
+        `Hello Ominiyet Tours Team! Please provide curated package itinerary options, private chauffeur details, and pricing. Thank you!`;
 
       sendWhatsAppInquiry(message);
     } else if (activeTab === "activities") {
       const dateText = oneDayDate ? formatDisplayDate(oneDayDate) : "Flexible date";
       const selectedTourTitle = selectedOneDayTour?.title || oneDayDestination || "Sri Lanka 1 Day Tour";
 
-      const message = `*One Day Tour Inquiry — Ominiyet Villa*\n\n` +
+      const message = `*One Day Tour Inquiry — Ominiyet Tours*\n\n` +
         `📍 *1 Day Tour / Destination:* ${selectedTourTitle} [1 Day]\n` +
         `📅 *Check-in Date:* ${dateText}\n` +
         `🚗 *Pick-up Location:* ${oneDayPickup || "Anywhere in Sri Lanka"}\n` +
         `👥 *Travellers:* ${oneDayAdults} ${oneDayAdults === 1 ? "Adult" : "Adults"}${oneDayChildren > 0 ? `, ${oneDayChildren} Children` : ""}\n\n` +
-        `Hello Ominiyet Team! I would like to book/inquire about this 1 day tour. Please provide private chauffeur vehicle details, itinerary, and pricing. Thank you!`;
+        `Hello Ominiyet Tours Team! I would like to book/inquire about this 1 day tour. Please provide private chauffeur vehicle details, itinerary, and pricing. Thank you!`;
 
       sendWhatsAppInquiry(message);
     } else if (activeTab === "transfers") {
       const dateText = flightDate ? formatDisplayDate(flightDate) : "Flexible date";
 
-      const message = `*Airport Transfer Inquiry — Ominiyet Villa*\n\n` +
+      const message = `*Airport Transfer Inquiry — Ominiyet Tours*\n\n` +
         `✈️ *Transfer Direction:* ${transferType}\n` +
         `📍 *Pick-up / Destination:* ${transferLocation || "Anywhere in Sri Lanka"}\n` +
         `📅 *Date / Schedule:* ${dateText}\n` +
         `👥 *Passengers:* ${passengers} ${passengers === 1 ? "Person" : "Persons"}\n\n` +
-        `Hello Ominiyet Team! Please confirm private transfer rates, vehicle assignment, and schedule. Thank you!`;
+        `Hello Ominiyet Tours Team! Please confirm private transfer rates, vehicle assignment, and schedule. Thank you!`;
 
       sendWhatsAppInquiry(message);
     }
@@ -1750,8 +1750,8 @@ export default function QuickBookingBar() {
                         onChange={(e) => setTransferType(e.target.value)}
                         className="w-full text-xs sm:text-sm font-semibold text-gray-900 bg-transparent outline-none cursor-pointer"
                       >
-                        <option value="Airport (CMB) → Hotel / Villa">Airport (CMB) → Hotel / Villa</option>
-                        <option value="Hotel / Villa → Airport (CMB)">Hotel / Villa → Airport (CMB)</option>
+                        <option value="Airport (CMB) → Hotel / Destination">Airport (CMB) → Hotel / Destination</option>
+                        <option value="Hotel / Destination → Airport (CMB)">Hotel / Destination → Airport (CMB)</option>
                         <option value="Inter-Hotel / Cross-Island Transfer">Inter-Hotel / Cross-Island Transfer</option>
                       </select>
                     </div>
@@ -1769,13 +1769,13 @@ export default function QuickBookingBar() {
                     <div className="flex-1 min-w-0">
                       <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                         {transferType.startsWith("Airport")
-                          ? "Drop-off Hotel / Villa / City"
+                          ? "Drop-off Hotel / Destination / City"
                           : transferType.includes("Airport")
-                          ? "Pick-up Hotel / Villa / Address"
+                          ? "Pick-up Hotel / Destination / Address"
                           : "Pick-up / Destination"}
                       </span>
                       <p className="text-sm font-semibold text-gray-900 truncate">
-                        {transferLocation || "Search any hotel, villa, or city..."}
+                        {transferLocation || "Search any hotel, resort, or city..."}
                       </p>
                     </div>
                     <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isTransferLocOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
@@ -1790,7 +1790,7 @@ export default function QuickBookingBar() {
                           <Search className="w-4 h-4 text-gray-400 shrink-0" />
                           <input
                             type="text"
-                            placeholder="Type any hotel, villa, town, or city in Sri Lanka..."
+                            placeholder="Type any hotel, resort, town, or city in Sri Lanka..."
                             value={transferLocSearch}
                             onChange={(e) => setTransferLocSearch(e.target.value)}
                             className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"

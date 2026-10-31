@@ -62,7 +62,7 @@ export default function VehiclesPage() {
             <Car className="w-12 h-12 text-[#FF6500] mx-auto mb-4" />
             <h3 className="text-xl font-bold text-[#1A1A2E] mb-2">No Vehicles Currently Listed</h3>
             <p className="text-xs sm:text-sm text-[#5C6B7A] mb-6">
-              Please contact our villa concierge directly to arrange private chauffeur sedans, SUVs, and luxury passenger vans for your custom itinerary.
+              Please contact our tour concierge directly to arrange private chauffeur sedans, SUVs, and luxury passenger vans for your custom itinerary.
             </p>
             <a
               href="https://wa.me/94706459413?text=Hi%20Ominiyet!%20I'd%20like%20to%20inquire%20about%20chauffeur%20vehicle%20availability."
@@ -80,7 +80,7 @@ export default function VehiclesPage() {
             {vehicles.map((v, idx) => {
               const detailSlug = v.slug || v.id;
               const hasVideo = Boolean(v.videoUrl && v.videoUrl.trim().length > 0);
-              const waMessage = `Hi Ominiyet Villa! I'm interested in booking the ${v.name} ($${v.ratePerDay}/day) with a private chauffeur. Please let me know availability.`;
+              const waMessage = `Hi Ominiyet Tours! I'm interested in booking the ${v.name} ($${v.ratePerDay}/day) with a private chauffeur. Please let me know availability.`;
 
               return (
                 <motion.div

@@ -181,7 +181,7 @@ export default function ProductsPage() {
             {filteredProducts.map((prod, idx) => {
               const whatsappText = prod.inquiryMessage
                 ? prod.inquiryMessage
-                : `Hi Ominiyet Villa, I am interested in inquiring about ${prod.name}`;
+                : `Hi Ominiyet Tours, I am interested in inquiring about ${prod.name}`;
 
               return (
                 <motion.div

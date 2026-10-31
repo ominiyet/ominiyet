@@ -132,7 +132,7 @@ const SRI_LANKA_LOCATIONS: Record<string, { lat: number; lng: number; name: stri
   sinharaja: { lat: 6.4069, lng: 80.4603, name: "Sinharaja" },
   tissa: { lat: 6.2804, lng: 81.2871, name: "Tissamaharama" },
   tissamaharama: { lat: 6.2804, lng: 81.2871, name: "Tissamaharama" },
-  ominiyet: { lat: 6.0329, lng: 80.2168, name: "Ominiyet Villa" },
+  ominiyet: { lat: 6.0329, lng: 80.2168, name: "Ominiyet Tours" },
 
   // Eastern Coast
   trincomalee: { lat: 8.5874, lng: 81.2152, name: "Trincomalee" },
@@ -359,7 +359,7 @@ export default function PackageDetailPage({ params }: PageProps) {
   const youtubeEmbedUrl = getYouTubeEmbedUrl(tour.youtubeVideoUrl);
 
   const whatsappMessage = encodeURIComponent(
-    `Hi Ominiyet Villa, I would like to book or inquire about the "${tour.title}" tour package (Tour ID: ${tour.id}). Please share availability and customized rates.`
+    `Hi Ominiyet Tours, I would like to book or inquire about the "${tour.title}" tour package (Tour ID: ${tour.id}). Please share availability and customized rates.`
   );
   const whatsappUrl = `https://wa.me/94706459413?text=${whatsappMessage}`;
 
@@ -877,7 +877,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                   Reserve Your Tour
                 </h3>
                 <p className="text-xs text-[#5C6B7A] mt-0.5 leading-relaxed">
-                  Fast confirmation directly with our villa tour manager via WhatsApp or telephone.
+                  Fast confirmation directly with our dedicated tour manager via WhatsApp or telephone.
                 </p>
               </div>
 
@@ -917,7 +917,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                   className="w-full py-2.5 sm:py-3 px-4 rounded-full border border-[#1A1A2E] hover:bg-[#1A1A2E] hover:text-white text-[#1A1A2E] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <PhoneCall className="w-3.5 h-3.5" />
-                  <span>Call Villa Concierge</span>
+                  <span>Call Tour Concierge</span>
                 </a>
               </div>
 
@@ -929,7 +929,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#1A7A6E] shrink-0" />
-                  <span>Pickup from Ominiyet Villa or any hotel in Sri Lanka</span>
+                  <span>Pickup from your hotel or airport anywhere in Sri Lanka</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#1A7A6E] shrink-0" />

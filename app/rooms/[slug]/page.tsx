@@ -134,7 +134,7 @@ export default function RoomDetailPage({
   const youtubeEmbedUrl = getYouTubeEmbedUrl(room.videoUrl);
   const isDirectVideo = room.videoUrl && !youtubeEmbedUrl;
 
-  const whatsappMessage = `Hi Ominiyet Villa, I would like to inquire about booking the "${room.title}" (${room.price}/${room.period}). Please check availability for my dates.`;
+  const whatsappMessage = `Hi Ominiyet Tours, I would like to inquire about booking the "${room.title}" (${room.price}/${room.period}). Please check availability for my dates.`;
   const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(whatsappMessage)}`;
 
   // Filter other rooms for recommendation
@@ -598,7 +598,7 @@ export default function RoomDetailPage({
                     </Link>
 
                     <a
-                      href={`https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20inquire%20about%20booking%20the%20${encodeURIComponent(
+                      href={`https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20inquire%20about%20booking%20the%20${encodeURIComponent(
                         r.title
                       )}`}
                       target="_blank"

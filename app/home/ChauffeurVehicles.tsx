@@ -82,7 +82,7 @@ export default function ChauffeurVehicles() {
           {displayedVehicles.map((v, idx) => {
             const detailSlug = v.slug || v.id;
             const hasVideo = Boolean(v.videoUrl && v.videoUrl.trim().length > 0);
-            const waMessage = `Hi Ominiyet Villa! I'm interested in booking the ${v.name} ($${v.ratePerDay}/day) with a private chauffeur. Please let me know availability.`;
+            const waMessage = `Hi Ominiyet Tours! I'm interested in booking the ${v.name} ($${v.ratePerDay}/day) with a private chauffeur. Please let me know availability.`;
 
             return (
               <motion.div

@@ -231,7 +231,7 @@ export async function GET() {
       "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=categorymembers&cmtitle=Category:Tourist_attractions_in_Sri_Lanka&cmlimit=25";
     const wikiRes = await fetch(wikiUrl, {
       signal: AbortSignal.timeout(2000),
-      headers: { "User-Agent": "OminiyetVillaBot/1.0 (travel@ominiyet.com)" },
+      headers: { "User-Agent": "OminiyetToursBot/1.0 (travel@ominiyet.com)" },
     });
 
     if (wikiRes.ok) {

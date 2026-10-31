@@ -70,7 +70,7 @@ export default function ForKidsPage() {
               Please contact our host directly on WhatsApp for custom family itineraries.
             </p>
             <a
-              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20inquire%20about%20kids%20and%20family%20activities."
+              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20inquire%20about%20kids%20and%20family%20activities."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] text-white text-xs font-bold"
@@ -166,7 +166,7 @@ export default function ForKidsPage() {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.97 }}
                       href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                        `Hi Ominiyet Villa! I'm interested in the kids experience: "${act.title}". Could you please provide details and availability?`
+                        `Hi Ominiyet Tours! I'm interested in the kids experience: "${act.title}". Could you please provide details and availability?`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -200,11 +200,11 @@ export default function ForKidsPage() {
               100% Child Safety &amp; Private Chauffeur Transfers
             </h3>
             <p className="text-white/70 text-xs sm:text-sm mt-1 max-w-xl">
-              All child activities include certified life vests, sanitizing amenities, child booster seats upon request, and dedicated private villa chauffeurs.
+              All child activities include certified life vests, sanitizing amenities, child booster seats upon request, and dedicated private tour chauffeurs.
             </p>
           </div>
           <a
-            href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20plan%20a%20family%20vacation%20with%20kids%20activities."
+            href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20plan%20a%20family%20vacation%20with%20kids%20activities."
             target="_blank"
             rel="noopener noreferrer"
             className="w-full md:w-auto px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap flex items-center justify-center gap-2 text-center"

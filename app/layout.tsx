@@ -14,8 +14,66 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Ominiyet Villa • Luxury Villa & Sri Lanka Expeditions",
-  description: "Experience serene luxury, unmissable island tours, and authentic Sri Lankan hospitality at Ominiyet Villa.",
+  metadataBase: new URL("https://ominiyet.com"),
+  title: {
+    default: "Ominiyet Tours • Sri Lanka Tour Packages & Private Chauffeur Holidays",
+    template: "%s | Ominiyet Tours Sri Lanka",
+  },
+  description:
+    "Experience the wonders of Sri Lanka with Ominiyet Tours. Curated multi-day tour packages, 1-day tours, scenic hill-country journeys, wildlife safaris, and luxury private chauffeur services.",
+  keywords: [
+    "Ominiyet Tours",
+    "Ominiyet Tours Sri Lanka",
+    "Sri Lanka Tour Packages",
+    "Sri Lanka Tours",
+    "1 Day Tours Sri Lanka",
+    "Sri Lanka Private Chauffeur",
+    "Sri Lanka Holiday Packages",
+    "Sigiriya Day Tour",
+    "Kandy Tour Package",
+    "Yala Safari Tour",
+    "Ella Scenic Tours",
+    "Sri Lanka Airport Transfers",
+    "Sri Lanka Private Driver",
+  ],
+  authors: [{ name: "Ominiyet Tours", url: "https://ominiyet.com" }],
+  creator: "Ominiyet Tours",
+  publisher: "Ominiyet Tours",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://ominiyet.com",
+    siteName: "Ominiyet Tours",
+    title: "Ominiyet Tours • Sri Lanka Tour Packages & Private Chauffeur Holidays",
+    description:
+      "Experience the wonders of Sri Lanka with Ominiyet Tours. Curated multi-day tour packages, 1-day tours, scenic hill-country journeys, wildlife safaris, and luxury private chauffeur services.",
+    images: [
+      {
+        url: "/logo.png",
+        width: 800,
+        height: 800,
+        alt: "Ominiyet Tours Sri Lanka",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ominiyet Tours • Sri Lanka Tour Packages & Private Chauffeur Holidays",
+    description:
+      "Discover Sri Lanka with Ominiyet Tours. Multi-day tour packages, 1-day tours, and luxury private chauffeur services.",
+    images: ["/logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -40,6 +98,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
             crossOrigin="anonymous"
             referrerPolicy="no-referrer"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "TravelAgency",
+              "name": "Ominiyet Tours",
+              "alternateName": "Ominiyet Tours Sri Lanka",
+              "url": "https://ominiyet.com",
+              "logo": "https://ominiyet.com/logo.png",
+              "telephone": "+94706459413",
+              "priceRange": "$$",
+              "description": "Curated Sri Lanka tour packages, 1-day excursions, and luxury private chauffeur holiday services.",
+              "address": {
+                "@type": "PostalAddress",
+                "addressCountry": "LK"
+              }
+            }),
+          }}
         />
       </head>
       <body className="flex min-h-screen flex-col bg-white text-gray-900 antialiased">

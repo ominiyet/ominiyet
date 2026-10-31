@@ -48,7 +48,7 @@ const CURATED_SRI_LANKA_COORDS: Record<string, { lat: number; lng: number; name:
   jaffna: { lat: 9.6615, lng: 80.0255, name: "Jaffna" },
   udawalawe: { lat: 6.4744, lng: 80.8986, name: "Udawalawe" },
   sinharaja: { lat: 6.4069, lng: 80.4603, name: "Sinharaja" },
-  aminiyet: { lat: 6.0329, lng: 80.2168, name: "Ominiyet Villa" },
+  aminiyet: { lat: 6.0329, lng: 80.2168, name: "Ominiyet Tours" },
 };
 
 async function geocodeSingleLocation(rawQuery: string): Promise<GeocodeResult> {
@@ -123,7 +123,7 @@ async function geocodeSingleLocation(rawQuery: string): Promise<GeocodeResult> {
     const nomRes = await fetch(nominatimUrl, {
       signal: AbortSignal.timeout(3500),
       headers: {
-        "User-Agent": "OminiyetVillaTourApp/1.0 (info@ominiyet.com)",
+        "User-Agent": "OminiyetToursApp/1.0 (info@ominiyet.com)",
         "Accept-Language": "en",
       },
     });

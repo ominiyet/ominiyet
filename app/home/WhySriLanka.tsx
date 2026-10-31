@@ -150,7 +150,7 @@ export default function WhySriLanka() {
           </div>
           <p className="text-xs sm:text-sm text-gray-500 max-w-md">
             Click on any card to explore interactive island map locations, destination stories,
-            and exclusive Ominiyet Villa experiences.
+            and exclusive Ominiyet Tours experiences.
           </p>
         </div>
 
@@ -392,13 +392,13 @@ export default function WhySriLanka() {
                     </p>
                   </div>
 
-                  {/* Ominiyet Villa Connection / Property Highlights */}
+                  {/* Ominiyet Tours Connection / Highlights */}
                   {selectedItem.propertyDetails && (
                     <div className="bg-gradient-to-br from-[#FAF8F5] to-[#F3EDE2] border border-[#E2D8C3] rounded-2xl p-5 relative overflow-hidden shadow-sm">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-lg">🏡</span>
+                        <span className="text-lg">🌴</span>
                         <h4 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#FF6500]">
-                          The Ominiyet Villa Touch
+                          The Ominiyet Tours Touch
                         </h4>
                       </div>
                       <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
@@ -519,7 +519,7 @@ export default function WhySriLanka() {
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <a
                   href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                    `Hello Ominiyet Villa, I would like to inquire about visiting ${selectedItem.title} (${selectedItem.locationName || "Sri Lanka"}) during my stay.`
+                    `Hello Ominiyet Tours, I would like to inquire about visiting ${selectedItem.title} (${selectedItem.locationName || "Sri Lanka"}) with a private chauffeur.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

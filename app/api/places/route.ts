@@ -12,7 +12,7 @@ const DEFAULT_POPULAR_PLACES: PlaceItem[] = [
   { id: "cmb-airport", name: "Bandaranaike Intl Airport (CMB)", fullName: "Katunayake, Colombo, Sri Lanka", badge: "Airport" },
   { id: "hri-airport", name: "Mattala Rajapaksa Intl Airport (HRI)", fullName: "Mattala, Hambantota, Sri Lanka", badge: "Airport" },
   { id: "colombo-city", name: "Colombo City Center / Fort", fullName: "Colombo, Western Province, Sri Lanka", badge: "Capital" },
-  { id: "ominiyet-villa", name: "Ominiyet Villa / Bentota", fullName: "Bentota & Aluthgama, Southern Province, Sri Lanka", badge: "Popular" },
+  { id: "bentota-aluthgama", name: "Bentota & Aluthgama Hub", fullName: "Bentota & Aluthgama, Southern Province, Sri Lanka", badge: "Popular" },
   { id: "negombo-beach", name: "Negombo Coastal Beach", fullName: "Negombo, Gampaha District, Sri Lanka", badge: "Beach" },
   { id: "kandy", name: "Kandy — Sacred Hill Capital", fullName: "Kandy, Central Province, Sri Lanka", badge: "Heritage" },
   { id: "galle-fort", name: "Galle Dutch Fort & City", fullName: "Galle, Southern Province, Sri Lanka", badge: "Heritage" },
@@ -122,7 +122,7 @@ export async function GET(request: Request) {
     const osmRes = await fetch(osmUrl, {
       signal: AbortSignal.timeout(3000),
       headers: {
-        "User-Agent": "OminiyetVillaTravel/1.0 (contact@ominiyet.com)",
+        "User-Agent": "OminiyetToursTravel/1.0 (contact@ominiyet.com)",
         "Accept-Language": "en",
       },
     });

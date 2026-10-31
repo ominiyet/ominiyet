@@ -70,7 +70,7 @@ export default function AboutPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight max-w-4xl mx-auto mb-6">
-            About <span className="text-[#FF6500]">Ominiyet</span> Villa & Tours
+            About <span className="text-[#FF6500]">Ominiyet</span> Tours
           </h1>
 
           <p className="text-sm sm:text-base lg:text-lg text-white/80 max-w-2xl mx-auto font-light leading-relaxed mb-8">
@@ -129,7 +129,7 @@ export default function AboutPage() {
                   Our Origins
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold mt-1">
-                  From a Peaceful Villa in Unawatuna to Island-Wide Journeys
+                  From Coastal Roots to Island-Wide Expeditions
                 </h3>
               </div>
             </div>
@@ -156,10 +156,10 @@ export default function AboutPage() {
               Hospitality is in our blood. We treat every visitor as family.
             </h2>
             <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed">
-              Ominiyet began as a boutique private villa retreat situated minutes from the turquoise coral reefs of Unawatuna and the historic colonial walls of Galle Fort. As our international guests fell in love with Sri Lanka, they repeatedly asked us to organize their travel across the island.
+              Ominiyet began with authentic coastal roots situated minutes from the turquoise coral reefs of Unawatuna and the historic colonial walls of Galle Fort. As our international guests fell in love with Sri Lanka, they repeatedly asked us to organize their travel and bespoke excursions across the island.
             </p>
             <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed">
-              Today, Ominiyet has grown into a premier travel concierge and private chauffeur service, operating a fleet of hybrid sedans, premium crossover SUVs, and VIP high-roof vans. Yet our core philosophy remains unchanged: every guest enjoys direct, unhurried, personalized attention from our host team.
+              Today, Ominiyet Tours has grown into a premier travel concierge and private chauffeur service, operating a fleet of hybrid sedans, premium crossover SUVs, and VIP high-roof vans. Yet our core philosophy remains unchanged: every guest enjoys direct, unhurried, personalized attention from our host team.
             </p>
 
             <div className="pt-2 space-y-3">
@@ -274,7 +274,7 @@ export default function AboutPage() {
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#FF6500] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block">Ominiyet Villa:</strong>
+                    <strong className="block">Ominiyet Tours Operations Hub:</strong>
                     <span className="text-[#5C6B7A]">Yaddehimulla Road, Unawatuna, Galle, Southern Province, Sri Lanka</span>
                   </div>
                 </div>

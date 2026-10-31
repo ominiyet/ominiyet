@@ -70,7 +70,7 @@ export default function RoomsPage() {
               Please contact our host directly on WhatsApp for room availability.
             </p>
             <a
-              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20inquire%20about%20room%20availability."
+              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20inquire%20about%20room%20availability."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] text-white text-xs font-bold"
@@ -165,7 +165,7 @@ export default function RoomsPage() {
                     <motion.a
                       whileTap={{ scale: 0.97 }}
                       whileHover={{ scale: 1.02 }}
-                      href={`https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20inquire%20about%20booking%20the%20${encodeURIComponent(
+                      href={`https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20inquire%20about%20booking%20the%20${encodeURIComponent(
                         room.title
                       )}`}
                       target="_blank"
@@ -199,7 +199,7 @@ export default function RoomsPage() {
             </p>
           </div>
           <a
-            href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20inquire%20about%20villa%20booking%20and%20direct%20offers."
+            href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20inquire%20about%20stay%20booking%20and%20direct%20offers."
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap flex items-center gap-2"

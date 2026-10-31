@@ -206,7 +206,7 @@ export default function ActivitiesPage() {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.97 }}
                       href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                        `Hi Ominiyet Villa! I'd like to book the "${act.title}" activity (${act.price}). Please let me know availability.`
+                        `Hi Ominiyet Tours! I'd like to book the "${act.title}" activity (${act.price}). Please let me know availability.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"

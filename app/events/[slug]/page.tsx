@@ -91,7 +91,7 @@ export default function EventDetailPage({
   const youtubeEmbedUrl = getYouTubeEmbedUrl(event.youtubeVideoUrl);
   const isPoya = event.category === "POYA" || event.title.toLowerCase().includes("poya");
 
-  const whatsappMessage = `Hi Ominiyet Villa Concierge, I would like to inquire about attending the event: "${event.title}" (${event.date} at ${event.location}). Could you assist with private chauffeur transfers and local arrangements?`;
+  const whatsappMessage = `Hi Ominiyet Tours Concierge, I would like to inquire about attending the event: "${event.title}" (${event.date} at ${event.location}). Could you assist with private chauffeur transfers and local arrangements?`;
   const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(whatsappMessage)}`;
 
   // Filter other events for recommendations
@@ -247,11 +247,11 @@ export default function EventDetailPage({
               </div>
             </div>
 
-            {/* Experience Highlights with Villa Assistance */}
+            {/* Experience Highlights with Tour Assistance */}
             <div className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 space-y-5">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Compass className="w-5 h-5 text-[#FF6500]" />
-                <span>How Ominiyet Villa Prepares Your Visit</span>
+                <span>How Ominiyet Tours Prepares Your Visit</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -261,7 +261,7 @@ export default function EventDetailPage({
                     <span>Private Chauffeur Transfer</span>
                   </div>
                   <p className="text-xs text-white/60 leading-relaxed">
-                    Door-to-door air-conditioned transport directly from our villa in Habaraduwa to the event grounds.
+                    Door-to-door air-conditioned transport directly from your accommodation to the event grounds.
                   </p>
                 </div>
 

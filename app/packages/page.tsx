@@ -200,7 +200,7 @@ export default function PackagesPage() {
               There are currently no tour packages available in this category. Contact our travel concierge directly on WhatsApp to design a custom tour tailored to your schedule.
             </p>
             <a
-              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20plan%20a%20custom%20tour%20package."
+              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20plan%20a%20custom%20tour%20package."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
@@ -213,7 +213,7 @@ export default function PackagesPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {filteredPackages.map((pkg) => {
               const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(
-                `Hi Ominiyet Villa, I would like to book the "${pkg.title}" tour package.`
+                `Hi Ominiyet Tours, I would like to book the "${pkg.title}" tour package.`
               )}`;
 
               return (
@@ -410,7 +410,7 @@ export default function PackagesPage() {
             </p>
 
             <a
-              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa,%20I%20would%20like%20to%20request%20a%20custom%20tour%20package."
+              href="https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours,%20I%20would%20like%20to%20request%20a%20custom%20tour%20package."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#25D366]/30 transition-all cursor-pointer"

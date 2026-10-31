@@ -129,7 +129,7 @@ export default function GalleryPage() {
           Ominiyet Gallery
         </h1>
         <p className="text-xs sm:text-sm text-[#5C6B7A] max-w-xl mx-auto leading-relaxed">
-          High-resolution perspectives capturing coastal tides, misty highlands, private villa sanctuaries, and timeless Sri Lankan wonders.
+          High-resolution perspectives capturing coastal tides, misty highlands, island sanctuaries, and timeless Sri Lankan wonders.
         </p>
       </motion.div>
 

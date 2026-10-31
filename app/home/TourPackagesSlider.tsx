@@ -172,7 +172,7 @@ export default function TourPackagesSlider() {
           >
             {packages.map((pkg, idx) => {
               const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(
-                `Hi Ominiyet Villa, I would like to book the "${pkg.title}" tour package.`
+                `Hi Ominiyet Tours, I would like to book the "${pkg.title}" tour package.`
               )}`;
 
               const cardWidthPercent = 100 / visibleCount;

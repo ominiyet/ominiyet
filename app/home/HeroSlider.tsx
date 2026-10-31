@@ -385,7 +385,7 @@ export default function HeroSlider() {
         style={{ height: "60vh", minHeight: "400px" }}
       >
         <div className="max-w-md mx-auto text-white/70">
-          <h2 className="text-2xl font-bold text-white mb-2">Ominiyet Villa & Tours</h2>
+          <h2 className="text-2xl font-bold text-white mb-2">Ominiyet Tours</h2>
           <p className="text-sm">No banner data available</p>
         </div>
       </section>

@@ -367,7 +367,7 @@ export default function ExperiencesSection() {
 
                     <a
                       href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                        `Hi Ominiyet Villa! I'd like to book the "${act.title}" activity. Please let me know availability.`
+                        `Hi Ominiyet Tours! I'd like to book the "${act.title}" activity. Please let me know availability.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -517,7 +517,7 @@ export default function ExperiencesSection() {
                   </button>
                   <a
                     href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                      `Hi Ominiyet Villa! I'd like to book the "${selectedExperience.title}" activity. Please let me know availability.`
+                      `Hi Ominiyet Tours! I'd like to book the "${selectedExperience.title}" activity. Please let me know availability.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

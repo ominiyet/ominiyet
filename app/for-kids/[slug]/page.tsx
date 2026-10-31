@@ -110,7 +110,7 @@ export default function KidActivityDetailPage({
   const youtubeEmbedUrl = getYouTubeEmbedUrl(activity.videoUrl);
   const isDirectVideo = activity.videoUrl && !youtubeEmbedUrl;
 
-  const whatsappMessage = `Hi Ominiyet Villa, I would like to inquire about booking the kids experience: "${activity.title}". Please check availability for my family.`;
+  const whatsappMessage = `Hi Ominiyet Tours, I would like to inquire about booking the kids experience: "${activity.title}". Please check availability for my family.`;
   const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(whatsappMessage)}`;
 
   // Filter other activities for recommendation
@@ -420,7 +420,7 @@ export default function KidActivityDetailPage({
               <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 space-y-2 text-xs text-gray-700">
                 <div className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Private Door-to-Door Villa Chauffeur</span>
+                  <span>Private Door-to-Door Tour Chauffeur</span>
                 </div>
                 <div className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -527,7 +527,7 @@ export default function KidActivityDetailPage({
 
                     <a
                       href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                        `Hi Ominiyet Villa! I'm interested in the kids experience: "${a.title}". Can you help us arrange this?`
+                        `Hi Ominiyet Tours! I'm interested in the kids experience: "${a.title}". Can you help us arrange this?`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"

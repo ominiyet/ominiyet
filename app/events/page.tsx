@@ -744,7 +744,7 @@ export default function EventsCalendarPage() {
                     <motion.a
                       whileTap={{ scale: 0.97 }}
                       whileHover={{ scale: 1.02 }}
-                      href={`https://wa.me/94706459413?text=Hi%20Ominiyet%20Villa!%20I'd%20like%20to%20inquire%20about%20booking%20and%20arrangements%20for%20${encodeURIComponent(
+                      href={`https://wa.me/94706459413?text=Hi%20Ominiyet%20Tours!%20I'd%20like%20to%20inquire%20about%20booking%20and%20arrangements%20for%20${encodeURIComponent(
                         selectedEvent.title
                       )}%20(${encodeURIComponent(selectedEvent.date)}).`}
                       target="_blank"

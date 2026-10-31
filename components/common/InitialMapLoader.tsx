@@ -141,7 +141,7 @@ export default function InitialMapLoader() {
         >
           <img
             src="/sri-lanka-elephant-hero-feathered.png"
-            alt="Welcome to Sri Lanka - Ominiyet Villa"
+            alt="Welcome to Sri Lanka - Ominiyet Tours"
             className="w-full h-auto object-contain relative z-10"
           />
         </motion.div>
@@ -157,7 +157,7 @@ export default function InitialMapLoader() {
             OMINIYET<span className="text-[#FF6500]">.</span>
           </span>
           <span className="text-[10px] sm:text-xs font-semibold tracking-[0.45em] uppercase text-emerald-400 mt-2 block">
-            Luxury Villa & Island Expeditions
+            Sri Lanka Tours &amp; Island Expeditions
           </span>
         </motion.div>
       </motion.div>

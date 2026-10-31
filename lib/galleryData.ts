@@ -104,8 +104,8 @@ export const CURATED_FALLBACK_GALLERY: GalleryImageItem[] = [
   {
     id: "fb-13",
     imageUrl: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=85",
-    title: "Ominiyet Villa Oceanfront Sunset Sanctuary",
-    category: "Villa Sanctuary",
+    title: "Ominiyet Coastal Sunset Haven",
+    category: "Coastal Sanctuary",
     aspectRatio: "tall",
   },
   {
@@ -126,7 +126,7 @@ export const CURATED_FALLBACK_GALLERY: GalleryImageItem[] = [
     id: "fb-16",
     imageUrl: "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1200&q=85",
     title: "Tropical Pool & Frangipani Garden Pavilion",
-    category: "Villa Sanctuary",
+    category: "Island Sanctuary",
     aspectRatio: "square",
   },
 ];
@@ -153,7 +153,7 @@ export async function fetchPaginatedGallery(
             id: item.id || `photo-${page}-${idx}`,
             imageUrl: item.imageUrl,
             title: item.title,
-            category: item.category || "Villa Sanctuary",
+            category: item.category || "Island Sanctuary",
             displayOrder: item.displayOrder,
           })),
           hasMore: Boolean(hasMore),

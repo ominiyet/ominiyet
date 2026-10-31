@@ -116,7 +116,7 @@ export default function VehicleDetailPage({
   const youtubeEmbedUrl = getYouTubeEmbedUrl(vehicle.videoUrl);
   const isDirectVideo = vehicle.videoUrl && !youtubeEmbedUrl;
 
-  const whatsappMessage = `Hi Ominiyet Villa! I would like to inquire about booking the ${vehicle.name} ($${vehicle.ratePerDay}/day) with a private chauffeur. Please let me know availability for my dates.`;
+  const whatsappMessage = `Hi Ominiyet Tours! I would like to inquire about booking the ${vehicle.name} ($${vehicle.ratePerDay}/day) with a private chauffeur. Please let me know availability for my dates.`;
   const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(whatsappMessage)}`;
 
   // Filter other vehicles for recommendation
