@@ -3,7 +3,7 @@ import QuickBookingBar from "@/app/home/QuickBookingBar";
 import TourPackagesSlider from "@/app/home/TourPackagesSlider";
 import UnmissableSpotsCarousel from "@/app/home/UnmissableSpotsCarousel";
 import ExperiencesSection from "@/app/home/ExperiencesSection";
-import RegionGuide from "@/app/home/RegionGuide";
+import MeetYourGuide from "@/app/home/MeetYourGuide";
 import ChauffeurVehicles from "@/app/home/ChauffeurVehicles";
 import TravellerReviews from "@/app/home/TravellerReviews";
 import PlanAdventureCTA from "@/app/home/PlanAdventureCTA";
@@ -16,7 +16,7 @@ export default function Home() {
       <UnmissableSpotsCarousel />
       <TourPackagesSlider />
       <ExperiencesSection />
-      <RegionGuide />
+      <MeetYourGuide />
       <ChauffeurVehicles />
       <TravellerReviews />
       <PlanAdventureCTA />
