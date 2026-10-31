@@ -8,8 +8,6 @@ import {
   ChevronRight,
   Star,
   Camera,
-  Sparkles,
-  Layers,
 } from "lucide-react";
 import {
   GalleryImageItem,
@@ -336,97 +334,66 @@ export default function MeetYourGuide() {
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  className="absolute inset-0 rounded-3xl bg-white p-2 sm:p-2.5 shadow-[0_22px_60px_rgba(0,0,0,0.18)] border border-gray-100/90 overflow-hidden group cursor-pointer"
+                  className="absolute inset-0 rounded-3xl bg-white p-2 sm:p-2.5 shadow-[0_22px_60px_rgba(0,0,0,0.18)] border border-gray-100/90 overflow-hidden cursor-pointer"
                 >
-                  <div className="relative w-full h-full rounded-2xl overflow-hidden bg-stone-950">
+                  <div className="relative w-full h-full rounded-2xl overflow-hidden bg-stone-100">
                     <img
                       src={frontPhoto.imageUrl}
                       alt={sanitizeTitle(frontPhoto.title)}
                       className="w-full h-full object-cover select-none pointer-events-none"
                     />
-
-                    {/* Gradient for text contrast */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25 pointer-events-none" />
-
-                    {/* Category Tag (Sanitized to never show Villa) */}
-                    <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold border border-white/20 pointer-events-none">
-                      <Sparkles className="w-3 h-3 text-[#FF6500]" />
-                      <span>{sanitizeCategory(frontPhoto.category)}</span>
-                    </div>
-
-                    {/* Prominent 3D Shuffle Action Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerShuffle(1);
-                      }}
-                      className="absolute top-3 right-3 z-30 px-3 py-1 rounded-full bg-white/90 hover:bg-[#FF6500] hover:text-white text-[#1A1A2E] text-[11px] font-bold tracking-wide flex items-center gap-1.5 shadow-md backdrop-blur-md transition-all active:scale-95 cursor-pointer"
-                      title="Click to 3D shuffle photos"
-                    >
-                      <Layers className="w-3.5 h-3.5 text-[#FF6500] group-hover:text-white" />
-                      <span>3D Shuffle</span>
-                    </button>
-
-                    {/* Title / Caption */}
-                    {frontPhoto.title && (
-                      <div className="absolute bottom-3 left-3 right-3 z-20 text-white pointer-events-none">
-                        <p className="text-xs sm:text-sm font-bold truncate drop-shadow-md">
-                          {sanitizeTitle(frontPhoto.title)}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Always-visible Navigation Arrows */}
-                    <button
-                      type="button"
-                      aria-label="Previous photo"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerShuffle(-1);
-                      }}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/90 hover:bg-[#FF6500] hover:text-white text-[#1A1A2E] flex items-center justify-center backdrop-blur-md shadow-md transition-all active:scale-90 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-label="Next photo"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerShuffle(1);
-                      }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/90 hover:bg-[#FF6500] hover:text-white text-[#1A1A2E] flex items-center justify-center backdrop-blur-md shadow-md transition-all active:scale-90 cursor-pointer"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
 
             {/* Slider Dots & Gallery Link */}
-            <div className="flex items-center justify-between w-full max-w-[340px] mt-6 px-2">
-              <div className="flex items-center gap-1.5">
-                {images.slice(0, 6).map((img, idx) => (
-                  <button
-                    key={img.id || idx}
-                    type="button"
-                    onClick={() => {
-                      if (currentIndex !== idx) {
-                        setDirection(idx > currentIndex ? 1 : -1);
-                        setCurrentIndex(idx);
-                      }
-                    }}
-                    aria-label={`Jump to photo ${idx + 1}`}
-                    className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      currentIndex % 6 === idx
-                        ? "w-7 bg-[#FF6500]"
-                        : "w-2.5 bg-gray-300 hover:bg-gray-400"
-                    }`}
-                  />
-                ))}
+            <div className="flex items-center justify-between w-full max-w-[360px] mt-6 px-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous photo"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    triggerShuffle(-1);
+                  }}
+                  className="w-7 h-7 rounded-full bg-stone-100 hover:bg-[#FF6500] hover:text-white text-gray-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {images.slice(0, 6).map((img, idx) => (
+                    <button
+                      key={img.id || idx}
+                      type="button"
+                      onClick={() => {
+                        if (currentIndex !== idx) {
+                          setDirection(idx > currentIndex ? 1 : -1);
+                          setCurrentIndex(idx);
+                        }
+                      }}
+                      aria-label={`Jump to photo ${idx + 1}`}
+                      className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        currentIndex % 6 === idx
+                          ? "w-7 bg-[#FF6500]"
+                          : "w-2.5 bg-gray-300 hover:bg-gray-400"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Next photo"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    triggerShuffle(1);
+                  }}
+                  className="w-7 h-7 rounded-full bg-stone-100 hover:bg-[#FF6500] hover:text-white text-gray-700 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
 
               <Link
