@@ -109,8 +109,8 @@ export default function TourPackagesSlider() {
     <section className="w-full bg-[#FCFBF8] py-12 sm:py-16 lg:py-20 font-sans border-t border-gray-100 relative overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
-          <div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
+          <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <div className="inline-flex items-center gap-1.5 text-[#1A7A6E] font-bold text-xs sm:text-[13px] uppercase tracking-wider mb-2">
               <Sparkles className="w-3.5 h-3.5 text-[#FF6500]" />
               <span>Curated Sri Lanka Journeys 2026</span>
@@ -118,13 +118,13 @@ export default function TourPackagesSlider() {
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1A1A2E] tracking-tight mb-2">
               Signature Tour Packages
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-gray-600 max-w-2xl leading-relaxed mx-auto md:mx-0">
               Explore Sri Lanka&apos;s untamed wonders with private luxury chauffeured journeys — from wild safari frontiers to ancient kingdoms and mist-veiled tea highlands.
             </p>
           </div>
 
           {/* Navigation Controls & View All */}
-          <div className="flex items-center gap-4 self-start md:self-end">
+          <div className="flex items-center justify-center md:justify-end gap-4 self-center md:self-end">
             <Link
               href="/packages"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1A7A6E] hover:text-[#146358] transition-colors whitespace-nowrap group"
@@ -268,7 +268,7 @@ export default function TourPackagesSlider() {
 
                         {/* Quick Specs (Pax, Vehicle) */}
                         {(pkg.pax || pkg.vehicleType) && (
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] py-1.5 border-y border-[#F0ECE3]">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pt-2.5 border-t border-[#F0ECE3]">
                             {pkg.pax && (
                               <div className="flex items-center gap-1.5">
                                 <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
@@ -281,18 +281,6 @@ export default function TourPackagesSlider() {
                                 <span className="truncate max-w-[150px]">{pkg.vehicleType}</span>
                               </div>
                             )}
-                          </div>
-                        )}
-
-                        {/* Key Inclusions (up to 3 items) */}
-                        {pkg.inclusions && pkg.inclusions.length > 0 && (
-                          <div className="space-y-1.5 pt-0.5">
-                            {pkg.inclusions.slice(0, 3).map((inc, i) => (
-                              <div key={i} className="flex items-center gap-2 text-xs text-[#1A1A2E]">
-                                <Check className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                                <span className="truncate">{inc}</span>
-                              </div>
-                            ))}
                           </div>
                         )}
                       </div>

@@ -304,7 +304,7 @@ export default function PackagesPage() {
 
                       {/* Quick Specs (Pax, Vehicle) */}
                       {(pkg.pax || pkg.vehicleType) && (
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] py-1.5 border-y border-[#F0ECE3]">
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pt-2.5 border-t border-[#F0ECE3]">
                           {pkg.pax && (
                             <div className="flex items-center gap-1.5">
                               <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
@@ -317,18 +317,6 @@ export default function PackagesPage() {
                               <span className="truncate max-w-[150px]">{pkg.vehicleType}</span>
                             </div>
                           )}
-                        </div>
-                      )}
-
-                      {/* Key Inclusions (up to 3 items) */}
-                      {pkg.inclusions && pkg.inclusions.length > 0 && (
-                        <div className="space-y-1.5 pt-0.5">
-                          {pkg.inclusions.slice(0, 3).map((inc, i) => (
-                            <div key={i} className="flex items-center gap-2 text-xs text-[#1A1A2E]">
-                              <Check className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                              <span className="truncate">{inc}</span>
-                            </div>
-                          ))}
                         </div>
                       )}
                     </div>
