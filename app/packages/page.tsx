@@ -255,7 +255,7 @@ export default function PackagesPage() {
                     {/* Badge (Top-Left) */}
                     {pkg.badge && (
                       <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                        <span className="bg-[#FF6500] text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
+                        <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide">
                           {pkg.badge.text}
                         </span>
                       </div>

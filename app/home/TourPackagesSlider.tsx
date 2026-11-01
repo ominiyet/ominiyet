@@ -161,14 +161,14 @@ export default function TourPackagesSlider() {
 
         {/* Slider Viewport Container with Mobile Side Move Arrows */}
         <div className="relative">
-          {/* Mobile Side Move Arrows (Left & Right sides of the card) */}
+          {/* Mobile Side Move Arrows (Positioned top over the image, avoiding text overlap) */}
           {packages.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous tour package"
-                className="md:hidden absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
+                className="md:hidden absolute left-1 sm:left-2 top-26 sm:top-30 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
               >
                 <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -176,7 +176,7 @@ export default function TourPackagesSlider() {
                 type="button"
                 onClick={handleNext}
                 aria-label="Next tour package"
-                className="md:hidden absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
+                className="md:hidden absolute right-1 sm:right-2 top-26 sm:top-30 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
               >
                 <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -241,10 +241,10 @@ export default function TourPackagesSlider() {
                         {/* Top and bottom gradient overlays */}
                         <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
 
-                        {/* Badge (Top-Left) */}
+                        {/* Red Badge (Top-Left) */}
                         {pkg.badge && (
                           <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                            <span className="bg-gradient-to-r from-[#FF6500] to-[#FF8500] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide">
+                            <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide">
                               {pkg.badge.text}
                             </span>
                           </div>
@@ -273,26 +273,26 @@ export default function TourPackagesSlider() {
                       {/* Card Body */}
                       <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3 sm:gap-4">
                         <div className="space-y-2.5">
-                          {/* Title */}
+                          {/* Title - Full text without truncation */}
                           <Link href={`/packages/${pkg.slug || pkg.id}`} className="block group/title">
-                            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A2E] group-hover/title:text-[#1A7A6E] transition-colors leading-snug line-clamp-2">
+                            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A2E] group-hover/title:text-[#1A7A6E] transition-colors leading-snug">
                               {pkg.title}
                             </h3>
                           </Link>
 
-                          {/* Quick Specs (Pax, Vehicle) - Modern chips layout */}
+                          {/* Quick Specs (Pax, Vehicle) - Full text without truncation */}
                           {(pkg.pax || pkg.vehicleType) && (
                             <div className="flex flex-wrap items-center gap-2 pt-0.5">
                               {pkg.pax && (
                                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF7F5] border border-[#D1ECE7] text-[11px] font-semibold text-[#136157]">
                                   <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                                  <span className="truncate max-w-[130px] sm:max-w-[160px]">{pkg.pax}</span>
+                                  <span>{pkg.pax}</span>
                                 </div>
                               )}
                               {pkg.vehicleType && (
                                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF4EC] border border-[#FFE0CC] text-[11px] font-medium text-[#9A3412]">
                                   <Car className="w-3.5 h-3.5 text-[#FF6500] shrink-0" />
-                                  <span className="truncate max-w-[140px] sm:max-w-[170px]">{pkg.vehicleType}</span>
+                                  <span>{pkg.vehicleType}</span>
                                 </div>
                               )}
                             </div>
@@ -308,10 +308,10 @@ export default function TourPackagesSlider() {
                                 <Check className="w-4 h-4 stroke-[2.5]" />
                               </div>
                               <div className="min-w-0">
-                                <span className="text-[11px] font-bold text-[#1A1A2E] block truncate leading-tight">
+                                <span className="text-[11px] font-bold text-[#1A1A2E] block leading-tight">
                                   100% Private Circuit
                                 </span>
-                                <span className="text-[10px] text-gray-500 block truncate leading-tight">
+                                <span className="text-[10px] text-gray-500 block leading-tight">
                                   Chauffeur guide &amp; vehicle
                                 </span>
                               </div>
@@ -368,25 +368,6 @@ export default function TourPackagesSlider() {
             </div>
           </div>
         </div>
-
-        {/* Dots Pagination Indicator */}
-        {packages.length > visibleCount && (
-          <div className="flex items-center justify-center gap-1.5 mt-6">
-            {Array.from({ length: maxIndex + 1 }).map((_, dotIdx) => (
-              <button
-                key={dotIdx}
-                type="button"
-                onClick={() => setCurrentIndex(dotIdx)}
-                aria-label={`Go to slide ${dotIdx + 1}`}
-                className={`transition-all duration-300 rounded-full cursor-pointer ${
-                  currentIndex === dotIdx
-                    ? "w-7 h-2 bg-[#FF6500]"
-                    : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
-                }`}
-              />
-            ))}
-          </div>
-        )}
 
         {/* Button Under the Slider: Browse More Tour Packages */}
         <div className="mt-8 sm:mt-10 flex flex-col items-center justify-center">
