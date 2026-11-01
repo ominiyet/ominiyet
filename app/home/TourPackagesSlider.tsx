@@ -27,6 +27,7 @@ import {
   getYouTubeVideoId,
 } from "@/lib/packageData";
 import { motion, AnimatePresence } from "framer-motion";
+import TourRouteMapModal from "@/components/common/TourRouteMapModal";
 
 export default function TourPackagesSlider() {
   const [packages, setPackages] = useState<PackageItem[]>([]);
@@ -34,6 +35,7 @@ export default function TourPackagesSlider() {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [visibleCount, setVisibleCount] = useState<number>(3);
   const [selectedVideoPackage, setSelectedVideoPackage] = useState<PackageItem | null>(null);
+  const [selectedMapPackage, setSelectedMapPackage] = useState<PackageItem | null>(null);
   const currentYear = new Date().getFullYear();
 
   // Touch / Drag swipe state
@@ -298,23 +300,37 @@ export default function TourPackagesSlider() {
                       {/* Card Body */}
                       <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
                         <div className="space-y-3">
-                          {/* Route / Destinations Strip (From API) */}
-                          {(pkg.route || pkg.locationName) && (
-                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] bg-teal-50/70 border border-teal-100/80 px-2.5 py-1.5 rounded-xl">
-                              <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                              <span className="truncate">{pkg.route || pkg.locationName}</span>
-                            </div>
-                          )}
-
-                          {/* Title - Full text without truncation */}
+                          {/* Title - Full text */}
                           <Link href={`/packages/${pkg.slug || pkg.id}`} className="block group/title">
                             <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A2E] group-hover/title:text-[#1A7A6E] transition-colors leading-snug">
                               {pkg.title}
                             </h3>
                           </Link>
 
+                          {/* Interactive Route Map Trigger Link */}
+                          <div className="pt-0.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setSelectedMapPackage(pkg);
+                              }}
+                              className="group/map inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A7A6E] hover:text-[#0F564E] transition-colors cursor-pointer"
+                              title="View tour route on interactive map"
+                            >
+                              <span className="w-5 h-5 rounded-full bg-teal-50 border border-teal-200/80 flex items-center justify-center text-[#1A7A6E] group-hover/map:bg-[#1A7A6E] group-hover/map:text-white transition-all shadow-xs">
+                                <MapPin className="w-3 h-3 transition-transform group-hover/map:scale-110" />
+                              </span>
+                              <span className="underline decoration-teal-300 decoration-1 underline-offset-3 group-hover/map:decoration-teal-600 font-medium">
+                                Show route via map
+                              </span>
+                              <ChevronRight className="w-3.5 h-3.5 text-teal-400 group-hover/map:translate-x-0.5 transition-transform" />
+                            </button>
+                          </div>
+
                           {/* 3-Column Luxury Specs Bar (Pax, Vehicle, Stay/Circuit) */}
-                          <div className="grid grid-cols-3 divide-x divide-gray-100 bg-[#FAF8F5] rounded-xl p-2 border border-[#EFECE6] text-center">
+                          <div className="grid grid-cols-3 divide-x divide-gray-100 bg-[#FAF8F5] rounded-xl p-2.5 border border-[#EFECE6] text-center shadow-xs">
                             <div className="px-1 flex flex-col items-center justify-center">
                               <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                                 <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
@@ -322,7 +338,7 @@ export default function TourPackagesSlider() {
                                   {pkg.pax?.replace("Travelers", "Pax")?.replace("(Private)", "")?.trim() || "Private"}
                                 </span>
                               </div>
-                              <span className="text-[10px] text-gray-500 font-medium">Travelers</span>
+                              <span className="text-[10px] text-gray-500 font-medium mt-0.5">Travelers</span>
                             </div>
 
                             <div className="px-1 flex flex-col items-center justify-center">
@@ -332,7 +348,7 @@ export default function TourPackagesSlider() {
                                   {pkg.vehicleType?.split("/")[0]?.replace("Private", "")?.trim() || "Luxury A/C"}
                                 </span>
                               </div>
-                              <span className="text-[10px] text-gray-500 font-medium">Transport</span>
+                              <span className="text-[10px] text-gray-500 font-medium mt-0.5">Transport</span>
                             </div>
 
                             <div className="px-1 flex flex-col items-center justify-center">
@@ -349,23 +365,9 @@ export default function TourPackagesSlider() {
                                   </>
                                 )}
                               </div>
-                              <span className="text-[10px] text-gray-500 font-medium">{pkg.hotels ? "Lodging" : "Circuit"}</span>
+                              <span className="text-[10px] text-gray-500 font-medium mt-0.5">{pkg.hotels ? "Lodging" : "Circuit"}</span>
                             </div>
                           </div>
-
-                          {/* Top Inclusions Checklist (From API) */}
-                          {pkg.inclusions && pkg.inclusions.length > 0 && (
-                            <div className="space-y-1.5 pt-0.5">
-                              {pkg.inclusions.slice(0, 2).map((inc, i) => (
-                                <div key={i} className="flex items-center gap-2 text-xs text-[#4A5568]">
-                                  <div className="w-4 h-4 rounded-full bg-teal-50 border border-teal-200/60 flex items-center justify-center text-[#1A7A6E] shrink-0">
-                                    <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                  </div>
-                                  <span className="truncate font-medium">{inc}</span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
                         </div>
 
                         {/* Card Footer: Price & Balanced Actions */}
@@ -517,6 +519,13 @@ export default function TourPackagesSlider() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Interactive Tour Route Map Modal */}
+      <TourRouteMapModal
+        isOpen={!!selectedMapPackage}
+        onClose={() => setSelectedMapPackage(null)}
+        pkg={selectedMapPackage}
+      />
     </section>
   );
 }
