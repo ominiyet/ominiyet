@@ -432,46 +432,17 @@ export default function ExperiencesSection() {
                       </div>
 
                       {/* Card Body */}
-                      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-                        <div>
-                          {/* Meta stats: Duration, Group Size, Rating */}
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pb-3 mb-3 border-b border-[#EAEFEF]">
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-100/80 text-[#9A3412] font-medium">
-                              <Clock className="w-3.5 h-3.5 text-[#FF6500]" />
-                              <span>{act.duration}</span>
-                            </div>
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-100/80 text-[#136157] font-semibold">
-                              <Users className="w-3.5 h-3.5 text-[#1A7A6E]" />
-                              <span>{act.groupSize}</span>
-                            </div>
-                            <div className="flex items-center gap-1 ml-auto">
-                              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                              <span className="font-bold text-[#1A1A2E]">{act.rating}</span>
-                              <span className="text-stone-400">({act.reviewCount})</span>
-                            </div>
+                      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                        {/* Meta stats: Duration & Group Size */}
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C6B7A]">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-100/80 text-[#9A3412] font-medium">
+                            <Clock className="w-3.5 h-3.5 text-[#FF6500]" />
+                            <span>{act.duration}</span>
                           </div>
-
-                          {/* Description (Full text, no ...) */}
-                          <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed mb-4">
-                            {act.description}
-                          </p>
-
-                          {/* What's included checklist */}
-                          {act.inclusions && act.inclusions.length > 0 && (
-                            <div className="bg-[#FAF8F5] rounded-2xl p-3 sm:p-3.5 mb-4 border border-[#EFECE6]">
-                              <span className="text-[11px] font-bold text-[#1A1A2E] uppercase tracking-wider block mb-2">
-                                Included in this package:
-                              </span>
-                              <div className="space-y-1.5">
-                                {act.inclusions.slice(0, 3).map((inc, i) => (
-                                  <div key={i} className="flex items-center gap-2 text-xs text-[#1A1A2E]">
-                                    <Check className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                                    <span>{inc}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-100/80 text-[#136157] font-semibold">
+                            <Users className="w-3.5 h-3.5 text-[#1A7A6E]" />
+                            <span>{act.groupSize}</span>
+                          </div>
                         </div>
 
                         {/* Card Bottom Actions */}
