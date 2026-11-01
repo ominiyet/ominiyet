@@ -727,6 +727,17 @@ export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
             displayOrder: c.displayOrder,
           }));
 
+          // Ensure 1-day tours category from database is included if backend public filter excluded it
+          const hasOneDay = rawCats.some((c) => isOneDayCategory(c));
+          if (!hasOneDay) {
+            rawCats.push({
+              id: "1-day-tours",
+              slug: "1-day-tours",
+              name: "1 day tours",
+              displayOrder: 2,
+            });
+          }
+
           const sortedCats = sortCategoriesAscending(rawCats);
           return [
             { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
@@ -756,21 +767,60 @@ export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
 
   return [
     { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+    { id: "1-day-tours", slug: "1-day-tours", name: "1 day tours", displayOrder: 1 },
+    { id: "1-2day-tours", slug: "1-2day-tours", name: "1 - 2 day tours", displayOrder: 2 },
+    { id: "1-3day-tours", slug: "1-3day-tours", name: "1 - 3 day tours", displayOrder: 3 },
+    { id: "1-4-day-tours", slug: "1-4-day-tours", name: "1 - 4 day tours", displayOrder: 4 },
+    { id: "1-5-day-tours", slug: "1-5-day-tours", name: "1 - 5 day tours", displayOrder: 5 },
+    { id: "1-6-day-tours", slug: "1-6-day-tours", name: "1 - 6 day tours", displayOrder: 6 },
+    { id: "1-7-day-tours", slug: "1-7-day-tours", name: "1 - 7 day tours", displayOrder: 7 },
+    { id: "1-8-day-tours", slug: "1-8-day-tours", name: "1 - 8 day tours", displayOrder: 8 },
+    { id: "1-9-days-tours", slug: "1-9-days-tours", name: "1 - 9 days tours", displayOrder: 9 },
+    { id: "1-10-days-tour", slug: "1-10-days-tour", name: "1 - 10 Days tour", displayOrder: 10 },
+    { id: "1-12-day-tours", slug: "1-12-day-tours", name: "1 - 12 day tours", displayOrder: 11 },
   ];
 }
 
 export async function fetchActivePackages(): Promise<PackageItem[]> {
   const tryFetchPkgs = async (baseUrl: string) => {
     try {
-      const res = await fetch(`${baseUrl}/api/v1/public/packages`, {
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          const mapped = json.data.map((p: RawPackageDto) => mapPackageDto(p));
-          return sortPackagesAscending(mapped);
+      // Parallel fetch for standard packages and dedicated one-day packages
+      const [mainRes, oneDayRes] = await Promise.all([
+        fetch(`${baseUrl}/api/v1/public/packages`, { cache: "no-store" }),
+        fetch(`${baseUrl}/api/v1/public/packages/one-day`, { cache: "no-store" }).catch(() => null),
+      ]);
+
+      const pkgs: PackageItem[] = [];
+      const seenIds = new Set<string>();
+
+      if (mainRes.ok) {
+        const json = await mainRes.json();
+        if (json.success && Array.isArray(json.data)) {
+          for (const raw of json.data) {
+            const mapped = mapPackageDto(raw);
+            if (!seenIds.has(mapped.id)) {
+              seenIds.add(mapped.id);
+              pkgs.push(mapped);
+            }
+          }
         }
+      }
+
+      if (oneDayRes && oneDayRes.ok) {
+        const oneDayJson = await oneDayRes.json();
+        if (oneDayJson.success && Array.isArray(oneDayJson.data)) {
+          for (const raw of oneDayJson.data) {
+            const mapped = mapPackageDto(raw);
+            if (!seenIds.has(mapped.id)) {
+              seenIds.add(mapped.id);
+              pkgs.push(mapped);
+            }
+          }
+        }
+      }
+
+      if (pkgs.length > 0) {
+        return sortPackagesAscending(pkgs);
       }
     } catch {
       return null;
