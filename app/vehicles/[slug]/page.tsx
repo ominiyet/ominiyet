@@ -14,6 +14,8 @@ import {
   PhoneCall,
   Sparkles,
   ChevronRight,
+  ChevronLeft,
+  Camera,
   ShieldCheck,
   Play,
   Image as ImageIcon,
@@ -21,7 +23,6 @@ import {
   HeartHandshake,
   CheckCircle2,
   Loader2,
-  DollarSign,
   Fuel,
   Navigation,
   MapPin,
@@ -56,7 +57,9 @@ export default function VehicleDetailPage({
   const [allVehicles, setAllVehicles] = useState<VehicleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeMediaTab, setActiveMediaTab] = useState<"photos" | "video">("photos");
-  const [selectedImage, setSelectedImage] = useState<string>("");
+  const [currentSlideIndex, setCurrentSlideIndex] = useState<number>(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [touchEndX, setTouchEndX] = useState<number | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -68,7 +71,7 @@ export default function VehicleDetailPage({
         ]);
         if (foundVehicle) {
           setVehicle(foundVehicle);
-          setSelectedImage(foundVehicle.image || foundVehicle.imageUrl || "");
+          setCurrentSlideIndex(0);
         }
         setAllVehicles(vehiclesList || []);
       } catch (err) {
@@ -112,11 +115,60 @@ export default function VehicleDetailPage({
 
   // Combine primary image and gallery images into a list
   const galleryList = parseGalleryImages(vehicle.galleryImages, vehicle.image || vehicle.imageUrl);
+  const safeSlideIndex =
+    galleryList.length > 0
+      ? Math.min(Math.max(0, currentSlideIndex), galleryList.length - 1)
+      : 0;
+
+  const handlePrevSlide = () => {
+    if (galleryList.length <= 1) return;
+    setCurrentSlideIndex((prev) => (prev <= 0 ? galleryList.length - 1 : prev - 1));
+  };
+
+  const handleNextSlide = () => {
+    if (galleryList.length <= 1) return;
+    setCurrentSlideIndex((prev) => (prev >= galleryList.length - 1 ? 0 : prev + 1));
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEndX(null);
+    setTouchStartX(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEndX(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX === null || touchEndX === null) return;
+    const distance = touchStartX - touchEndX;
+    const minSwipeDistance = 45;
+    if (distance > minSwipeDistance) {
+      handleNextSlide();
+    } else if (distance < -minSwipeDistance) {
+      handlePrevSlide();
+    }
+    setTouchStartX(null);
+    setTouchEndX(null);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (activeMediaTab !== "photos") return;
+      if (e.key === "ArrowLeft") {
+        handlePrevSlide();
+      } else if (e.key === "ArrowRight") {
+        handleNextSlide();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeMediaTab, galleryList.length]);
 
   const youtubeEmbedUrl = getYouTubeEmbedUrl(vehicle.videoUrl);
   const isDirectVideo = vehicle.videoUrl && !youtubeEmbedUrl;
 
-  const whatsappMessage = `Hi Ominiyet Tours! I would like to inquire about booking the ${vehicle.name} ($${vehicle.ratePerDay}/day) with a private chauffeur. Please let me know availability for my dates.`;
+  const whatsappMessage = `Hi Ominiyet Tours! I would like to inquire about booking the ${vehicle.name} with a private chauffeur. Please let me know rates and availability for my dates.`;
   const whatsappUrl = `https://wa.me/94706459413?text=${encodeURIComponent(whatsappMessage)}`;
 
   // Filter other vehicles for recommendation
@@ -173,17 +225,16 @@ export default function VehicleDetailPage({
             </p>
           </div>
 
-          {/* Pricing Highlight Pill */}
+          {/* Service Highlight Pill (No Price Mentioned) */}
           <div className="shrink-0 flex items-center lg:flex-col lg:items-end justify-between bg-[#F7F3ED] px-6 py-4 rounded-2xl border border-stone-200">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block">
-                Daily All-Inclusive
+                Private Chauffeur Service
               </span>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl sm:text-4xl font-black text-[#FF6500]">
-                  ${vehicle.ratePerDay}
+                <span className="text-xl sm:text-2xl font-black text-[#1A7A6E]">
+                  Custom Quote on Request
                 </span>
-                <span className="text-xs text-gray-600 font-bold">/ day</span>
               </div>
             </div>
             <span className="text-[11px] text-[#1A7A6E] font-bold mt-1">
@@ -226,26 +277,108 @@ export default function VehicleDetailPage({
           {/* Tab 1: Photos */}
           {activeMediaTab === "photos" && (
             <div className="space-y-4">
-              {/* Main Photo Display */}
-              <div className="relative aspect-16/9 sm:aspect-21/9 w-full rounded-2xl overflow-hidden bg-stone-900 shadow-inner">
-                <img
-                  src={selectedImage || galleryList[0]}
-                  alt={vehicle.name}
-                  className="w-full h-full object-cover transition-all duration-300"
-                />
+              {/* Main Photo Slider (Shows Image Fully, 100% Mobile Responsive with Touch Swipe) */}
+              <div
+                className="relative w-full h-[280px] sm:h-[400px] md:h-[480px] lg:h-[520px] rounded-2xl overflow-hidden bg-stone-950 flex items-center justify-center select-none shadow-inner"
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+              >
+                {/* Ambient Blurred Background (Prevents harsh letterboxing and enhances color) */}
+                {galleryList[safeSlideIndex] && (
+                  <img
+                    src={galleryList[safeSlideIndex]}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-20 scale-110 pointer-events-none"
+                  />
+                )}
+
+                {/* Main Vehicle Image: object-contain guarantees the image is fully visible without clipping */}
+                {galleryList[safeSlideIndex] ? (
+                  <img
+                    key={safeSlideIndex}
+                    src={galleryList[safeSlideIndex]}
+                    alt={`${vehicle.name} - Photo ${safeSlideIndex + 1}`}
+                    className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain transition-all duration-300 pointer-events-none"
+                  />
+                ) : (
+                  <div className="relative z-10 flex flex-col items-center justify-center text-stone-400 gap-2">
+                    <ImageIcon className="w-10 h-10" />
+                    <span className="text-xs">No image available</span>
+                  </div>
+                )}
+
+                {/* Navigation Arrows for Slider */}
+                {galleryList.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePrevSlide();
+                      }}
+                      className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md flex items-center justify-center transition-all shadow-lg hover:scale-105 active:scale-95 border border-white/20 cursor-pointer"
+                      aria-label="Previous photo"
+                    >
+                      <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleNextSlide();
+                      }}
+                      className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md flex items-center justify-center transition-all shadow-lg hover:scale-105 active:scale-95 border border-white/20 cursor-pointer"
+                      aria-label="Next photo"
+                    >
+                      <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </button>
+                  </>
+                )}
+
+                {/* Photo Counter Badge */}
+                {galleryList.length > 1 && (
+                  <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 border border-white/15 shadow-md">
+                    <Camera className="w-3.5 h-3.5 text-[#FF6500]" />
+                    <span>
+                      {safeSlideIndex + 1} / {galleryList.length}
+                    </span>
+                  </div>
+                )}
+
+                {/* Dot Indicators */}
+                {galleryList.length > 1 && (
+                  <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
+                    {galleryList.map((_, dotIdx) => (
+                      <button
+                        key={dotIdx}
+                        type="button"
+                        onClick={() => setCurrentSlideIndex(dotIdx)}
+                        aria-label={`Go to slide ${dotIdx + 1}`}
+                        className={`transition-all rounded-full cursor-pointer ${
+                          safeSlideIndex === dotIdx
+                            ? "w-6 h-2 bg-[#FF6500]"
+                            : "w-2 h-2 bg-white/60 hover:bg-white"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Thumbnails Row */}
               {galleryList.length > 1 && (
-                <div className="flex items-center gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
+                <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-2 pt-1 scrollbar-thin">
                   {galleryList.map((imgUrl, i) => (
                     <button
                       key={i}
-                      onClick={() => setSelectedImage(imgUrl)}
-                      className={`relative w-24 h-16 sm:w-28 sm:h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                        selectedImage === imgUrl
-                          ? "border-[#FF6500] scale-105 shadow-md"
-                          : "border-transparent opacity-70 hover:opacity-100"
+                      type="button"
+                      onClick={() => setCurrentSlideIndex(i)}
+                      className={`relative w-20 h-14 sm:w-24 sm:h-16 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-stone-900 ${
+                        safeSlideIndex === i
+                          ? "border-[#FF6500] ring-2 ring-[#FF6500]/30 scale-105 shadow-md opacity-100"
+                          : "border-transparent opacity-60 hover:opacity-100"
                       }`}
                     >
                       <img
@@ -410,17 +543,16 @@ export default function VehicleDetailPage({
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-lg sticky top-28 space-y-6">
               {/* Header inside widget */}
               <div className="border-b border-stone-100 pb-5">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-1">
-                  Private Hire Rate
+                <span className="text-xs font-bold uppercase tracking-wider text-[#FF6500] block mb-1">
+                  Chauffeur & Vehicle Hire
                 </span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-4xl font-black text-[#FF6500]">
-                    ${vehicle.ratePerDay}
+                  <span className="text-2xl sm:text-3xl font-black text-[#1A1A2E]">
+                    Custom Quote on Request
                   </span>
-                  <span className="text-sm font-bold text-gray-600">/ day</span>
                 </div>
-                <p className="text-[11px] text-gray-500 mt-1">
-                  Includes licensed chauffeur, vehicle fuel, highway tolls, and passenger insurance.
+                <p className="text-[11px] text-gray-500 mt-1.5 leading-relaxed">
+                  Personalized rates tailored to your island route, journey days, and itinerary. Includes dedicated licensed chauffeur, fuel, tolls, and insurance.
                 </p>
               </div>
 
@@ -547,8 +679,8 @@ export default function VehicleDetailPage({
                       <span className="text-xs text-gray-600 font-medium">
                         {otherV.passengers}
                       </span>
-                      <span className="text-sm font-black text-[#FF6500]">
-                        ${otherV.ratePerDay} / day
+                      <span className="text-xs font-bold text-[#FF6500] group-hover:underline flex items-center gap-1">
+                        View Details &rarr;
                       </span>
                     </div>
                   </div>
