@@ -13,8 +13,8 @@ export default function Home() {
     <>
       <HeroSlider />
       <QuickBookingBar />
-      <UnmissableSpotsCarousel />
       <TourPackagesSlider />
+      <UnmissableSpotsCarousel />
       <ExperiencesSection />
       <MeetYourGuide />
       <ChauffeurVehicles />

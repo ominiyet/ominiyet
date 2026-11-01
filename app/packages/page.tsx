@@ -291,20 +291,9 @@ export default function PackagesPage() {
                         </h3>
                       </Link>
 
-                      {/* Overview / Description snippet */}
-                      {pkg.overview ? (
-                        <p className="text-xs sm:text-[13px] text-[#5C6B7A] leading-relaxed line-clamp-2">
-                          {pkg.overview}
-                        </p>
-                      ) : pkg.description ? (
-                        <p className="text-xs sm:text-[13px] text-[#5C6B7A] leading-relaxed line-clamp-2">
-                          {pkg.description}
-                        </p>
-                      ) : null}
-
                       {/* Quick Specs (Pax, Vehicle) */}
                       {(pkg.pax || pkg.vehicleType) && (
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pt-2.5 border-t border-[#F0ECE3]">
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pt-1">
                           {pkg.pax && (
                             <div className="flex items-center gap-1.5">
                               <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
@@ -322,7 +311,7 @@ export default function PackagesPage() {
                     </div>
 
                     {/* Card Footer: Private Circuit Note & Actions */}
-                    <div className="pt-4 border-t border-[#EAE4D8] space-y-3 mt-auto">
+                    <div className="pt-2 space-y-3 mt-auto">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-[#1A7A6E]/10 flex items-center justify-center text-[#1A7A6E] shrink-0">

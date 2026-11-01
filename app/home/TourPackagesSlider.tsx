@@ -27,6 +27,7 @@ export default function TourPackagesSlider() {
   const [loading, setLoading] = useState<boolean>(true);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [visibleCount, setVisibleCount] = useState<number>(3);
+  const currentYear = new Date().getFullYear();
 
   // Touch / Drag swipe state
   const touchStartX = useRef<number | null>(null);
@@ -113,7 +114,7 @@ export default function TourPackagesSlider() {
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <div className="inline-flex items-center gap-1.5 text-[#1A7A6E] font-bold text-xs sm:text-[13px] uppercase tracking-wider mb-2">
               <Sparkles className="w-3.5 h-3.5 text-[#FF6500]" />
-              <span>Curated Sri Lanka Journeys 2026</span>
+              <span>Curated Sri Lanka Journeys {currentYear}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1A1A2E] tracking-tight mb-2">
               Signature Tour Packages
@@ -255,20 +256,9 @@ export default function TourPackagesSlider() {
                           </h3>
                         </Link>
 
-                        {/* Description snippet */}
-                        {pkg.overview ? (
-                          <p className="text-xs sm:text-[13px] text-[#5C6B7A] leading-relaxed line-clamp-2">
-                            {pkg.overview}
-                          </p>
-                        ) : pkg.description ? (
-                          <p className="text-xs sm:text-[13px] text-[#5C6B7A] leading-relaxed line-clamp-2">
-                            {pkg.description}
-                          </p>
-                        ) : null}
-
                         {/* Quick Specs (Pax, Vehicle) */}
                         {(pkg.pax || pkg.vehicleType) && (
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pt-2.5 border-t border-[#F0ECE3]">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A] pt-1">
                             {pkg.pax && (
                               <div className="flex items-center gap-1.5">
                                 <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
@@ -286,7 +276,7 @@ export default function TourPackagesSlider() {
                       </div>
 
                       {/* Card Footer */}
-                      <div className="pt-4 border-t border-[#EAE4D8] space-y-3 mt-auto">
+                      <div className="pt-2 space-y-3 mt-auto">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <div className="w-6 h-6 rounded-full bg-[#1A7A6E]/10 flex items-center justify-center text-[#1A7A6E] shrink-0">

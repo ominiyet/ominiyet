@@ -15,6 +15,7 @@ export default function UnmissableSpotsCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [visibleCount, setVisibleCount] = useState(4);
+  const currentYear = new Date().getFullYear();
 
   // Fetch active spots from API
   useEffect(() => {
@@ -83,13 +84,13 @@ export default function UnmissableSpotsCarousel() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="text-[#1A7A6E] font-bold text-xs sm:text-[13px] uppercase tracking-wider mb-2">
-              2026 Most Beautiful
+              {currentYear} Most Beautiful
             </p>
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1A1A2E] tracking-tight mb-2">
               This Year&apos;s Unmissable Spots
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 max-w-2xl leading-relaxed">
-              Hand-picked by our local guides as the destinations taking 2026 by storm.
+              Hand-picked by our local guides as the destinations taking {currentYear} by storm.
             </p>
           </div>
 
