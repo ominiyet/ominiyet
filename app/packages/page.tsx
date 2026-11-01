@@ -19,6 +19,7 @@ import {
   MapPin,
   Play,
   X,
+  ShieldCheck,
 } from "lucide-react";
 import {
   fetchActivePackages,
@@ -62,7 +63,26 @@ export default function PackagesPage() {
         ]);
         const nonOneDayCats = (cats || []).filter((c) => !isOneDayCategory(c));
         const nonOneDayPkgs = (pkgs || []).filter((p) => !isOneDayTour(p));
-        setCategories(sortCategoriesAscending(nonOneDayCats));
+
+        // Dynamically add any category present on packages from the database if not already in category table
+        const existingSlugs = new Set(nonOneDayCats.map((c) => (c.slug || c.id || "").toLowerCase()));
+        const dynamicCats: TourCategoryItem[] = [];
+        nonOneDayPkgs.forEach((p) => {
+          const rawSlug = (p.category || "").trim().toLowerCase();
+          const rawName = (p.categoryLabel || p.category || "").trim();
+          if (rawSlug && rawSlug !== "all" && !existingSlugs.has(rawSlug)) {
+            existingSlugs.add(rawSlug);
+            dynamicCats.push({
+              id: rawSlug,
+              slug: rawSlug,
+              name: rawName || rawSlug,
+              displayOrder: 99,
+            });
+          }
+        });
+
+        const mergedCats = [...nonOneDayCats, ...dynamicCats];
+        setCategories(sortCategoriesAscending(mergedCats));
         setPackagesList(sortPackagesAscending(nonOneDayPkgs));
       } catch (err) {
         console.error("Error loading tour packages data:", err);
@@ -83,39 +103,20 @@ export default function PackagesPage() {
     }
   }, []);
 
-  // Intelligent category matcher (matches exact slug, name, or semantic synonyms)
+  // Category matcher (matches category slug or name directly from database)
   const matchesCategory = (pkg: PackageItem, catSlug: string) => {
     if (catSlug === "all") return true;
-    const currentCat = categories.find((c) => c.slug === catSlug);
+    const currentCat = categories.find((c) => c.slug === catSlug || c.id === catSlug);
     const catName = (currentCat?.name || "").toLowerCase().trim();
     const targetSlug = catSlug.toLowerCase().trim();
 
     const pCat = (pkg.category || "").toLowerCase().trim();
     const pCatLabel = (pkg.categoryLabel || "").toLowerCase().trim();
 
-    if (pCat === targetSlug || pCatLabel === catName) return true;
+    if (pCat === targetSlug || pCatLabel === targetSlug) return true;
+    if (pCat === catName || pCatLabel === catName) return true;
     if (pCat && targetSlug.includes(pCat)) return true;
     if (targetSlug && pCat.includes(targetSlug)) return true;
-
-    // Synonyms / Aliases
-    if (targetSlug.includes("cultural") || catName.includes("cultural")) {
-      return pCat.includes("cultur") || pCatLabel.includes("cultur");
-    }
-    if (targetSlug.includes("wildlife") || catName.includes("wildlife") || targetSlug.includes("safari")) {
-      return pCat.includes("wild") || pCat.includes("safari");
-    }
-    if (targetSlug.includes("beach") || catName.includes("beach") || targetSlug.includes("coast")) {
-      return pCat.includes("beach") || pCat.includes("coast");
-    }
-    if (targetSlug.includes("day-excursion") || catName.includes("day excursion")) {
-      return pCat.includes("day") || pkg.title.toLowerCase().includes("day trip") || pkg.title.toLowerCase().includes("excursion");
-    }
-    if (targetSlug.includes("multi-day") || catName.includes("multi-day")) {
-      return pCat.includes("multi") || pCat.includes("grand") || (pkg.days && !pkg.days.toLowerCase().includes("1 day"));
-    }
-    if (targetSlug.includes("highland") || catName.includes("highland") || targetSlug.includes("scenic")) {
-      return pCat.includes("highland") || pCat.includes("hill") || pkg.title.toLowerCase().includes("hill");
-    }
 
     return false;
   };
@@ -137,56 +138,58 @@ export default function PackagesPage() {
         </p>
       </div>
 
-      {/* ── Category Pill Filter Navigation ── */}
-      <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="relative flex items-center">
-          {categories.length > 5 && (
-            <button
-              type="button"
-              onClick={() => scrollTabs("left")}
-              aria-label="Slide categories left"
-              className="absolute left-1 sm:left-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          )}
-
-          {/* Scrollable Tabs */}
-          <div
-            ref={scrollContainerRef}
-            className={`w-full bg-white rounded-2xl md:rounded-full p-1.5 sm:p-2 shadow-xs border border-gray-200/80 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth ${
-              categories.length > 5 ? "px-11 sm:px-12" : "px-2 sm:px-3"
-            }`}
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {categories.map((tab) => (
+      {/* ── Category Pill Filter Navigation (Only displayed when categories exist in database) ── */}
+      {categories.length > 1 && (
+        <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+          <div className="relative flex items-center">
+            {categories.length > 5 && (
               <button
-                key={tab.slug || tab.id}
-                onClick={() => setSelectedCategory(tab.slug || tab.id)}
-                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                  selectedCategory === (tab.slug || tab.id)
-                    ? "bg-[#1A7A6E] text-white shadow-md shadow-[#1A7A6E]/20"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/70"
-                }`}
-                style={{ borderRadius: "9999px" }}
+                type="button"
+                onClick={() => scrollTabs("left")}
+                aria-label="Slide categories left"
+                className="absolute left-1 sm:left-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
               >
-                {tab.name}
+                <ChevronLeft className="w-4 h-4" />
               </button>
-            ))}
-          </div>
+            )}
 
-          {categories.length > 5 && (
-            <button
-              type="button"
-              onClick={() => scrollTabs("right")}
-              aria-label="Slide categories right"
-              className="absolute right-1 sm:right-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
+            {/* Scrollable Tabs */}
+            <div
+              ref={scrollContainerRef}
+              className={`w-full bg-white rounded-2xl md:rounded-full p-1.5 sm:p-2 shadow-xs border border-gray-200/80 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scrollbar-none [&::-webkit-scrollbar]:hidden scroll-smooth ${
+                categories.length > 5 ? "px-11 sm:px-12" : "px-2 sm:px-3"
+              }`}
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          )}
+              {categories.map((tab) => (
+                <button
+                  key={tab.slug || tab.id}
+                  onClick={() => setSelectedCategory(tab.slug || tab.id)}
+                  className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                    selectedCategory === (tab.slug || tab.id)
+                      ? "bg-[#1A7A6E] text-white shadow-md shadow-[#1A7A6E]/20"
+                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/70"
+                  }`}
+                  style={{ borderRadius: "9999px" }}
+                >
+                  {tab.name}
+                </button>
+              ))}
+            </div>
+
+            {categories.length > 5 && (
+              <button
+                type="button"
+                onClick={() => scrollTabs("right")}
+                aria-label="Slide categories right"
+                className="absolute right-1 sm:right-2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white shadow-md border border-gray-200/90 flex items-center justify-center text-gray-700 hover:text-[#1A7A6E] hover:bg-gray-50 active:scale-95 transition-all cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ── Package List / Content ── */}
       <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-12">
@@ -228,7 +231,7 @@ export default function PackagesPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.45, ease: "easeOut" }}
-                  className="bg-white rounded-3xl border border-[#D4DDE5] shadow-xs hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col overflow-hidden group"
+                  className="bg-white rounded-3xl border border-stone-200/90 hover:border-[#1A7A6E]/50 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_36px_-6px_rgba(26,122,110,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full overflow-hidden group"
                 >
                   {/* Top Image Section - Uncropped with ambient background fill */}
                   <Link
@@ -257,10 +260,11 @@ export default function PackagesPage() {
                     {/* Top and bottom subtle gradient overlays for contrast */}
                     <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/75 via-transparent to-black/30 pointer-events-none" />
 
-                    {/* Top Badges Overlay (Red Badge on Left, Video/Duration on Right) */}
+                    {/* Top Badges Overlay (Red Badge on Left with Sparkles, Video/Duration on Right) */}
                     <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                      <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide">
-                        {pkg.badge?.text || "Recommended"}
+                      <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 fill-white" />
+                        <span>{pkg.badge?.text || "Recommended"}</span>
                       </span>
                     </div>
 
@@ -274,7 +278,7 @@ export default function PackagesPage() {
                             setSelectedVideoPackage(pkg);
                           }}
                           aria-label={`Watch video preview for ${pkg.title}`}
-                          className="bg-black/75 hover:bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/25 shadow-md flex items-center gap-1 cursor-pointer transition-colors backdrop-blur-md active:scale-95"
+                          className="bg-black/70 hover:bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/25 shadow-md flex items-center gap-1 cursor-pointer transition-colors backdrop-blur-md active:scale-95"
                         >
                           <Play className="w-3 h-3 fill-current text-white" />
                           <span>Tour Video</span>
@@ -300,12 +304,12 @@ export default function PackagesPage() {
                   </Link>
 
                   {/* Card Body */}
-                  <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3 sm:gap-4">
-                    <div className="space-y-2.5">
+                  <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
+                    <div className="space-y-3">
                       {/* Route / Destinations Strip (From API) */}
                       {(pkg.route || pkg.locationName) && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1A7A6E] bg-[#E8F5F3] border border-[#D1ECE7] px-2.5 py-1 rounded-lg">
-                          <MapPin className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] bg-teal-50/70 border border-teal-100/80 px-2.5 py-1.5 rounded-xl">
+                          <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                           <span className="truncate">{pkg.route || pkg.locationName}</span>
                         </div>
                       )}
@@ -317,87 +321,98 @@ export default function PackagesPage() {
                         </h3>
                       </Link>
 
-                      {/* Quick Specs: Pax, Vehicle, Hotels (From API) */}
-                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                        {pkg.pax && (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF7F5] border border-[#D1ECE7] text-[11px] font-semibold text-[#136157]">
+                      {/* 3-Column Luxury Specs Bar (Pax, Vehicle, Stay/Circuit) */}
+                      <div className="grid grid-cols-3 divide-x divide-gray-100 bg-[#FAF8F5] rounded-xl p-2 border border-[#EFECE6] text-center">
+                        <div className="px-1 flex flex-col items-center justify-center">
+                          <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                             <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                            <span>{pkg.pax}</span>
+                            <span className="truncate max-w-[75px] sm:max-w-[90px]">
+                              {pkg.pax?.replace("Travelers", "Pax")?.replace("(Private)", "")?.trim() || "Private"}
+                            </span>
                           </div>
-                        )}
-                        {pkg.vehicleType && (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF4EC] border border-[#FFE0CC] text-[11px] font-medium text-[#9A3412]">
+                          <span className="text-[10px] text-gray-500 font-medium">Travelers</span>
+                        </div>
+
+                        <div className="px-1 flex flex-col items-center justify-center">
+                          <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                             <Car className="w-3.5 h-3.5 text-[#FF6500] shrink-0" />
-                            <span>{pkg.vehicleType}</span>
+                            <span className="truncate max-w-[75px] sm:max-w-[90px]">
+                              {pkg.vehicleType?.split("/")[0]?.replace("Private", "")?.trim() || "Luxury A/C"}
+                            </span>
                           </div>
-                        )}
-                        {pkg.hotels && (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100/80 text-[11px] font-medium text-indigo-900">
-                            <Hotel className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                            <span>{pkg.hotels}</span>
+                          <span className="text-[10px] text-gray-500 font-medium">Transport</span>
+                        </div>
+
+                        <div className="px-1 flex flex-col items-center justify-center">
+                          <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
+                            {pkg.hotels ? (
+                              <>
+                                <Hotel className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                                <span className="truncate max-w-[75px] sm:max-w-[90px]">{pkg.hotels.replace("Hotels", "").trim()}</span>
+                              </>
+                            ) : (
+                              <>
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
+                                <span className="truncate max-w-[75px] sm:max-w-[90px]">Private Guide</span>
+                              </>
+                            )}
                           </div>
-                        )}
+                          <span className="text-[10px] text-gray-500 font-medium">{pkg.hotels ? "Lodging" : "Circuit"}</span>
+                        </div>
                       </div>
 
                       {/* Top Inclusions Checklist (From API) */}
                       {pkg.inclusions && pkg.inclusions.length > 0 && (
-                        <div className="space-y-1 pt-1 border-t border-gray-100">
+                        <div className="space-y-1.5 pt-0.5">
                           {pkg.inclusions.slice(0, 2).map((inc, i) => (
                             <div key={i} className="flex items-center gap-2 text-xs text-[#4A5568]">
-                              <Check className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0 stroke-[2.5]" />
-                              <span className="truncate">{inc}</span>
+                              <div className="w-4 h-4 rounded-full bg-teal-50 border border-teal-200/60 flex items-center justify-center text-[#1A7A6E] shrink-0">
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </div>
+                              <span className="truncate font-medium">{inc}</span>
                             </div>
                           ))}
                         </div>
                       )}
                     </div>
 
-                    {/* Card Footer (Luxury Inset Box & Action Buttons) */}
-                    <div className="pt-1 space-y-3 mt-auto">
-                      {/* Inset Box: 100% Private Circuit & Price */}
-                      <div className="rounded-2xl bg-[#FAF8F5] border border-[#EFECE6] p-2.5 sm:p-3 flex items-center justify-between gap-2.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-7 h-7 rounded-full bg-[#1A7A6E]/12 flex items-center justify-center text-[#1A7A6E] shrink-0">
-                            <Check className="w-4 h-4 stroke-[2.5]" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="text-[11px] font-bold text-[#1A1A2E] block leading-tight">
-                              100% Private Circuit
-                            </span>
-                            <span className="text-[10px] text-gray-500 block leading-tight">
-                              Chauffeur guide &amp; vehicle
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
+                    {/* Card Footer: Price & Balanced Actions */}
+                    <div className="pt-2.5 border-t border-gray-100/90 space-y-3 mt-auto">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block leading-tight">
+                            {pkg.price ? "Private Circuit From" : "All-Inclusive Circuit"}
+                          </span>
                           {pkg.price ? (
-                            <div>
-                              <span className="text-sm sm:text-base font-black text-[#FF6500] leading-none block">
+                            <div className="flex items-baseline gap-1 mt-0.5">
+                              <span className="text-base sm:text-lg font-black text-[#FF6500] leading-none">
                                 {pkg.price}
                               </span>
                               {pkg.pricePer && (
-                                <span className="text-[10px] font-medium text-gray-500 block leading-tight mt-0.5">
-                                  / {pkg.pricePer}
-                                </span>
+                                <span className="text-[10px] text-gray-500 font-medium">/ {pkg.pricePer}</span>
                               )}
                             </div>
                           ) : (
-                            <span className="inline-block text-[11px] font-bold text-[#1A7A6E] bg-teal-50 border border-teal-200/70 px-2.5 py-0.5 rounded-full">
-                              Custom Quote
+                            <span className="inline-block text-xs font-bold text-[#1A7A6E] mt-0.5">
+                              Bespoke Custom Quote
                             </span>
                           )}
                         </div>
+
+                        <div className="flex items-center gap-1 text-[11px] font-semibold text-gray-600 bg-stone-50 px-2.5 py-1 rounded-full border border-stone-200/70">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E]" />
+                          <span>100% Private</span>
+                        </div>
                       </div>
 
-                      {/* Two Action Buttons */}
+                      {/* Two Harmonized Action Buttons */}
                       <div className="grid grid-cols-2 gap-2 pt-0.5">
                         <Link
                           href={`/packages/${pkg.slug || pkg.id}`}
-                          className="w-full py-2.5 px-3 rounded-full bg-[#1A7A6E] hover:bg-[#146358] active:scale-95 text-white text-xs font-bold transition-all shadow-sm shadow-[#1A7A6E]/20 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                          className="w-full py-2.5 px-3 rounded-full bg-stone-100 hover:bg-stone-200/80 active:scale-95 text-[#1A1A2E] hover:text-[#1A7A6E] text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                           style={{ borderRadius: "9999px" }}
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-3.5 h-3.5 text-[#1A7A6E]" />
                           <span>View Details</span>
                         </Link>
 
@@ -405,7 +420,7 @@ export default function PackagesPage() {
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full py-2.5 px-3 rounded-full bg-[#FF6500] hover:bg-[#e05800] active:scale-95 text-white text-xs font-bold shadow-sm shadow-[#FF6500]/25 transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full py-2.5 px-3 rounded-full bg-gradient-to-r from-[#FF6500] to-[#E05300] hover:from-[#E05300] hover:to-[#C44600] active:scale-95 text-white text-xs font-bold shadow-sm shadow-[#FF6500]/25 transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
                           style={{ borderRadius: "9999px" }}
                         >
                           <MessageSquare className="w-3.5 h-3.5" />

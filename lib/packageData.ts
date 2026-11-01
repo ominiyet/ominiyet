@@ -711,20 +711,9 @@ export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
     console.warn("fetchTourCategories: API unreachable.", err);
   }
 
-  const fallbackCats: TourCategoryItem[] = [
-    { id: "wild-safari", slug: "wild-safari", name: "Wild Safari", displayOrder: 1 },
-    { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours", displayOrder: 2 },
-    { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours", displayOrder: 3 },
-    { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours", displayOrder: 4 },
-    { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours", displayOrder: 5 },
-    { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours", displayOrder: 6 },
-    { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours", displayOrder: 7 },
-    { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours", displayOrder: 8 },
-  ];
-
+  // Dynamic from database only: do not use any static or hardcoded fallback categories
   return [
     { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
-    ...sortCategoriesAscending(fallbackCats),
   ];
 }
 

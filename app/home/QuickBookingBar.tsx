@@ -499,19 +499,7 @@ export default function QuickBookingBar() {
   );
 
   const availableTourCategories = sortCategoriesAscending(
-    (tourCategories.length > 1
-      ? tourCategories.filter((c) => c.slug !== "all" && !isOneDayCategory(c))
-      : [
-          { id: "wild-safari", slug: "wild-safari", name: "Wild Safari" },
-          { id: "1-2-days", slug: "1-2-day-tours", name: "1 - 2 day tours" },
-          { id: "1-3-days", slug: "1-3-day-tours", name: "1 - 3 day tours" },
-          { id: "1-4-days", slug: "1-4-day-tours", name: "1 - 4 day tours" },
-          { id: "1-5-days", slug: "1-5-day-tours", name: "1 - 5 day tours" },
-          { id: "1-6-days", slug: "1-6-day-tours", name: "1 - 6 day tours" },
-          { id: "1-7-days", slug: "1-7-day-tours", name: "1 - 7 day tours" },
-          { id: "1-8-days", slug: "1-8-day-tours", name: "1 - 8 day tours" },
-        ]
-    ).filter((c) => !isOneDayCategory(c))
+    tourCategories.filter((c) => c.slug !== "all" && !isOneDayCategory(c))
   );
 
   // Filtered destination lists

@@ -17,6 +17,7 @@ import {
   Hotel,
   Play,
   X,
+  ShieldCheck,
 } from "lucide-react";
 import {
   PackageItem,
@@ -219,7 +220,7 @@ export default function TourPackagesSlider() {
                     className="shrink-0 px-2 sm:px-3 box-border"
                     style={{ width: `${cardWidthPercent}%` }}
                   >
-                    <div className="bg-white rounded-3xl border border-[#DCE4EC] hover:border-[#1A7A6E]/40 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full overflow-hidden group">
+                    <div className="bg-white rounded-3xl border border-stone-200/90 hover:border-[#1A7A6E]/50 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_36px_-6px_rgba(26,122,110,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full overflow-hidden group">
                       {/* Top Image Section */}
                       <Link
                         href={`/packages/${pkg.slug || pkg.id}`}
@@ -252,14 +253,13 @@ export default function TourPackagesSlider() {
                         {/* Top and bottom gradient overlays */}
                         <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
 
-                        {/* Red Badge (Top-Left) */}
-                        {pkg.badge && (
-                          <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                            <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide">
-                              {pkg.badge.text}
-                            </span>
-                          </div>
-                        )}
+                        {/* Red Badge (Top-Left) with Sparkles */}
+                        <div className="absolute top-3 left-3 z-20 pointer-events-none">
+                          <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 fill-white" />
+                            <span>{pkg.badge?.text || "Recommended"}</span>
+                          </span>
+                        </div>
 
                         {/* Top-Right Badges: Video & Duration */}
                         <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
@@ -271,7 +271,7 @@ export default function TourPackagesSlider() {
                                 e.stopPropagation();
                                 setSelectedVideoPackage(pkg);
                               }}
-                              className="bg-black/60 hover:bg-red-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 shadow backdrop-blur-xs transition-colors cursor-pointer border border-white/20"
+                              className="bg-black/70 hover:bg-red-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md backdrop-blur-md transition-colors cursor-pointer border border-white/20 active:scale-95"
                             >
                               <Play className="w-2.5 h-2.5 fill-white" />
                               <span>Tour Video</span>
@@ -297,12 +297,12 @@ export default function TourPackagesSlider() {
                       </Link>
 
                       {/* Card Body */}
-                      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3 sm:gap-4">
-                        <div className="space-y-2.5">
+                      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
+                        <div className="space-y-3">
                           {/* Route / Destinations Strip (From API) */}
                           {(pkg.route || pkg.locationName) && (
-                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1A7A6E] bg-[#E8F5F3] border border-[#D1ECE7] px-2.5 py-1 rounded-lg">
-                              <MapPin className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
+                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] bg-teal-50/70 border border-teal-100/80 px-2.5 py-1.5 rounded-xl">
+                              <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                               <span className="truncate">{pkg.route || pkg.locationName}</span>
                             </div>
                           )}
@@ -314,87 +314,98 @@ export default function TourPackagesSlider() {
                             </h3>
                           </Link>
 
-                          {/* Quick Specs: Pax, Vehicle, Hotels (From API) */}
-                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                            {pkg.pax && (
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF7F5] border border-[#D1ECE7] text-[11px] font-semibold text-[#136157]">
+                          {/* 3-Column Luxury Specs Bar (Pax, Vehicle, Stay/Circuit) */}
+                          <div className="grid grid-cols-3 divide-x divide-gray-100 bg-[#FAF8F5] rounded-xl p-2 border border-[#EFECE6] text-center">
+                            <div className="px-1 flex flex-col items-center justify-center">
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                                 <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                                <span>{pkg.pax}</span>
+                                <span className="truncate max-w-[75px] sm:max-w-[90px]">
+                                  {pkg.pax?.replace("Travelers", "Pax")?.replace("(Private)", "")?.trim() || "Private"}
+                                </span>
                               </div>
-                            )}
-                            {pkg.vehicleType && (
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF4EC] border border-[#FFE0CC] text-[11px] font-medium text-[#9A3412]">
+                              <span className="text-[10px] text-gray-500 font-medium">Travelers</span>
+                            </div>
+
+                            <div className="px-1 flex flex-col items-center justify-center">
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                                 <Car className="w-3.5 h-3.5 text-[#FF6500] shrink-0" />
-                                <span>{pkg.vehicleType}</span>
+                                <span className="truncate max-w-[75px] sm:max-w-[90px]">
+                                  {pkg.vehicleType?.split("/")[0]?.replace("Private", "")?.trim() || "Luxury A/C"}
+                                </span>
                               </div>
-                            )}
-                            {pkg.hotels && (
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100/80 text-[11px] font-medium text-indigo-900">
-                                <Hotel className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                                <span>{pkg.hotels}</span>
+                              <span className="text-[10px] text-gray-500 font-medium">Transport</span>
+                            </div>
+
+                            <div className="px-1 flex flex-col items-center justify-center">
+                              <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
+                                {pkg.hotels ? (
+                                  <>
+                                    <Hotel className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                                    <span className="truncate max-w-[75px] sm:max-w-[90px]">{pkg.hotels.replace("Hotels", "").trim()}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
+                                    <span className="truncate max-w-[75px] sm:max-w-[90px]">Private Guide</span>
+                                  </>
+                                )}
                               </div>
-                            )}
+                              <span className="text-[10px] text-gray-500 font-medium">{pkg.hotels ? "Lodging" : "Circuit"}</span>
+                            </div>
                           </div>
 
                           {/* Top Inclusions Checklist (From API) */}
                           {pkg.inclusions && pkg.inclusions.length > 0 && (
-                            <div className="space-y-1 pt-1 border-t border-gray-100">
+                            <div className="space-y-1.5 pt-0.5">
                               {pkg.inclusions.slice(0, 2).map((inc, i) => (
                                 <div key={i} className="flex items-center gap-2 text-xs text-[#4A5568]">
-                                  <Check className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0 stroke-[2.5]" />
-                                  <span className="truncate">{inc}</span>
+                                  <div className="w-4 h-4 rounded-full bg-teal-50 border border-teal-200/60 flex items-center justify-center text-[#1A7A6E] shrink-0">
+                                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                  </div>
+                                  <span className="truncate font-medium">{inc}</span>
                                 </div>
                               ))}
                             </div>
                           )}
                         </div>
 
-                        {/* Card Footer (Luxury Inset Box & Action Buttons) */}
-                        <div className="pt-1 space-y-3 mt-auto">
-                          {/* Inset Box: 100% Private Circuit & Price */}
-                          <div className="rounded-2xl bg-[#FAF8F5] border border-[#EFECE6] p-2.5 sm:p-3 flex items-center justify-between gap-2.5">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-7 h-7 rounded-full bg-[#1A7A6E]/12 flex items-center justify-center text-[#1A7A6E] shrink-0">
-                                <Check className="w-4 h-4 stroke-[2.5]" />
-                              </div>
-                              <div className="min-w-0">
-                                <span className="text-[11px] font-bold text-[#1A1A2E] block leading-tight">
-                                  100% Private Circuit
-                                </span>
-                                <span className="text-[10px] text-gray-500 block leading-tight">
-                                  Chauffeur guide &amp; vehicle
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="text-right shrink-0">
+                        {/* Card Footer: Price & Balanced Actions */}
+                        <div className="pt-2.5 border-t border-gray-100/90 space-y-3 mt-auto">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block leading-tight">
+                                {pkg.price ? "Private Circuit From" : "All-Inclusive Circuit"}
+                              </span>
                               {pkg.price ? (
-                                <div>
-                                  <span className="text-sm sm:text-base font-black text-[#FF6500] leading-none block">
+                                <div className="flex items-baseline gap-1 mt-0.5">
+                                  <span className="text-base sm:text-lg font-black text-[#FF6500] leading-none">
                                     {pkg.price}
                                   </span>
                                   {pkg.pricePer && (
-                                    <span className="text-[10px] font-medium text-gray-500 block leading-tight mt-0.5">
-                                      / {pkg.pricePer}
-                                    </span>
+                                    <span className="text-[10px] text-gray-500 font-medium">/ {pkg.pricePer}</span>
                                   )}
                                 </div>
                               ) : (
-                                <span className="inline-block text-[11px] font-bold text-[#1A7A6E] bg-teal-50 border border-teal-200/70 px-2.5 py-0.5 rounded-full">
-                                  Custom Quote
+                                <span className="inline-block text-xs font-bold text-[#1A7A6E] mt-0.5">
+                                  Bespoke Custom Quote
                                 </span>
                               )}
                             </div>
+
+                            <div className="flex items-center gap-1 text-[11px] font-semibold text-gray-600 bg-stone-50 px-2.5 py-1 rounded-full border border-stone-200/70">
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E]" />
+                              <span>100% Private</span>
+                            </div>
                           </div>
 
-                          {/* Two Action Buttons */}
+                          {/* Two Harmonized Action Buttons */}
                           <div className="grid grid-cols-2 gap-2 pt-0.5">
                             <Link
                               href={`/packages/${pkg.slug || pkg.id}`}
-                              className="w-full py-2.5 px-3 rounded-full bg-[#1A7A6E] hover:bg-[#146358] active:scale-95 text-white text-xs font-bold transition-all shadow-sm shadow-[#1A7A6E]/20 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                              className="w-full py-2.5 px-3 rounded-full bg-stone-100 hover:bg-stone-200/80 active:scale-95 text-[#1A1A2E] hover:text-[#1A7A6E] text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                               style={{ borderRadius: "9999px" }}
                             >
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-3.5 h-3.5 text-[#1A7A6E]" />
                               <span>View Details</span>
                             </Link>
 
@@ -402,7 +413,7 @@ export default function TourPackagesSlider() {
                               href={whatsappUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full py-2.5 px-3 rounded-full bg-[#FF6500] hover:bg-[#e05800] active:scale-95 text-white text-xs font-bold shadow-sm shadow-[#FF6500]/25 transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
+                              className="w-full py-2.5 px-3 rounded-full bg-gradient-to-r from-[#FF6500] to-[#E05300] hover:from-[#E05300] hover:to-[#C44600] active:scale-95 text-white text-xs font-bold shadow-sm shadow-[#FF6500]/25 transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
                               style={{ borderRadius: "9999px" }}
                             >
                               <MessageSquare className="w-3.5 h-3.5" />
