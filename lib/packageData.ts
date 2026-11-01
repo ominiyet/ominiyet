@@ -334,184 +334,212 @@ export function calculateAutoCheckOutDate(checkInDateStr: string, pkg?: PackageI
 
 export const DEFAULT_PACKAGES: PackageItem[] = [
   {
-    id: "sigiriya-gateway-2d",
-    slug: "sigiriya-dambulla-heritage-gateway",
-    title: "Sigiriya Lion Rock & Cultural Heritage",
-    category: "cultural",
-    categoryLabel: "1 - 2 Days",
-    days: "2 Days / 1 Night",
-    pax: "2 – 8 Pax (Private)",
-    vehicleType: "Private A/C Sedan or VIP Van",
-    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
-    meta: "2 Days / 1 Night",
-    inclusions: ["Private A/C Vehicle with Chauffeur", "Sigiriya & Dambulla Sightseeing", "4-Star Hotel Stay with Breakfast", "All Highway & Parking Tolls"],
-    description: "Explore the ancient 5th-century Sigiriya Sky Fortress and Dambulla Golden Rock Temple with private chauffeur.",
-    overview: "Explore the ancient 5th-century Sigiriya Sky Fortress and Dambulla Golden Rock Temple with private chauffeur.",
-    price: "$240",
-    pricePer: "per person",
-    link: "/packages/sigiriya-dambulla-heritage-gateway",
-    route: "Bandaranaike Airport → Dambulla → Sigiriya → Negombo",
-    badge: { text: "Popular", color: "orange" },
+    id: "b5b42a44-f7f8-4e5e-ad8a-ae6200215b03",
+    slug: "mirissa-whale-watching-ocean-adventure",
+    title: "Mirissa Whale Watching & Ocean Adventure",
+    category: "1-day-tours" as FilterCategory,
+    categoryLabel: "1 day tours",
+    days: "One day tour",
+    pax: "1 – 8 Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV/ Yot",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/e8faf7d6-6079-41f1-891b-42f48803b4e4.png",
+    meta: "One day tour",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "Experience world-famous whale watching in Mirissa with scenic ocean adventures and luxury private transport.",
+    overview: "Experience world-famous whale watching in Mirissa with scenic ocean adventures and luxury private transport.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/mirissa-whale-watching-ocean-adventure",
+    route: "Mirissa",
+    badge: { text: "Featured Tour", color: "orange" },
   },
   {
-    id: "kandy-tea-3d",
-    slug: "kandy-tea-country-scenic-highlands",
-    title: "Kandy & Tea Country Scenic Highlands",
-    category: "adventure",
-    categoryLabel: "1 - 3 Days",
-    days: "3 Days / 2 Nights",
-    pax: "2 – 8 Pax (Private)",
-    vehicleType: "Private Luxury SUV or Van",
-    image: "https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80",
-    meta: "3 Days / 2 Nights",
-    inclusions: ["Temple of the Sacred Tooth Relic", "Ceylon Tea Plantation & Factory", "Scenic Highland Chauffeur", "Boutique Hotel Stays"],
-    description: "Experience misty hills, royal botanical gardens, tea factories, and panoramic mountain waterfalls.",
-    overview: "Experience misty hills, royal botanical gardens, tea factories, and panoramic mountain waterfalls.",
-    price: "$360",
-    pricePer: "per person",
-    link: "/packages/kandy-tea-country-scenic-highlands",
-    route: "Colombo / Airport → Kandy → Nuwara Eliya → Colombo",
-    badge: { text: "Scenic", color: "teal" },
-  },
-  {
-    id: "cultural-wildlife-4d",
-    slug: "cultural-triangle-wildlife-safari",
-    title: "Cultural Triangle & Minneriya Wildlife Safari",
-    category: "cultural",
-    categoryLabel: "1 - 4 Days",
+    id: "4fe6b7fe-1bec-4fb3-bae7-223f676f15fa",
+    slug: "the-golden-triangle-of-ceylon",
+    title: "The Golden Triangle of Ceylon",
+    category: "1-4-day-tours" as FilterCategory,
+    categoryLabel: "1 - 4 day tours",
     days: "4 Days / 3 Nights",
-    pax: "2 – 8 Pax (Private)",
-    vehicleType: "Private A/C Vehicle & 4x4 Jeep",
-    image: "https://images.unsplash.com/photo-1578637387939-43c525550085?w=1200&q=80",
+    pax: "1 – 8 Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/df29a2b5-eb43-4f2f-9f20-740043a462df.png",
     meta: "4 Days / 3 Nights",
-    inclusions: ["Sigiriya Lion Rock & Pidurangala", "Minneriya Wild Elephant Safari 4x4", "Kandy Temple & Cultural Dance", "Private Dedicated Guide"],
-    description: "The classic Sri Lankan blend: ancient UNESCO world heritage wonders paired with wild elephant safari.",
-    overview: "The classic Sri Lankan blend: ancient UNESCO world heritage wonders paired with wild elephant safari.",
-    price: "$480",
-    pricePer: "per person",
-    link: "/packages/cultural-triangle-wildlife-safari",
-    route: "Airport → Sigiriya → Minneriya → Kandy → Colombo",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "Explore the ancient cultural triangle including Sigiriya, Polonnaruwa, and Kandy with dedicated private chauffeur guide.",
+    overview: "Explore the ancient cultural triangle including Sigiriya, Polonnaruwa, and Kandy with dedicated private chauffeur guide.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/the-golden-triangle-of-ceylon",
+    route: "Airport → Sigiriya → Polonnaruwa → Kandy → Colombo / Airport",
+    badge: { text: "Most Popular", color: "orange" },
+  },
+  {
+    id: "f50ec29c-a353-474b-aa20-54bde9c80485",
+    slug: "ceylon-unveiled-elephants-highlands-the-fort",
+    title: "Ceylon Unveiled — Elephants, Highlands & the Fort",
+    category: "1-4-day-tours" as FilterCategory,
+    categoryLabel: "1 - 4 day tours",
+    days: "4 Days / 3 Nights",
+    pax: "1 to up Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/db5e8268-4a56-4d5d-8940-671cbcce2164.png",
+    meta: "4 Days / 3 Nights",
+    inclusions: [
+      "Dedicated English-speaking Private Tour Guide / Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "An unforgettable journey connecting Kandy, Ella misty highlands, Udawalawe national park and the historic Galle Fort.",
+    overview: "An unforgettable journey connecting Kandy, Ella misty highlands, Udawalawe national park and the historic Galle Fort.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/ceylon-unveiled-elephants-highlands-the-fort",
+    route: "Airport → Kandy → Ella → Udawalawe → Galle → Airport",
     badge: { text: "Best Seller", color: "orange" },
   },
   {
-    id: "south-coast-romance-4d",
-    slug: "southern-coastline-galle-fort-romance",
-    title: "Southern Coastline & Galle Fort Romance",
-    category: "beach",
-    categoryLabel: "1 - 4 Days",
-    days: "4 Days / 3 Nights",
-    pax: "2 – 4 Pax (Private)",
-    vehicleType: "Private Luxury Sedan",
-    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&q=80",
-    meta: "4 Days / 3 Nights",
-    inclusions: ["Bentota Oceanfront Stay", "Galle Dutch Fort Walking Tour", "Mirissa Whale Watching Cruise", "Madu River Mangrove Safari"],
-    description: "Relax on golden sands, explore cobblestone UNESCO fort ramparts, and spot blue whales on the Indian Ocean.",
-    overview: "Relax on golden sands, explore cobblestone UNESCO fort ramparts, and spot blue whales on the Indian Ocean.",
-    price: "$510",
-    pricePer: "per person",
-    link: "/packages/southern-coastline-galle-fort-romance",
-    route: "Airport → Bentota → Galle → Mirissa",
-    badge: { text: "Trending", color: "blue" },
-  },
-  {
-    id: "hill-country-ella-5d",
-    slug: "hill-country-odyssey-ella-hikes",
-    title: "Hill Country Odyssey & Ella Mountain Trails",
-    category: "adventure",
-    categoryLabel: "1 - 5 Days",
-    days: "5 Days / 4 Nights",
-    pax: "2 – 6 Pax (Private)",
-    vehicleType: "Private A/C Minivan",
-    image: "https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?w=1200&q=80",
-    meta: "5 Days / 4 Nights",
-    inclusions: ["Nine Arch Bridge & Little Adam's Peak", "Kandy to Ella Scenic Train Tickets", "Tea Factory Guided Tour", "Private Chauffeur"],
-    description: "Ride the world's most scenic blue train, hike misty mountain ridges, and visit historic tea estates.",
-    overview: "Ride the world's most scenic blue train, hike misty mountain ridges, and visit historic tea estates.",
-    price: "$620",
-    pricePer: "per person",
-    link: "/packages/hill-country-odyssey-ella-hikes",
-    route: "Airport → Kandy → Nuwara Eliya → Ella → Bentota",
-    badge: { text: "Adventure", color: "purple" },
-  },
-  {
-    id: "classic-ceylon-6d",
-    slug: "classic-ceylon-highlights-journey",
-    title: "Classic Ceylon Highlights & Yala Safari",
-    category: "wildlife",
-    categoryLabel: "1 - 6 Days",
-    days: "6 Days / 5 Nights",
-    pax: "2 – 8 Pax (Private)",
-    vehicleType: "Private A/C Vehicle & Jeep",
-    image: "https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?w=1200&q=80",
-    meta: "6 Days / 5 Nights",
-    inclusions: ["Sigiriya Fortress & Dambulla Caves", "Temple of the Tooth & Botanical Gardens", "Yala Leopard Safari 4x4", "Galle Dutch Fort Sunset Walk"],
-    description: "A comprehensive journey through ancient cities, tea highlands, wild leopard safaris, and colonial sea forts.",
-    overview: "A comprehensive journey through ancient cities, tea highlands, wild leopard safaris, and colonial sea forts.",
-    price: "$750",
-    pricePer: "per person",
-    link: "/packages/classic-ceylon-highlights-journey",
-    route: "Airport → Sigiriya → Kandy → Nuwara Eliya → Yala → Galle → Airport",
-    badge: { text: "Recommended", color: "orange" },
-  },
-  {
-    id: "grand-island-7d",
-    slug: "grand-island-wonders-ceylon",
-    title: "Grand Island Wonders of Sri Lanka",
-    category: "cultural",
-    categoryLabel: "1 - 7 Days",
-    days: "7 Days / 6 Nights",
-    pax: "2 – 8 Pax (Private)",
-    vehicleType: "Private Dedicated VIP Chauffeur Vehicle",
-    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&q=80",
+    id: "29ab8953-b27c-49f2-9a19-648081ad2f90",
+    slug: "ceylon-whispers-cultural-heritage-misty-hills-coastal-dreams",
+    title: "Ceylon Whispers: Cultural Heritage, Misty Hills & Coastal Dreams",
+    category: "1-7-day-tours" as FilterCategory,
+    categoryLabel: "1 - 7 day tours",
+    days: "7 DAYS / 6 NIGHTS",
+    pax: "1 to up Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/11ed5404-2f20-43d3-b8d9-fa9ec7bd3964.jfif",
     meta: "7 Days / 6 Nights",
-    inclusions: ["All UNESCO Cultural Triangle Sites", "Scenic Hill Country & Tea Processing", "Yala National Park Safari", "South Coast Beach & Fort Escapes"],
-    description: "The ultimate 7-day Sri Lankan expedition tailored with handpicked hotels, private chauffeur, and VIP experiences.",
-    overview: "The ultimate 7-day Sri Lankan expedition tailored with handpicked hotels, private chauffeur, and VIP experiences.",
-    price: "$890",
-    pricePer: "per person",
-    link: "/packages/grand-island-wonders-ceylon",
-    route: "Colombo → Sigiriya → Kandy → Ella → Yala → Mirissa → Galle → Airport",
-    badge: { text: "Featured", color: "orange" },
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "A panoramic Sri Lankan circuit through Sigiriya, Kandy, Nuwara Eliya, Ella, Yala safari, and coastal beaches.",
+    overview: "A panoramic Sri Lankan circuit through Sigiriya, Kandy, Nuwara Eliya, Ella, Yala safari, and coastal beaches.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/ceylon-whispers-cultural-heritage-misty-hills-coastal-dreams",
+    route: "Airport → Sigiriya → Kandy → Nuwara Eliya/Nanu Oya → Ella → Yala → Mirissa → Galle → Airport",
+    badge: { text: "9 Destinations • 1 Epic Journey", color: "orange" },
   },
   {
-    id: "complete-panorama-8d",
-    slug: "complete-sri-lanka-panorama-explorer",
-    title: "Complete Sri Lanka Panorama Explorer",
-    category: "adventure",
-    categoryLabel: "1 - 8 Days",
-    days: "8 Days / 7 Nights",
-    pax: "2 – 8 Pax (Private)",
-    vehicleType: "Private Dedicated VIP Vehicle",
-    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&q=80",
-    meta: "8 Days / 7 Nights",
-    inclusions: ["Anuradhapura & Polonnaruwa Ruins", "Sigiriya, Dambulla & Kandy", "Nuwara Eliya Tea Country", "Yala Safari & Mirissa Beaches"],
-    description: "An immersive 8-day private circuit encompassing sacred kingdoms, misty highlands, wildlife reserves, and tropical coastlines.",
-    overview: "An immersive 8-day private circuit encompassing sacred kingdoms, misty highlands, wildlife reserves, and tropical coastlines.",
-    price: "$980",
-    pricePer: "per person",
-    link: "/packages/complete-sri-lanka-panorama-explorer",
-    route: "Negombo → Anuradhapura → Sigiriya → Kandy → Ella → Yala → Galle → Airport",
-    badge: { text: "Exclusive", color: "purple" },
+    id: "6cb30194-29bf-4d6f-9985-72947a3546f3",
+    slug: "the-green-horizon-tour-cultural-heritage-highland-wilderness",
+    title: "The Green Horizon Tour: Cultural Heritage & Highland Wilderness",
+    category: "1-7-day-tours" as FilterCategory,
+    categoryLabel: "1 - 7 day tours",
+    days: "6 Nights / 7 Days",
+    pax: "1 – 8 Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/b175b825-31dc-4a45-b02c-2f1c2e8c4cf7.jfif",
+    meta: "7 Days / 6 Nights",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "Immerse in lush highland tea country, scenic Belihuloya wilderness, and cultural landmarks across Sri Lanka.",
+    overview: "Immerse in lush highland tea country, scenic Belihuloya wilderness, and cultural landmarks across Sri Lanka.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/the-green-horizon-tour-cultural-heritage-highland-wilderness",
+    route: "Airport ➔ Sigiriya ➔ Kandy ➔ Nuwara Eliya ➔ Belihuloya ➔ Colombo ➔ Airport",
+    badge: { text: "Highland Wilderness", color: "teal" },
   },
   {
-    id: "wild-safari-expedition",
-    slug: "yala-udawalawe-wild-safari-expedition",
-    title: "Yala & Udawalawe Big Game Wild Safari",
-    category: "wildlife",
-    categoryLabel: "Wild Safari",
-    days: "2 Days / 1 Night",
-    pax: "2 – 6 Pax (Private)",
-    vehicleType: "Private 4x4 Safari Jeep & Chauffeur",
-    image: "https://images.unsplash.com/photo-1581852017103-68ac65503877?w=1200&q=80",
-    meta: "2 Days / 1 Night",
-    inclusions: ["Yala Leopard & Bear Tracking Safari", "Udawalawe Elephant Transit Home Visit", "Jungle Eco-Lodge Stay", "Expert Naturalist Guide"],
-    description: "Track elusive Sri Lankan leopards, wild elephant herds, sloth bears, and endemic birds in top national parks.",
-    overview: "Track elusive Sri Lankan leopards, wild elephant herds, sloth bears, and endemic birds in top national parks.",
-    price: "$320",
-    pricePer: "per person",
-    link: "/packages/yala-udawalawe-wild-safari-expedition",
-    route: "South Coast / Airport → Udawalawe → Yala National Park → Drop-off",
-    badge: { text: "Wildlife", color: "teal" },
+    id: "8ae5b8bf-a187-4425-b2bb-39f76e9190ce",
+    slug: "sri-lanka-grand-island-discovery-tour",
+    title: "Sri Lanka Grand Island Discovery Tour",
+    category: "1-9-days-tours" as FilterCategory,
+    categoryLabel: "1 - 9 days tours",
+    days: "9 Days / 8 Nights",
+    pax: "1 – 8 Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/5804f5de-594e-4667-b326-e060007db64f.png",
+    meta: "9 Days / 8 Nights",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "Grand expedition covering cultural triangle, misty hills, wild leopards, and coastal heritage in ultimate comfort.",
+    overview: "Grand expedition covering cultural triangle, misty hills, wild leopards, and coastal heritage in ultimate comfort.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/sri-lanka-grand-island-discovery-tour",
+    route: "Airport / Hotel Pickup → Sigiriya → Kandy → Nuwara Eliya → Ella → Yala → Galle → Colombo → Airport",
+    badge: { text: "Grand Island Discovery", color: "purple" },
+  },
+  {
+    id: "90fc5e07-df01-41d9-8c8f-c49e707f9e24",
+    slug: "culture-nature-adventure-tour",
+    title: "Culture, Nature & Adventure Tour",
+    category: "1-10-days-tour" as FilterCategory,
+    categoryLabel: "1 - 10 Days tour",
+    days: "10 Days / 09 Nights",
+    pax: "1 – 8 Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/6c64d4f5-ebfb-4647-8697-07b5a9d27c54.png",
+    meta: "10 Days / 9 Nights",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "10 days connecting East Coast beaches, central cultural cities, misty peaks, and Southern wildlife safaris.",
+    overview: "10 days connecting East Coast beaches, central cultural cities, misty peaks, and Southern wildlife safaris.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/culture-nature-adventure-tour",
+    route: "Airport → Sigiriya → Trincomalee → Kandy → Nuwara Eliya → Ella → Yala Safari → Galle → Bentota → Airport",
+    badge: { text: "Adventure Circuit", color: "blue" },
+  },
+  {
+    id: "eb01c703-3390-4a3b-9dee-69c57e823e22",
+    slug: "the-complete-ceylon-odyssey-heritage-highlands-wild-waves",
+    title: "The Complete Ceylon Odyssey : Heritage, Highlands, Wild & Waves",
+    category: "1-12-day-tours" as FilterCategory,
+    categoryLabel: "1 - 12 day tours",
+    days: "12 Days / 11 Nights",
+    pax: "1 – 8 Travelers (Private)",
+    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
+    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/efd55f53-b7bf-4d51-a501-91ee767afd2b.jfif",
+    meta: "12 Days / 11 Nights",
+    inclusions: [
+      "Dedicated English-speaking Private Chauffeur Guide",
+      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
+      "Complimentary Chilled Bottled Water & Refreshing Towels",
+      "Flexible Stops for Photography, Scenic Views & Refreshments",
+      "All Parking Fees & Driver Accommodation Covered"
+    ],
+    description: "The complete 12-day luxury expedition covering every essential Sri Lankan destination from coast to highland peak.",
+    overview: "The complete 12-day luxury expedition covering every essential Sri Lankan destination from coast to highland peak.",
+    price: "",
+    pricePer: "Bespoke Custom Quote",
+    link: "/packages/the-complete-ceylon-odyssey-heritage-highlands-wild-waves",
+    route: "Negombo • Sigiriya • Kandy • Nuwara Eliya • Ella • Yala • Mirissa • Galle",
+    badge: { text: "100% Essential Sri Lanka", color: "orange" },
   },
 ];
 
@@ -683,16 +711,15 @@ export function mapPackageDto(p: RawPackageDto): PackageItem {
 }
 
 export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/api/v1/public/tour-categories`, {
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        const rawCats: TourCategoryItem[] = json.data
-          .filter((c: RawCategoryDto) => !isOneDayCategory(c))
-          .map((c: RawCategoryDto) => ({
+  const tryFetchCats = async (baseUrl: string) => {
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/public/tour-categories`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const rawCats: TourCategoryItem[] = json.data.map((c: RawCategoryDto) => ({
             id: c.id,
             slug: c.slug || c.id,
             name: c.name,
@@ -700,41 +727,72 @@ export async function fetchTourCategories(): Promise<TourCategoryItem[]> {
             displayOrder: c.displayOrder,
           }));
 
-        const sortedCats = sortCategoriesAscending(rawCats);
-        return [
-          { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
-          ...sortedCats,
-        ];
+          const sortedCats = sortCategoriesAscending(rawCats);
+          return [
+            { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
+            ...sortedCats,
+          ];
+        }
       }
+    } catch {
+      return null;
     }
-  } catch (err) {
-    console.warn("fetchTourCategories: API unreachable.", err);
+    return null;
+  };
+
+  // 1. Try configured API base
+  const primaryCats = await tryFetchCats(API_BASE);
+  if (primaryCats && primaryCats.length > 1) {
+    return primaryCats;
   }
 
-  // Dynamic from database only: do not use any static or hardcoded fallback categories
+  // 2. Fallback to production API if local API is unreachable or returned empty
+  if (API_BASE !== "https://api.ominiyet.com") {
+    const liveCats = await tryFetchCats("https://api.ominiyet.com");
+    if (liveCats && liveCats.length > 1) {
+      return liveCats;
+    }
+  }
+
   return [
     { id: "all", slug: "all", name: "All Packages", displayOrder: 0 },
   ];
 }
 
 export async function fetchActivePackages(): Promise<PackageItem[]> {
-  try {
-    const res = await fetch(`${API_BASE}/api/v1/public/packages`, {
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        const mapped = json.data.map((p: RawPackageDto) => mapPackageDto(p));
-        const nonOneDay = mapped.filter((p: PackageItem) => !isOneDayTour(p));
-        return sortPackagesAscending(nonOneDay);
+  const tryFetchPkgs = async (baseUrl: string) => {
+    try {
+      const res = await fetch(`${baseUrl}/api/v1/public/packages`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const mapped = json.data.map((p: RawPackageDto) => mapPackageDto(p));
+          return sortPackagesAscending(mapped);
+        }
       }
+    } catch {
+      return null;
     }
-  } catch (err) {
-    console.warn("fetchActivePackages: API unreachable.", err);
+    return null;
+  };
+
+  // 1. Try configured API base
+  const primaryPkgs = await tryFetchPkgs(API_BASE);
+  if (primaryPkgs && primaryPkgs.length > 0) {
+    return primaryPkgs;
   }
-  const defaultNonOneDay = DEFAULT_PACKAGES.filter((p) => !isOneDayTour(p));
-  return sortPackagesAscending(defaultNonOneDay);
+
+  // 2. Fallback to production API if local API is unreachable or returned empty
+  if (API_BASE !== "https://api.ominiyet.com") {
+    const livePkgs = await tryFetchPkgs("https://api.ominiyet.com");
+    if (livePkgs && livePkgs.length > 0) {
+      return livePkgs;
+    }
+  }
+
+  return sortPackagesAscending(DEFAULT_PACKAGES);
 }
 
 export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | null> {

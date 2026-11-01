@@ -61,13 +61,13 @@ export default function PackagesPage() {
           fetchTourCategories(),
           fetchActivePackages(),
         ]);
-        const nonOneDayCats = (cats || []).filter((c) => !isOneDayCategory(c));
-        const nonOneDayPkgs = (pkgs || []).filter((p) => !isOneDayTour(p));
+        const allCats = cats || [];
+        const allPkgs = pkgs || [];
 
         // Dynamically add any category present on packages from the database if not already in category table
-        const existingSlugs = new Set(nonOneDayCats.map((c) => (c.slug || c.id || "").toLowerCase()));
+        const existingSlugs = new Set(allCats.map((c) => (c.slug || c.id || "").toLowerCase()));
         const dynamicCats: TourCategoryItem[] = [];
-        nonOneDayPkgs.forEach((p) => {
+        allPkgs.forEach((p) => {
           const rawSlug = (p.category || "").trim().toLowerCase();
           const rawName = (p.categoryLabel || p.category || "").trim();
           if (rawSlug && rawSlug !== "all" && !existingSlugs.has(rawSlug)) {
@@ -81,9 +81,9 @@ export default function PackagesPage() {
           }
         });
 
-        const mergedCats = [...nonOneDayCats, ...dynamicCats];
+        const mergedCats = [...allCats, ...dynamicCats];
         setCategories(sortCategoriesAscending(mergedCats));
-        setPackagesList(sortPackagesAscending(nonOneDayPkgs));
+        setPackagesList(sortPackagesAscending(allPkgs));
       } catch (err) {
         console.error("Error loading tour packages data:", err);
         setCategories([]);
@@ -103,6 +103,9 @@ export default function PackagesPage() {
     }
   }, []);
 
+  const normalize = (s?: string) =>
+    (s || "").toLowerCase().replace(/[\s\-_]+/g, "").replace(/tours?/g, "").replace(/days?/g, "").trim();
+
   // Category matcher (matches category slug or name directly from database)
   const matchesCategory = (pkg: PackageItem, catSlug: string) => {
     if (catSlug === "all") return true;
@@ -115,8 +118,14 @@ export default function PackagesPage() {
 
     if (pCat === targetSlug || pCatLabel === targetSlug) return true;
     if (pCat === catName || pCatLabel === catName) return true;
-    if (pCat && targetSlug.includes(pCat)) return true;
-    if (targetSlug && pCat.includes(targetSlug)) return true;
+
+    const normTarget = normalize(targetSlug) || normalize(catName);
+    const normCat = normalize(pCat);
+    const normLabel = normalize(pCatLabel);
+
+    if (normTarget && (normCat === normTarget || normLabel === normTarget)) return true;
+
+    if (pCat && targetSlug && (targetSlug.includes(pCat) || pCat.includes(targetSlug))) return true;
 
     return false;
   };
