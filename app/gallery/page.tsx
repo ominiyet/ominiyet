@@ -134,7 +134,7 @@ export default function GalleryPage() {
       </motion.div>
 
       {/* ── Masonry Grid Collage (Matches Provided Photo Grid) ── */}
-      <main className="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8">
+      <main className="max-w-[1400px] mx-auto px-2 sm:px-6 lg:px-8">
         {loadingInitial ? (
           <div className="py-24 text-center">
             <Loader2 className="w-8 h-8 text-[#1A7A6E] animate-spin mx-auto mb-3" />
@@ -150,8 +150,8 @@ export default function GalleryPage() {
           </div>
         ) : (
           <>
-            {/* CSS Columns Masonry for seamless vertical packing with zero awkward gaps */}
-            <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-2.5 sm:gap-3.5">
+            {/* CSS Columns Masonry: 2 columns on mobile, scaling up to 5 on wide screens */}
+            <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-2 sm:gap-3.5">
               {photos.map((photo, idx) => (
                 <motion.div
                   key={photo.id || idx}
@@ -160,7 +160,7 @@ export default function GalleryPage() {
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.4, delay: (idx % 8) * 0.04 }}
                   onClick={() => setSelectedIndex(idx)}
-                  className="break-inside-avoid mb-2.5 sm:mb-3.5 group relative rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer bg-stone-900 shadow-xs hover:shadow-xl transition-all duration-300"
+                  className="break-inside-avoid mb-2 sm:mb-3.5 group relative rounded-lg sm:rounded-2xl overflow-hidden cursor-pointer bg-stone-900 shadow-xs hover:shadow-xl transition-all duration-300"
                 >
                   {/* Photo with natural aspect ratio */}
                   <img
@@ -171,10 +171,10 @@ export default function GalleryPage() {
                   />
 
                   {/* Elegant hover gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3 sm:p-4">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-2 sm:p-4">
                     {photo.category ? (
                       <div className="self-start">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/20 backdrop-blur-md text-white border border-white/30 shadow-xs">
+                        <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-semibold bg-white/20 backdrop-blur-md text-white border border-white/30 shadow-xs">
                           {photo.category}
                         </span>
                       </div>
@@ -182,14 +182,14 @@ export default function GalleryPage() {
                       <div />
                     )}
 
-                    <div className="flex items-end justify-between gap-2">
+                    <div className="flex items-end justify-between gap-1.5 sm:gap-2">
                       {photo.title && (
-                        <h4 className="text-xs font-bold text-white line-clamp-2 leading-snug drop-shadow-xs">
+                        <h4 className="text-[10px] sm:text-xs font-bold text-white line-clamp-2 leading-tight drop-shadow-xs">
                           {photo.title}
                         </h4>
                       )}
-                      <span className="p-1.5 rounded-full bg-white/25 backdrop-blur-md text-white shrink-0">
-                        <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="p-1 sm:p-1.5 rounded-full bg-white/25 backdrop-blur-md text-white shrink-0">
+                        <Maximize2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </span>
                     </div>
                   </div>
