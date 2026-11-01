@@ -163,16 +163,6 @@ export async function fetchPaginatedGallery(
       }
     }
 
-    // If database returned 0 items on page 0, fallback to curated high-resolution photography
-    if (page === 0) {
-      return {
-        items: CURATED_FALLBACK_GALLERY,
-        hasMore: false,
-        totalElements: CURATED_FALLBACK_GALLERY.length,
-        page: 0,
-      };
-    }
-
     return {
       items: [],
       hasMore: false,
@@ -180,15 +170,6 @@ export async function fetchPaginatedGallery(
       page,
     };
   } catch (err) {
-    // Graceful offline/fresh fallback for page 0
-    if (page === 0) {
-      return {
-        items: CURATED_FALLBACK_GALLERY,
-        hasMore: false,
-        totalElements: CURATED_FALLBACK_GALLERY.length,
-        page: 0,
-      };
-    }
     return {
       items: [],
       hasMore: false,
