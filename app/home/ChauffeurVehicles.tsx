@@ -5,9 +5,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Info,
-  Users,
-  Briefcase,
-  Wifi,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -79,7 +76,6 @@ export default function ChauffeurVehicles() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {displayedVehicles.map((v, idx) => {
             const detailSlug = v.slug || v.id;
-            const waMessage = `Hi Ominiyet Tours! I'm interested in booking the ${v.name} with a private chauffeur. Please let me know availability.`;
 
             return (
               <motion.div
@@ -89,10 +85,13 @@ export default function ChauffeurVehicles() {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: "easeOut" }}
                 whileHover={{ y: -6 }}
-                className="bg-white rounded-3xl border border-[#D4DDE5] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group text-left"
+                className="bg-white rounded-3xl border border-[#D4DDE5] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group text-left"
               >
-                {/* Image Header with Info Overlay */}
-                <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-stone-900">
+                <Link
+                  href={`/vehicles/${detailSlug}`}
+                  className="block relative h-72 sm:h-80 w-full overflow-hidden bg-stone-900 group"
+                  title={`View details for ${v.name}`}
+                >
                   <img
                     src={v.image || v.imageUrl}
                     alt={v.name}
@@ -104,54 +103,14 @@ export default function ChauffeurVehicles() {
                   <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white z-10">
                     <div className="pr-2">
                       <span className="text-xs text-amber-300 font-semibold block">{v.category}</span>
-                      <h3 className="text-xl sm:text-2xl font-black mt-0.5 leading-tight">{v.name}</h3>
+                      <h3 className="text-xl sm:text-2xl font-black mt-0.5 leading-tight group-hover:text-[#FF6500] transition-colors">{v.name}</h3>
                       <p className="text-xs text-white/80 mt-0.5">{v.model}</p>
                     </div>
-                  </div>
-                </div>
-
-                {/* Body Content */}
-                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-                  <div>
-                    {/* Passenger & Luggage Specs */}
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[#1A1A2E]">
-                      <div className="flex items-center gap-1.5 bg-[#F7F3ED] px-3 py-1.5 rounded-lg border border-[#D4DDE5]">
-                        <Users className="w-4 h-4 text-[#FF6500]" />
-                        <span>{v.passengers}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 bg-[#F7F3ED] px-3 py-1.5 rounded-lg border border-[#D4DDE5]">
-                        <Briefcase className="w-4 h-4 text-[#1A7A6E]" />
-                        <span>{v.luggage}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 bg-[#F7F3ED] px-3 py-1.5 rounded-lg border border-[#D4DDE5]">
-                        <Wifi className="w-4 h-4 text-[#FF6500]" />
-                        <span>4G Wi-Fi</span>
-                      </div>
+                    <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center group-hover:bg-[#FF6500] group-hover:border-[#FF6500] transition-all shrink-0">
+                      <ArrowRight className="w-4 h-4" />
                     </div>
                   </div>
-
-                  {/* Actions: "More Details" and "Inquire Now" */}
-                  <div className="pt-4 mt-5 border-t border-[#D4DDE5] flex items-center gap-3">
-                    <Link
-                      href={`/vehicles/${detailSlug}`}
-                      className="flex-1 py-2.5 sm:py-3 rounded-full border-2 border-[#1A1A2E]/20 hover:border-[#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm text-center transition-all cursor-pointer hover:bg-stone-50"
-                      style={{ borderRadius: "9999px" }}
-                    >
-                      More Details
-                    </Link>
-
-                    <a
-                      href={`https://wa.me/94706459413?text=${encodeURIComponent(waMessage)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 py-2.5 sm:py-3 rounded-full bg-[#FF6500] hover:bg-[#e05800] text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-[#FF6500]/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                      style={{ borderRadius: "9999px" }}
-                    >
-                      <span>Inquire Now</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
+                </Link>
               </motion.div>
             );
           })}
