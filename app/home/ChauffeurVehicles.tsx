@@ -8,7 +8,6 @@ import {
   Users,
   Briefcase,
   Wifi,
-  Video,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -80,7 +79,6 @@ export default function ChauffeurVehicles() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {displayedVehicles.map((v, idx) => {
             const detailSlug = v.slug || v.id;
-            const hasVideo = Boolean(v.videoUrl && v.videoUrl.trim().length > 0);
             const waMessage = `Hi Ominiyet Tours! I'm interested in booking the ${v.name} with a private chauffeur. Please let me know availability.`;
 
             return (
@@ -102,21 +100,6 @@ export default function ChauffeurVehicles() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
-                  {/* Top Badges */}
-                  <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
-                    {v.badge && (
-                      <div className="bg-[#FF6500] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow">
-                        {v.badge}
-                      </div>
-                    )}
-                    {hasVideo && (
-                      <div className="bg-red-600/90 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow flex items-center gap-1">
-                        <Video className="w-3.5 h-3.5" />
-                        <span>Video Tour</span>
-                      </div>
-                    )}
-                  </div>
-
                   {/* Bottom Info on Image */}
                   <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white z-10">
                     <div className="pr-2">
@@ -131,7 +114,7 @@ export default function ChauffeurVehicles() {
                 <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
                   <div>
                     {/* Passenger & Luggage Specs */}
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[#1A1A2E] mb-4">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[#1A1A2E]">
                       <div className="flex items-center gap-1.5 bg-[#F7F3ED] px-3 py-1.5 rounded-lg border border-[#D4DDE5]">
                         <Users className="w-4 h-4 text-[#FF6500]" />
                         <span>{v.passengers}</span>
@@ -145,17 +128,10 @@ export default function ChauffeurVehicles() {
                         <span>4G Wi-Fi</span>
                       </div>
                     </div>
-
-                    {v.recommendedFor && (
-                      <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#D4DDE5]/80 text-xs text-[#5C6B7A] mb-5">
-                        <strong className="text-[#1A1A2E]">Recommended For: </strong>
-                        {v.recommendedFor}
-                      </div>
-                    )}
                   </div>
 
                   {/* Actions: "More Details" and "Inquire Now" */}
-                  <div className="pt-4 border-t border-[#D4DDE5] flex items-center gap-3">
+                  <div className="pt-4 mt-5 border-t border-[#D4DDE5] flex items-center gap-3">
                     <Link
                       href={`/vehicles/${detailSlug}`}
                       className="flex-1 py-2.5 sm:py-3 rounded-full border-2 border-[#1A1A2E]/20 hover:border-[#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm text-center transition-all cursor-pointer hover:bg-stone-50"
