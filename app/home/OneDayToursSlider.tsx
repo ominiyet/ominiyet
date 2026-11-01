@@ -54,14 +54,14 @@ export default function OneDayToursSlider() {
     return () => window.removeEventListener("resize", updateVisibleCount);
   }, []);
 
-  // Fetch active 1-day packages strictly from real database API / curated data
+  // Fetch active 1-day packages strictly from real database API
   useEffect(() => {
     async function load() {
       try {
         const data = await fetchOneDayPackages();
         setPackages(data || []);
       } catch (err) {
-        console.error("Error loading 1-day tours for slider:", err);
+        console.error("Error loading 1-day tours from database:", err);
         setPackages([]);
       } finally {
         setLoading(false);
@@ -112,9 +112,9 @@ export default function OneDayToursSlider() {
 
   if (loading) {
     return (
-      <section className="w-full bg-[#FCFAF6] py-14 sm:py-20 font-sans border-t border-[#EFECE6]">
+      <section className="w-full bg-white py-12 sm:py-16 lg:py-20 font-sans">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div className="space-y-2">
               <div className="h-4 w-32 bg-gray-200 animate-pulse rounded-md" />
               <div className="h-8 w-64 bg-gray-200 animate-pulse rounded-md" />
@@ -133,22 +133,20 @@ export default function OneDayToursSlider() {
     );
   }
 
-  if (packages.length === 0) {
+  // If no 1-day packages currently in database, do not render static filler
+  if (!packages || packages.length === 0) {
     return null;
   }
 
   return (
-    <section className="w-full bg-[#FCFAF6] py-14 sm:py-20 font-sans border-t border-[#EFECE6] overflow-hidden">
+    <section className="w-full bg-white py-12 sm:py-16 lg:py-20 font-sans overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF6500] animate-pulse" />
-              <p className="text-[#1A7A6E] font-bold text-xs sm:text-[13px] uppercase tracking-wider">
-                Exclusive Day Excursions
-              </p>
-            </div>
+            <p className="text-[#1A7A6E] font-bold text-xs sm:text-[13px] uppercase tracking-wider mb-2">
+              {currentYear} Exclusive Day Excursions
+            </p>
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1A1A2E] tracking-tight mb-2">
               One Day Tours & Excursions
             </h2>
@@ -157,24 +155,24 @@ export default function OneDayToursSlider() {
             </p>
           </div>
 
-          {/* Desktop / Tablet Navigation Controls */}
+          {/* Carousel Arrow Controls */}
           {packages.length > visibleCount && (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="flex items-center gap-2 self-start sm:self-end">
               <button
                 type="button"
                 onClick={handlePrev}
-                className="w-10 h-10 rounded-full border border-gray-300 bg-white hover:bg-stone-50 flex items-center justify-center text-[#1A1A2E] hover:text-[#1A7A6E] hover:border-[#1A7A6E] transition-all shadow-xs cursor-pointer active:scale-95"
-                aria-label="Previous 1-day tours"
+                aria-label="Previous 1-day tour"
+                className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-700 hover:border-[#1A1A2E] hover:bg-[#1A1A2E] hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-10 h-10 rounded-full border border-gray-300 bg-white hover:bg-stone-50 flex items-center justify-center text-[#1A1A2E] hover:text-[#1A7A6E] hover:border-[#1A7A6E] transition-all shadow-xs cursor-pointer active:scale-95"
-                aria-label="Next 1-day tours"
+                aria-label="Next 1-day tour"
+                className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-700 hover:border-[#1A1A2E] hover:bg-[#1A1A2E] hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -182,7 +180,7 @@ export default function OneDayToursSlider() {
 
         {/* Carousel Container */}
         <div
-          className="relative"
+          className="relative w-full"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -212,9 +210,9 @@ export default function OneDayToursSlider() {
           {/* Slider track viewport */}
           <div className="overflow-hidden -mx-2 sm:-mx-3 px-2 sm:px-3 py-2">
             <motion.div
-              className="flex"
+              className={`flex ${packages.length < visibleCount ? "justify-start" : ""}`}
               animate={{
-                x: `-${currentIndex * (100 / visibleCount)}%`,
+                x: packages.length > visibleCount ? `-${currentIndex * (100 / visibleCount)}%` : 0,
               }}
               transition={{
                 type: "spring",
@@ -225,8 +223,12 @@ export default function OneDayToursSlider() {
               {packages.map((pkg) => (
                 <div
                   key={pkg.id}
-                  style={{ flex: `0 0 ${100 / visibleCount}%` }}
-                  className="px-2.5 sm:px-3.5 box-border"
+                  style={{
+                    flex: packages.length >= visibleCount ? `0 0 ${100 / visibleCount}%` : undefined,
+                    width: packages.length < visibleCount ? "100%" : undefined,
+                    maxWidth: packages.length < visibleCount ? "420px" : undefined,
+                  }}
+                  className="px-2.5 sm:px-3.5 box-border shrink-0"
                 >
                   <div className="group bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
                     {/* Card Media (Image + Overlays) */}
@@ -259,14 +261,14 @@ export default function OneDayToursSlider() {
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-linear-to-r from-[#1A7A6E] to-[#0F766E] shadow-md">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                            <span>Day Excursion</span>
+                            <span>1 Day Tour</span>
                           </span>
                         )}
 
                         {/* Duration Pill */}
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-900/85 backdrop-blur-xs text-white border border-white/20 shadow-sm shrink-0">
                           <Clock className="w-3 h-3 text-amber-400 shrink-0" />
-                          <span>{pkg.days || "1 Day Tour"}</span>
+                          <span>{pkg.days || "One day tour"}</span>
                         </span>
                       </div>
 

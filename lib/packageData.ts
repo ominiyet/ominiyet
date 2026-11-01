@@ -845,131 +845,13 @@ export async function fetchActivePackages(): Promise<PackageItem[]> {
   return sortPackagesAscending(DEFAULT_PACKAGES);
 }
 
-export const DEFAULT_ONE_DAY_PACKAGES: PackageItem[] = [
-  {
-    id: "b5b42a44-f7f8-4e5e-ad8a-ae6200215b03",
-    slug: "mirissa-whale-watching-ocean-adventure",
-    title: "Mirissa Whale Watching & Ocean Adventure",
-    category: "1-day-tours" as FilterCategory,
-    categoryLabel: "1 day tours",
-    days: "One day tour",
-    pax: "1 to up Travelers (Private)",
-    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
-    image: "https://pub-93110209c7254229a076cb2cd538c96c.r2.dev/tours/cover/e8faf7d6-6079-41f1-891b-42f48803b4e4.png",
-    meta: "One day tour",
-    inclusions: [
-      "Dedicated English-speaking Private Chauffeur Guide",
-      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
-    ],
-    description: "Discover the magic of the Indian Ocean with an unforgettable whale-watching experience in Mirissa, Sri Lanka. Cruise across sparkling blue waters and witness magnificent whales in their natural habitat.",
-    overview: "Discover the magic of the Indian Ocean with an unforgettable whale-watching experience in Mirissa, Sri Lanka. Cruise across sparkling blue waters and witness magnificent whales in their natural habitat.",
-    price: "",
-    pricePer: "Bespoke Custom Quote",
-    link: "/packages/mirissa-whale-watching-ocean-adventure",
-    route: "Mirissa",
-    badge: { text: "Whale Watching Experience", color: "amber" },
-  },
-  {
-    id: "one-day-galle-fort-southern-heritage",
-    slug: "galle-fort-southern-heritage-day-tour",
-    title: "Galle Fort & Southern Coastline Heritage Day Tour",
-    category: "1-day-tours" as FilterCategory,
-    categoryLabel: "1 day tours",
-    days: "One day tour",
-    pax: "1 – 8 Travelers (Private)",
-    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
-    image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&q=80",
-    meta: "One day tour",
-    inclusions: [
-      "Dedicated English-speaking Private Chauffeur Guide",
-      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
-    ],
-    description: "Explore the UNESCO-listed 17th-century Galle Dutch Fort, witness traditional stilt fishermen, visit sea turtle conservation centers, and enjoy a scenic mangrove boat safari on Madu River.",
-    overview: "Explore the UNESCO-listed 17th-century Galle Dutch Fort, witness traditional stilt fishermen, visit sea turtle conservation centers, and enjoy a scenic mangrove boat safari on Madu River.",
-    price: "",
-    pricePer: "Bespoke Custom Quote",
-    link: "/packages/mirissa-whale-watching-ocean-adventure",
-    route: "Unawatuna • Galle Fort • Turtle Hatchery • Madu River",
-    badge: { text: "UNESCO Heritage", color: "orange" },
-  },
-  {
-    id: "one-day-sigiriya-dambulla-excursion",
-    slug: "sigiriya-rock-dambulla-cave-day-excursion",
-    title: "Sigiriya Lion Rock & Dambulla Cave Day Excursion",
-    category: "1-day-tours" as FilterCategory,
-    categoryLabel: "1 day tours",
-    days: "One day tour",
-    pax: "1 – 8 Travelers (Private)",
-    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
-    image: "https://images.unsplash.com/photo-1588592886965-11f85ca4cc05?w=1200&q=80",
-    meta: "One day tour",
-    inclusions: [
-      "Dedicated English-speaking Private Chauffeur Guide",
-      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
-    ],
-    description: "Conquer the world-famous 5th-century Sigiriya Lion Rock citadel rising dramatically above the forest canopy, followed by the golden cave temples of Dambulla filled with ancient Buddhist frescoes.",
-    overview: "Conquer the world-famous 5th-century Sigiriya Lion Rock citadel rising dramatically above the forest canopy, followed by the golden cave temples of Dambulla filled with ancient Buddhist frescoes.",
-    price: "",
-    pricePer: "Bespoke Custom Quote",
-    link: "/packages/the-golden-triangle-of-ceylon",
-    route: "Hotel Pickup • Sigiriya Rock • Dambulla Cave Temple",
-    badge: { text: "Ancient Wonder", color: "teal" },
-  },
-  {
-    id: "one-day-udawalawe-wild-elephant-safari",
-    slug: "udawalawe-wild-elephant-safari-day-tour",
-    title: "Udawalawe Wild Elephant Safari Day Tour",
-    category: "1-day-tours" as FilterCategory,
-    categoryLabel: "1 day tours",
-    days: "One day tour",
-    pax: "1 – 8 Travelers (Private)",
-    vehicleType: "Private Luxury Chauffeur + 4x4 Safari Jeep",
-    image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=1200&q=80",
-    meta: "One day tour",
-    inclusions: [
-      "Dedicated English-speaking Private Chauffeur Guide",
-      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
-    ],
-    description: "Witness wild elephant herds roaming freely across Udawalawe National Park on an exclusive open-top 4x4 jeep safari, and observe orphaned calves being fed at the Elephant Transit Home.",
-    overview: "Witness wild elephant herds roaming freely across Udawalawe National Park on an exclusive open-top 4x4 jeep safari, and observe orphaned calves being fed at the Elephant Transit Home.",
-    price: "",
-    pricePer: "Bespoke Custom Quote",
-    link: "/packages/ceylon-unveiled-elephants-highlands-the-fort",
-    route: "Hotel Pickup • Udawalawe National Park • Elephant Transit Home",
-    badge: { text: "Wildlife Safari", color: "purple" },
-  },
-  {
-    id: "one-day-kandy-heritage-tea-country",
-    slug: "kandy-royal-heritage-tea-country-day-tour",
-    title: "Kandy Royal Heritage & Scenic Tea Country Day Tour",
-    category: "1-day-tours" as FilterCategory,
-    categoryLabel: "1 day tours",
-    days: "One day tour",
-    pax: "1 – 8 Travelers (Private)",
-    vehicleType: "Private A/C Luxury Van / Chauffeur SUV",
-    image: "https://images.unsplash.com/photo-1546708973-b339540b5162?w=1200&q=80",
-    meta: "One day tour",
-    inclusions: [
-      "Dedicated English-speaking Private Chauffeur Guide",
-      "VIP Air-Conditioned Vehicle with Fuel & Tolls Included",
-    ],
-    description: "Ascend to the royal hillside capital of Kandy to visit the sacred Temple of the Tooth Relic, stroll the lush Royal Botanical Gardens of Peradeniya, and tour a working Ceylon tea estate.",
-    overview: "Ascend to the royal hillside capital of Kandy to visit the sacred Temple of the Tooth Relic, stroll the lush Royal Botanical Gardens of Peradeniya, and tour a working Ceylon tea estate.",
-    price: "",
-    pricePer: "Bespoke Custom Quote",
-    link: "/packages/the-golden-triangle-of-ceylon",
-    route: "Hotel Pickup • Temple of the Tooth • Peradeniya Gardens • Tea Factory",
-    badge: { text: "Cultural Capital", color: "blue" },
-  },
-];
-
 export async function fetchOneDayPackages(): Promise<PackageItem[]> {
   const tryFetch = async (baseUrl: string): Promise<PackageItem[] | null> => {
     try {
       const res = await fetch(`${baseUrl}/api/v1/public/packages/one-day`, { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data)) {
           return json.data.map(mapPackageDto);
         }
       }
@@ -981,24 +863,15 @@ export async function fetchOneDayPackages(): Promise<PackageItem[]> {
 
   // 1. Try configured local / env API
   const primary = await tryFetch(API_BASE);
+  if (primary) return primary;
 
   // 2. Try live production API if local failed
-  const live = !primary && API_BASE !== "https://api.ominiyet.com" ? await tryFetch("https://api.ominiyet.com") : null;
-
-  const dbPkgs = primary || live || [];
-
-  // Merge with fallback curated 1-day tours so we always have a full attractive slider
-  const merged: PackageItem[] = [...dbPkgs];
-  const seenSlugsOrIds = new Set(merged.map((p) => p.slug || p.id));
-
-  for (const def of DEFAULT_ONE_DAY_PACKAGES) {
-    if (!seenSlugsOrIds.has(def.slug) && !seenSlugsOrIds.has(def.id)) {
-      merged.push(def);
-      seenSlugsOrIds.add(def.slug);
-    }
+  if (API_BASE !== "https://api.ominiyet.com") {
+    const live = await tryFetch("https://api.ominiyet.com");
+    if (live) return live;
   }
 
-  return merged;
+  return [];
 }
 
 export async function fetchPackageById(idOrSlug: string): Promise<PackageItem | null> {
