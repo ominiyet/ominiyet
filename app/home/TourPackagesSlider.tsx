@@ -63,7 +63,8 @@ export default function TourPackagesSlider() {
     async function load() {
       try {
         const data = await fetchActivePackages();
-        setPackages(sortPackagesAscending(data || []));
+        const multiDay = (data || []).filter((p) => !isOneDayTour(p));
+        setPackages(sortPackagesAscending(multiDay.length > 0 ? multiDay : data || []));
       } catch (err) {
         console.error("Error loading packages for slider:", err);
         setPackages([]);
