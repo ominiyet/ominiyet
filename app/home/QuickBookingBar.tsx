@@ -269,6 +269,13 @@ export default function QuickBookingBar() {
   const [isOneDayPickupLoading, setIsOneDayPickupLoading] = useState(false);
   const oneDayPickupRef = useRef<HTMLDivElement>(null);
 
+  const [oneDayDropoff, setOneDayDropoff] = useState("Bandaranaike Intl Airport (CMB)");
+  const [oneDayDropoffSearch, setOneDayDropoffSearch] = useState("");
+  const [isOneDayDropoffOpen, setIsOneDayDropoffOpen] = useState(false);
+  const [oneDayDropoffPlaces, setOneDayDropoffPlaces] = useState<any[]>([]);
+  const [isOneDayDropoffLoading, setIsOneDayDropoffLoading] = useState(false);
+  const oneDayDropoffRef = useRef<HTMLDivElement>(null);
+
   const [oneDayAdults, setOneDayAdults] = useState(2);
   const [oneDayChildren, setOneDayChildren] = useState(0);
   const [isOneDayGuestsOpen, setIsOneDayGuestsOpen] = useState(false);
@@ -312,6 +319,7 @@ export default function QuickBookingBar() {
   // Free API search for 1-Day Tour Pick-up location in Sri Lanka
   useEffect(() => {
     let active = true;
+    const delay = oneDayPickupSearch ? 250 : 0;
     const timer = setTimeout(async () => {
       try {
         setIsOneDayPickupLoading(true);
@@ -327,13 +335,40 @@ export default function QuickBookingBar() {
       } finally {
         if (active) setIsOneDayPickupLoading(false);
       }
-    }, 250);
+    }, delay);
 
     return () => {
       active = false;
       clearTimeout(timer);
     };
   }, [oneDayPickupSearch, isOneDayPickupOpen]);
+
+  // Free API search for 1-Day Tour Drop-off location in Sri Lanka
+  useEffect(() => {
+    let active = true;
+    const delay = oneDayDropoffSearch ? 250 : 0;
+    const timer = setTimeout(async () => {
+      try {
+        setIsOneDayDropoffLoading(true);
+        const res = await fetch(`/api/places?q=${encodeURIComponent(oneDayDropoffSearch)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (active && json.success && Array.isArray(json.data)) {
+            setOneDayDropoffPlaces(json.data);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch 1-day dropoff places from /api/places", err);
+      } finally {
+        if (active) setIsOneDayDropoffLoading(false);
+      }
+    }, delay);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [oneDayDropoffSearch, isOneDayDropoffOpen]);
 
   // ── Tab 3: Airport transfer state ──
   const [transferType, setTransferType] = useState("Airport (CMB) → Hotel / Destination");
@@ -418,6 +453,7 @@ export default function QuickBookingBar() {
       if (oneDayDestRef.current && !oneDayDestRef.current.contains(target)) setIsOneDayDestOpen(false);
       if (oneDayDateRef.current && !oneDayDateRef.current.contains(target)) setIsOneDayDateOpen(false);
       if (oneDayPickupRef.current && !oneDayPickupRef.current.contains(target)) setIsOneDayPickupOpen(false);
+      if (oneDayDropoffRef.current && !oneDayDropoffRef.current.contains(target)) setIsOneDayDropoffOpen(false);
       if (oneDayGuestsRef.current && !oneDayGuestsRef.current.contains(target)) setIsOneDayGuestsOpen(false);
 
       if (transferLocRef.current && !transferLocRef.current.contains(target)) setIsTransferLocOpen(false);
@@ -550,6 +586,7 @@ export default function QuickBookingBar() {
         `📍 *1 Day Tour / Destination:* ${selectedTourTitle} [1 Day]\n` +
         `📅 *Check-in Date:* ${dateText}\n` +
         `🚗 *Pick-up Location:* ${oneDayPickup || "Anywhere in Sri Lanka"}\n` +
+        `📍 *Drop-off Location:* ${oneDayDropoff || "Same as Pick-up / Anywhere in Sri Lanka"}\n` +
         `👥 *Travellers:* ${oneDayAdults} ${oneDayAdults === 1 ? "Adult" : "Adults"}${oneDayChildren > 0 ? `, ${oneDayChildren} Children` : ""}\n\n` +
         `Hello Ominiyet Tours Team! I would like to book/inquire about this 1 day tour. Please provide private chauffeur vehicle details, itinerary, and pricing. Thank you!`;
 
@@ -1282,7 +1319,7 @@ export default function QuickBookingBar() {
 
 
             {/* ══════════════════════════════════════════════════════════════════════════ */}
-            {/* 2. ONE DAY TOURS FORM (1-Day Tours Only, Single Check-in Date, Pick-up)   */}
+            {/* 2. ONE DAY TOURS FORM (1-Day Tours, Date, Pick-up, Drop-off, Guests)       */}
             {/* ══════════════════════════════════════════════════════════════════════════ */}
             {activeTab === "activities" && (
               <div className="rounded-2xl border-2 border-[#FF6500] bg-white shadow-md overflow-visible">
@@ -1290,8 +1327,14 @@ export default function QuickBookingBar() {
                   {/* Field 1: Destination (1-Day Tours ONLY, NO other categories) */}
                   <div
                     ref={oneDayDestRef}
-                    className="relative flex-[1.3] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsOneDayDestOpen(!isOneDayDestOpen)}
+                    className="relative flex-[1.2] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsOneDayDestOpen(!isOneDayDestOpen);
+                      setIsOneDayDateOpen(false);
+                      setIsOneDayPickupOpen(false);
+                      setIsOneDayDropoffOpen(false);
+                      setIsOneDayGuestsOpen(false);
+                    }}
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
                       <Compass className="w-5 h-5 text-[#FF6500]" />
@@ -1439,8 +1482,14 @@ export default function QuickBookingBar() {
                   {/* Field 2: Check-in Date (Single Date, NO check-out date) */}
                   <div
                     ref={oneDayDateRef}
-                    className="relative flex-1 min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsOneDayDateOpen(!isOneDayDateOpen)}
+                    className="relative flex-[0.95] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsOneDayDateOpen(!isOneDayDateOpen);
+                      setIsOneDayDestOpen(false);
+                      setIsOneDayPickupOpen(false);
+                      setIsOneDayDropoffOpen(false);
+                      setIsOneDayGuestsOpen(false);
+                    }}
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
                       <Calendar className="w-5 h-5 text-[#FF6500]" />
@@ -1520,11 +1569,17 @@ export default function QuickBookingBar() {
                     )}
                   </div>
 
-                  {/* Field 3: Pick-up Location (Same as Tour Package Form) */}
+                  {/* Field 3: Pick-up Location */}
                   <div
                     ref={oneDayPickupRef}
-                    className="relative flex-[1.2] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsOneDayPickupOpen(!isOneDayPickupOpen)}
+                    className="relative flex-[1.1] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsOneDayPickupOpen(!isOneDayPickupOpen);
+                      setIsOneDayDestOpen(false);
+                      setIsOneDayDateOpen(false);
+                      setIsOneDayDropoffOpen(false);
+                      setIsOneDayGuestsOpen(false);
+                    }}
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
                       <Car className="w-5 h-5 text-[#FF6500]" />
@@ -1626,11 +1681,155 @@ export default function QuickBookingBar() {
                     )}
                   </div>
 
-                  {/* Field 4: Travellers (Adults + Children Stepper) */}
+                  {/* Field 4: Drop-off Location */}
+                  <div
+                    ref={oneDayDropoffRef}
+                    className="relative flex-[1.1] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsOneDayDropoffOpen(!isOneDayDropoffOpen);
+                      setIsOneDayDestOpen(false);
+                      setIsOneDayDateOpen(false);
+                      setIsOneDayPickupOpen(false);
+                      setIsOneDayGuestsOpen(false);
+                    }}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
+                      <MapPin className="w-5 h-5 text-[#FF6500]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        Drop-off Location
+                      </span>
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {oneDayDropoff || "Search city, airport, hotel..."}
+                      </p>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isOneDayDropoffOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
+
+                    {/* Searchable Sri Lanka Places Popover */}
+                    {isOneDayDropoffOpen && (
+                      <div
+                        className="absolute left-0 sm:left-auto sm:right-0 md:left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
+                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Type drop-off hotel, airport, or city..."
+                            value={oneDayDropoffSearch}
+                            onChange={(e) => setOneDayDropoffSearch(e.target.value)}
+                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
+                            autoFocus
+                          />
+                          {isOneDayDropoffLoading && (
+                            <span className="w-3.5 h-3.5 border-2 border-[#FF6500] border-t-transparent rounded-full animate-spin shrink-0" />
+                          )}
+                          {oneDayDropoffSearch && !isOneDayDropoffLoading && (
+                            <button
+                              type="button"
+                              onClick={() => setOneDayDropoffSearch("")}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Quick 1-click option: Same as Pick-up location */}
+                        {oneDayPickup && (
+                          <div className="mb-1.5 px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOneDayDropoff(oneDayPickup);
+                                setIsOneDayDropoffOpen(false);
+                              }}
+                              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors ${
+                                oneDayDropoff === oneDayPickup
+                                  ? "bg-orange-100 text-[#FF6500]"
+                                  : "bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500]"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0 pr-2">
+                                <Car className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">Same as Pick-up: <span className="font-bold">{oneDayPickup}</span></span>
+                              </div>
+                              {oneDayDropoff === oneDayPickup && (
+                                <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" />
+                              )}
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Custom typed option if user entered specific address/hotel */}
+                        {oneDayDropoffSearch.trim().length > 1 && (
+                          <div className="mb-1.5 px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOneDayDropoff(oneDayDropoffSearch.trim());
+                                setIsOneDayDropoffOpen(false);
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500] text-xs font-semibold flex items-center gap-2 transition-colors"
+                            >
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">Use &quot;{oneDayDropoffSearch.trim()}&quot;</span>
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                          {oneDayDropoffPlaces.length === 0 && !isOneDayDropoffLoading ? (
+                            <p className="text-center py-4 text-xs text-gray-400">
+                              No locations found. You can type and use your custom location above.
+                            </p>
+                          ) : (
+                            oneDayDropoffPlaces.map((p, idx) => (
+                              <button
+                                key={`${p.id || idx}-${p.name}`}
+                                type="button"
+                                onClick={() => {
+                                  setOneDayDropoff(p.name);
+                                  setIsOneDayDropoffOpen(false);
+                                }}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
+                                  oneDayDropoff === p.name
+                                    ? "bg-orange-50 text-[#FF6500] font-semibold"
+                                    : "hover:bg-gray-50 text-gray-700"
+                                }`}
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0 pr-2">
+                                  <MapPin className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${oneDayDropoff === p.name ? "text-[#FF6500]" : "text-gray-400"}`} />
+                                  <div className="min-w-0">
+                                    <span className="font-semibold block truncate">{p.name}</span>
+                                    <span className="text-[11px] text-gray-500 font-normal truncate block">{p.fullName || p.city}</span>
+                                  </div>
+                                </div>
+                                {p.badge && (
+                                  <span className="shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                                    {p.badge}
+                                  </span>
+                                )}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Field 5: Travellers (Adults + Children Stepper) */}
                   <div
                     ref={oneDayGuestsRef}
-                    className="relative flex-1 min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsOneDayGuestsOpen(!isOneDayGuestsOpen)}
+                    className="relative flex-[0.95] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsOneDayGuestsOpen(!isOneDayGuestsOpen);
+                      setIsOneDayDestOpen(false);
+                      setIsOneDayDateOpen(false);
+                      setIsOneDayPickupOpen(false);
+                      setIsOneDayDropoffOpen(false);
+                    }}
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
                       <Users className="w-5 h-5 text-[#FF6500]" />
@@ -1716,11 +1915,11 @@ export default function QuickBookingBar() {
                     )}
                   </div>
 
-                  {/* Field 5: Inquire WhatsApp Action Button */}
+                  {/* Field 6: Inquire WhatsApp Action Button */}
                   <div className="p-2 flex items-center justify-center shrink-0">
                     <button
                       type="submit"
-                      className="w-full lg:w-auto h-full min-h-[48px] px-8 flex items-center justify-center gap-2.5 bg-[#FF6500] hover:bg-[#E05500] text-white font-bold rounded-xl text-sm transition-all duration-200 cursor-pointer shadow-md shadow-[#FF6500]/25 active:scale-95 group"
+                      className="w-full lg:w-auto h-full min-h-[48px] px-7 flex items-center justify-center gap-2.5 bg-[#FF6500] hover:bg-[#E05500] text-white font-bold rounded-xl text-sm transition-all duration-200 cursor-pointer shadow-md shadow-[#FF6500]/25 active:scale-95 group"
                     >
                       <i className="fa-brands fa-whatsapp text-lg" />
                       <span>Inquire</span>
