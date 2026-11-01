@@ -281,6 +281,13 @@ export default function QuickBookingBar() {
   const [isOneDayGuestsOpen, setIsOneDayGuestsOpen] = useState(false);
   const oneDayGuestsRef = useRef<HTMLDivElement>(null);
 
+  // When pick-up location is selected, auto-set drop-off to the same location (user can edit drop-off anytime)
+  const handleSelectOneDayPickup = (loc: string) => {
+    setOneDayPickup(loc);
+    setOneDayDropoff(loc);
+    setIsOneDayPickupOpen(false);
+  };
+
   // Load 1-day tours strictly from real database (under category "1 Day" / "1 day tours")
   useEffect(() => {
     let isMounted = true;
@@ -1630,8 +1637,7 @@ export default function QuickBookingBar() {
                             <button
                               type="button"
                               onClick={() => {
-                                setOneDayPickup(oneDayPickupSearch.trim());
-                                setIsOneDayPickupOpen(false);
+                                handleSelectOneDayPickup(oneDayPickupSearch.trim());
                               }}
                               className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500] text-xs font-semibold flex items-center gap-2 transition-colors"
                             >
@@ -1652,8 +1658,7 @@ export default function QuickBookingBar() {
                                 key={`${p.id || idx}-${p.name}`}
                                 type="button"
                                 onClick={() => {
-                                  setOneDayPickup(p.name);
-                                  setIsOneDayPickupOpen(false);
+                                  handleSelectOneDayPickup(p.name);
                                 }}
                                 className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
                                   oneDayPickup === p.name
