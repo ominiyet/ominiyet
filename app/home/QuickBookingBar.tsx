@@ -37,6 +37,7 @@ import {
   sortPackagesAscending,
   sortCategoriesAscending,
 } from "@/lib/packageData";
+import TourRouteMapModal from "@/components/common/TourRouteMapModal";
 
 type TabType = "packages" | "activities" | "transfers";
 
@@ -154,12 +155,20 @@ export default function QuickBookingBar() {
   // ── Tab 1: Tour packages state ──
   const [tourPackages, setTourPackages] = useState<PackageItem[]>(DEFAULT_PACKAGES);
   const [tourCategories, setTourCategories] = useState<TourCategoryItem[]>([]);
-  const [selectedPackage, setSelectedPackage] = useState<PackageItem | null>(() => DEFAULT_PACKAGES[0] || null);
+  const [selectedPackage, setSelectedPackage] = useState<PackageItem | null>(() => {
+    return DEFAULT_PACKAGES.find((p) => !isOneDayTour(p)) || DEFAULT_PACKAGES[0] || null;
+  });
   const [selectedPkgCategoryFilter, setSelectedPkgCategoryFilter] = useState<string>("all");
 
-  const [destination, setDestination] = useState<string>(() => DEFAULT_PACKAGES[0]?.title || "Sigiriya Lion Rock & Cultural Heritage");
+  const [destination, setDestination] = useState<string>(() => {
+    const initial = DEFAULT_PACKAGES.find((p) => !isOneDayTour(p)) || DEFAULT_PACKAGES[0] || null;
+    return initial?.title || "The Golden Triangle of Ceylon";
+  });
   const [isDestOpen, setIsDestOpen] = useState(false);
   const [destSearch, setDestSearch] = useState("");
+
+  // Interactive Route Map Modal state
+  const [selectedMapPackage, setSelectedMapPackage] = useState<PackageItem | null>(null);
 
   const [checkInDate, setCheckInDate] = useState("");
   const [checkOutDate, setCheckOutDate] = useState("");
@@ -502,6 +511,18 @@ export default function QuickBookingBar() {
     tourCategories.filter((c) => c.slug !== "all" && !isOneDayCategory(c))
   );
 
+  // Active tour package resolution for Interactive Route Map
+  const currentPackage =
+    selectedPackage ||
+    tourPackages.find((p) => p.title.toLowerCase() === destination.toLowerCase()) ||
+    DEFAULT_PACKAGES.find((p) => p.title.toLowerCase() === destination.toLowerCase()) ||
+    null;
+
+  const currentOneDayPackage =
+    selectedOneDayTour ||
+    oneDayTours.find((p) => p.title.toLowerCase() === oneDayDestination.toLowerCase()) ||
+    null;
+
   // Filtered destination lists
   const filteredDestinations = allDestinations.filter(
     (d) =>
@@ -834,20 +855,52 @@ export default function QuickBookingBar() {
                     className="relative flex-[1.3] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
                     onClick={() => setIsDestOpen(!isDestOpen)}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <Compass className="w-5 h-5 text-[#FF6500]" />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        if (currentPackage) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSelectedMapPackage(currentPackage);
+                        }
+                      }}
+                      className={`w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-all ${
+                        currentPackage ? "hover:bg-teal-50 hover:text-[#1A7A6E] cursor-pointer" : ""
+                      }`}
+                      title={currentPackage ? "Click to view route on interactive map" : undefined}
+                    >
+                      <Compass className="w-5 h-5" />
+                    </button>
                     <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Destination
-                      </span>
+                      <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                        <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                          Destination
+                        </span>
+                        {currentPackage && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedMapPackage(currentPackage);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-[#1A7A6E] bg-teal-50 hover:bg-[#1A7A6E] hover:text-white border border-teal-200/80 transition-all cursor-pointer shadow-2xs group/map active:scale-95"
+                            title="View tour route on interactive map"
+                          >
+                            <MapPin className="w-2.5 h-2.5 text-[#1A7A6E] group-hover/map:text-white transition-colors" />
+                            <span className="underline decoration-teal-300 decoration-1 underline-offset-2 group-hover/map:no-underline font-semibold">
+                              View on map
+                            </span>
+                          </button>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p className="text-sm font-semibold text-gray-900 truncate">
                           {destination || "Select Tour Package"}
                         </p>
-                        {selectedPackage && (
+                        {currentPackage && (
                           <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-[#FF6500] font-bold text-[10px] tracking-wide">
-                            {formatCategoryBadge(selectedPackage.category, selectedPackage.categoryLabel, selectedPackage.days)}
+                            {formatCategoryBadge(currentPackage.category, currentPackage.categoryLabel, currentPackage.days)}
                           </span>
                         )}
                       </div>
@@ -953,6 +1006,19 @@ export default function QuickBookingBar() {
                                     </div>
                                   </div>
                                   <div className="shrink-0 flex items-center gap-1.5 ml-2">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        setSelectedMapPackage(pkg);
+                                      }}
+                                      className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-[#1A7A6E] hover:text-white bg-teal-50 hover:bg-[#1A7A6E] border border-teal-200/80 transition-all cursor-pointer shadow-2xs"
+                                      title="Preview route on map"
+                                    >
+                                      <MapPin className="w-2.5 h-2.5" />
+                                      <span>View on map</span>
+                                    </button>
                                     {/* Autofill Element Label: Tour Package Category like "1 - 2 Days" */}
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-100/90 text-[#FF6500] border border-orange-200/80 whitespace-nowrap shadow-2xs">
                                       {badge}
@@ -1331,13 +1397,45 @@ export default function QuickBookingBar() {
                       setIsOneDayGuestsOpen(false);
                     }}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <Compass className="w-5 h-5 text-[#FF6500]" />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        if (currentOneDayPackage) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSelectedMapPackage(currentOneDayPackage);
+                        }
+                      }}
+                      className={`w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-all ${
+                        currentOneDayPackage ? "hover:bg-teal-50 hover:text-[#1A7A6E] cursor-pointer" : ""
+                      }`}
+                      title={currentOneDayPackage ? "Click to view route on interactive map" : undefined}
+                    >
+                      <Compass className="w-5 h-5" />
+                    </button>
                     <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Destination
-                      </span>
+                      <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                        <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                          Destination
+                        </span>
+                        {currentOneDayPackage && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedMapPackage(currentOneDayPackage);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-[#1A7A6E] bg-teal-50 hover:bg-[#1A7A6E] hover:text-white border border-teal-200/80 transition-all cursor-pointer shadow-2xs group/map active:scale-95"
+                            title="View tour route on interactive map"
+                          >
+                            <MapPin className="w-2.5 h-2.5 text-[#1A7A6E] group-hover/map:text-white transition-colors" />
+                            <span className="underline decoration-teal-300 decoration-1 underline-offset-2 group-hover/map:no-underline font-semibold">
+                              View on map
+                            </span>
+                          </button>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p className="text-sm font-semibold text-gray-900 truncate">
                           {isOneDayLoading
@@ -1460,11 +1558,26 @@ export default function QuickBookingBar() {
                                       </div>
                                     </div>
                                   </div>
-                                  {isSelected && (
-                                    <div className="w-5 h-5 rounded-full bg-[#FF6500] text-white flex items-center justify-center shrink-0">
-                                      <Check className="w-3 h-3 stroke-[3]" />
-                                    </div>
-                                  )}
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        setSelectedMapPackage(pkg);
+                                      }}
+                                      className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-[#1A7A6E] hover:text-white bg-teal-50 hover:bg-[#1A7A6E] border border-teal-200/80 transition-all cursor-pointer shadow-2xs"
+                                      title="Preview route on map"
+                                    >
+                                      <MapPin className="w-2.5 h-2.5" />
+                                      <span>View on map</span>
+                                    </button>
+                                    {isSelected && (
+                                      <div className="w-5 h-5 rounded-full bg-[#FF6500] text-white flex items-center justify-center shrink-0">
+                                        <Check className="w-3 h-3 stroke-[3]" />
+                                      </div>
+                                    )}
+                                  </div>
                                 </button>
                               );
                             })
@@ -2170,6 +2283,13 @@ export default function QuickBookingBar() {
             )}
           </form>
         </div>
+
+        {/* Interactive Tour Route Map Modal */}
+        <TourRouteMapModal
+          isOpen={!!selectedMapPackage}
+          onClose={() => setSelectedMapPackage(null)}
+          pkg={selectedMapPackage}
+        />
     </section>
   );
 }

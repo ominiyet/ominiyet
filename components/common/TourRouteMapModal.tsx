@@ -14,6 +14,7 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
+import type { Map as LeafletMap } from "leaflet";
 import { PackageItem } from "@/lib/packageData";
 
 interface TourRouteMapModalProps {
@@ -81,6 +82,40 @@ export function parseTourRouteWaypoints(pkg?: PackageItem | null): RouteStop[] {
 
   const rawRoute = (pkg.route || pkg.locationName || "").trim();
   if (!rawRoute) {
+    // Check if title matches any known Sri Lanka destination
+    const normTitle = normalizePlace(pkg.title || "");
+    for (const key of Object.keys(SRI_LANKA_DESTINATIONS)) {
+      if (normTitle.includes(key)) {
+        const dest = SRI_LANKA_DESTINATIONS[key];
+        return [
+          {
+            order: 1,
+            key: "pickup",
+            name: "Ominiyet Villa Unawatuna / Airport",
+            lat: 6.0118,
+            lng: 80.2494,
+            notes: "Chauffeur Pick-up Point",
+          },
+          {
+            order: 2,
+            key: key,
+            name: dest.label,
+            lat: dest.lat,
+            lng: dest.lng,
+            notes: pkg.title,
+          },
+          {
+            order: 3,
+            key: "dropoff",
+            name: "Return Drop-off (Ominiyet Villa / Hotel)",
+            lat: 6.0118,
+            lng: 80.2494,
+            notes: "Comfortable Return Journey",
+          },
+        ];
+      }
+    }
+
     // Fallback: If package only has latitude/longitude
     if (pkg.latitude && pkg.longitude) {
       return [
@@ -149,6 +184,42 @@ export function parseTourRouteWaypoints(pkg?: PackageItem | null): RouteStop[] {
     }
   });
 
+  // If no stops matched from route text, attempt fallback to title
+  if (stops.length === 0) {
+    const normTitle = normalizePlace(pkg.title || "");
+    for (const key of Object.keys(SRI_LANKA_DESTINATIONS)) {
+      if (normTitle.includes(key)) {
+        const dest = SRI_LANKA_DESTINATIONS[key];
+        return [
+          {
+            order: 1,
+            key: "pickup",
+            name: "Ominiyet Villa Unawatuna / Airport",
+            lat: 6.0118,
+            lng: 80.2494,
+            notes: "Chauffeur Pick-up Point",
+          },
+          {
+            order: 2,
+            key: key,
+            name: dest.label,
+            lat: dest.lat,
+            lng: dest.lng,
+            notes: pkg.title,
+          },
+          {
+            order: 3,
+            key: "dropoff",
+            name: "Return Drop-off (Ominiyet Villa / Hotel)",
+            lat: 6.0118,
+            lng: 80.2494,
+            notes: "Comfortable Return Journey",
+          },
+        ];
+      }
+    }
+  }
+
   // If single destination (e.g. Mirissa), connect from Pickup to Mirissa and return
   if (stops.length === 1) {
     const mainStop = stops[0];
@@ -186,7 +257,7 @@ export function parseTourRouteWaypoints(pkg?: PackageItem | null): RouteStop[] {
 
 export default function TourRouteMapModal({ isOpen, onClose, pkg }: TourRouteMapModalProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
+  const mapInstanceRef = useRef<LeafletMap | null>(null);
   const [selectedStopIndex, setSelectedStopIndex] = useState<number>(0);
   const [isMaximized, setIsMaximized] = useState(false);
 
@@ -219,6 +290,9 @@ export default function TourRouteMapModal({ isOpen, onClose, pkg }: TourRouteMap
         if (mapInstanceRef.current) {
           mapInstanceRef.current.remove();
           mapInstanceRef.current = null;
+        }
+        if (mapContainerRef.current && (mapContainerRef.current as HTMLElement & { _leaflet_id?: number | null })._leaflet_id) {
+          (mapContainerRef.current as HTMLElement & { _leaflet_id?: number | null })._leaflet_id = null;
         }
 
         // Default Sri Lanka Center
