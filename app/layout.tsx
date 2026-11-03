@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import Header from "@/components/nav/Header";
 import Footer from "@/components/Footer";
 import VisitorTracker from "@/components/analytics/VisitorTracker";
+import Script from "next/script";
 
 import PageTransition from "@/components/common/PageTransition";
 import InitialMapLoader from "@/components/common/InitialMapLoader";
@@ -77,27 +78,25 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico" },
-      { url: "/icon.png", type: "image/png" }
+      { url: "/icon.png", type: "image/png" },
     ],
-    apple: [
-      { url: "/apple-icon.png" }
-    ],
+    apple: [{ url: "/apple-icon.png" }],
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-      <html lang="en">
+    <html lang="en">
       <head>
         <meta name="theme-color" content="#FF6500" />
         <meta name="msapplication-navbutton-color" content="#FF6500" />
         <meta name="apple-mobile-web-app-status-bar-style" content="#FF6500" />
         <meta name="facebook-domain-verification" content="udj9uqpoj9kapnfkb98yevd75tu9ep" />
         <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-            crossOrigin="anonymous"
-            referrerPolicy="no-referrer"
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
         />
         <script
           type="application/ld+json"
@@ -105,33 +104,48 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "TravelAgency",
-              "name": "Ominiyet Tours",
-              "alternateName": "Ominiyet Tours Sri Lanka",
-              "url": "https://ominiyet.com",
-              "logo": "https://ominiyet.com/logo.png",
-              "telephone": "+94706459413",
-              "priceRange": "$$",
-              "description": "Curated Sri Lanka tour packages, 1-day excursions, and luxury private chauffeur holiday services.",
-              "address": {
+              name: "Ominiyet Tours",
+              alternateName: "Ominiyet Tours Sri Lanka",
+              url: "https://ominiyet.com",
+              logo: "https://ominiyet.com/logo.png",
+              telephone: "+94706459413",
+              priceRange: "$$",
+              description:
+                "Curated Sri Lanka tour packages, 1-day excursions, and luxury private chauffeur holiday services.",
+              address: {
                 "@type": "PostalAddress",
-                "addressCountry": "LK"
-              }
+                addressCountry: "LK",
+              },
             }),
           }}
         />
       </head>
       <body className="flex min-h-screen flex-col bg-white text-gray-900 antialiased">
-      <ScrollProgressIndicator />
-      <LanguageProvider>
-        <InitialMapLoader />
-        <VisitorTracker />
-        <Header />
-        <main className="w-full flex-1 flex flex-col">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <Footer />
-      </LanguageProvider>
+        {/* Google Analytics */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-QW4R9CCMSD"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-QW4R9CCMSD');
+          `}
+        </Script>
+
+        <ScrollProgressIndicator />
+        <LanguageProvider>
+          <InitialMapLoader />
+          <VisitorTracker />
+          <Header />
+          <main className="w-full flex-1 flex flex-col">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <Footer />
+        </LanguageProvider>
       </body>
-      </html>
+    </html>
   );
 }
