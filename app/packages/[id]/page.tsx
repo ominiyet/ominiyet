@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState, useCallback, useMemo } from "react";
+import { use, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -12,7 +12,6 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageSquare,
-  Share2,
   ArrowLeft,
   ArrowRight,
   Sparkles,
@@ -22,7 +21,6 @@ import {
   Image as ImageIcon,
   Maximize2,
   X,
-  ExternalLink,
   PhoneCall,
   Clock,
   CheckCircle2,
@@ -35,136 +33,11 @@ import {
   parseGalleryImages,
   getYouTubeEmbedUrl,
 } from "@/lib/packageData";
-import {
-  sriLankaDistricts,
-  sriLankaViewBox,
-} from "../../home/sriLankaDistricts";
+import TourInlineRouteMap from "@/components/common/TourInlineRouteMap";
+import TourRouteMapModal from "@/components/common/TourRouteMapModal";
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-function coordsToSvgPoint(lat: number, lng: number): { x: number; y: number } {
-  const minLat = 5.85;
-  const maxLat = 9.88;
-  const minLng = 79.6;
-  const maxLng = 81.95;
-
-  const xPercent = (lng - minLng) / (maxLng - minLng);
-  const yPercent = 1 - (lat - minLat) / (maxLat - minLat);
-
-  const svgWidth = 450;
-  const svgHeight = 793;
-
-  return {
-    x: Math.round(Math.max(18, Math.min(svgWidth - 18, xPercent * svgWidth))),
-    y: Math.round(Math.max(18, Math.min(svgHeight - 18, yPercent * svgHeight))),
-  };
-}
-
-const SRI_LANKA_LOCATIONS: Record<string, { lat: number; lng: number; name: string }> = {
-  // Western / Airport
-  colombo: { lat: 6.9271, lng: 79.8612, name: "Colombo" },
-  negombo: { lat: 7.2008, lng: 79.8737, name: "Negombo" },
-  airport: { lat: 7.1808, lng: 79.8841, name: "Airport" },
-  katunayake: { lat: 7.1808, lng: 79.8841, name: "Airport" },
-  kalutara: { lat: 6.5854, lng: 79.9607, name: "Kalutara" },
-  wadduwa: { lat: 6.6667, lng: 79.9333, name: "Wadduwa" },
-  bentota: { lat: 6.4259, lng: 79.9984, name: "Bentota" },
-  beruwala: { lat: 6.4788, lng: 79.9828, name: "Beruwala" },
-  aluthgama: { lat: 6.4333, lng: 80.0, name: "Aluthgama" },
-  mountlavinia: { lat: 6.8388, lng: 79.8653, name: "Mount Lavinia" },
-
-  // Cultural Triangle & Central
-  kandy: { lat: 7.2906, lng: 80.6337, name: "Kandy" },
-  peradeniya: { lat: 7.2608, lng: 80.5969, name: "Peradeniya" },
-  matale: { lat: 7.4675, lng: 80.6234, name: "Matale" },
-  dambulla: { lat: 7.8731, lng: 80.6517, name: "Dambulla" },
-  sigiriya: { lat: 7.957, lng: 80.7603, name: "Sigiriya" },
-  habarana: { lat: 8.0337, lng: 80.7516, name: "Habarana" },
-  polonnaruwa: { lat: 7.9403, lng: 81.0188, name: "Polonnaruwa" },
-  anuradhapura: { lat: 8.3114, lng: 80.4037, name: "Anuradhapura" },
-  mihintale: { lat: 8.3512, lng: 80.5056, name: "Mihintale" },
-  pinnawala: { lat: 7.3014, lng: 80.3872, name: "Pinnawala" },
-  kurunegala: { lat: 7.4863, lng: 80.3623, name: "Kurunegala" },
-  minneriya: { lat: 8.0333, lng: 80.8333, name: "Minneriya" },
-  giritale: { lat: 7.9833, lng: 80.9167, name: "Giritale" },
-  kaudulla: { lat: 8.15, lng: 80.9, name: "Kaudulla" },
-
-  // Hill Country / Highlands
-  nuwaraeliya: { lat: 6.9497, lng: 80.7891, name: "Nuwara Eliya" },
-  "nuwara eliya": { lat: 6.9497, lng: 80.7891, name: "Nuwara Eliya" },
-  ella: { lat: 6.8667, lng: 81.0466, name: "Ella" },
-  haputale: { lat: 6.7681, lng: 80.9572, name: "Haputale" },
-  bandarawela: { lat: 6.8333, lng: 80.9833, name: "Bandarawela" },
-  hatton: { lat: 6.8917, lng: 80.5958, name: "Hatton" },
-  kitulgala: { lat: 6.9944, lng: 80.4139, name: "Kitulgala" },
-  "adams peak": { lat: 6.8096, lng: 80.4994, name: "Adam's Peak" },
-  "sri pada": { lat: 6.8096, lng: 80.4994, name: "Sri Pada" },
-  hortonplains: { lat: 6.8028, lng: 80.8033, name: "Horton Plains" },
-  badulla: { lat: 6.9934, lng: 81.055, name: "Badulla" },
-  knuckles: { lat: 7.4333, lng: 80.8, name: "Knuckles" },
-
-  // Southern Coast & Wildlife
-  galle: { lat: 6.0535, lng: 80.221, name: "Galle" },
-  unawatuna: { lat: 6.0108, lng: 80.2489, name: "Unawatuna" },
-  hikkaduwa: { lat: 6.1395, lng: 80.1063, name: "Hikkaduwa" },
-  koggala: { lat: 5.9917, lng: 80.3278, name: "Koggala" },
-  ahangama: { lat: 5.9722, lng: 80.3653, name: "Ahangama" },
-  weligama: { lat: 5.9736, lng: 80.4294, name: "Weligama" },
-  mirissa: { lat: 5.9483, lng: 80.4716, name: "Mirissa" },
-  matara: { lat: 5.9549, lng: 80.555, name: "Matara" },
-  dikwella: { lat: 5.9667, lng: 80.6833, name: "Dickwella" },
-  dickwella: { lat: 5.9667, lng: 80.6833, name: "Dickwella" },
-  tangalle: { lat: 6.0242, lng: 80.7941, name: "Tangalle" },
-  hambantota: { lat: 6.1246, lng: 81.1185, name: "Hambantota" },
-  "palatupana gate": { lat: 6.2815, lng: 81.4126, name: "Palatupana Gate" },
-  palatupana: { lat: 6.2764, lng: 81.403, name: "Palatupana" },
-  palatupanagate: { lat: 6.2815, lng: 81.4126, name: "Palatupana Gate" },
-  "yala national park": { lat: 6.3686, lng: 81.4727, name: "Yala National Park" },
-  yalanationalpark: { lat: 6.3686, lng: 81.4727, name: "Yala National Park" },
-  "yala block 1": { lat: 6.3486, lng: 81.4505, name: "Yala Block 1" },
-  yalablock1: { lat: 6.3486, lng: 81.4505, name: "Yala Block 1" },
-  kataragama: { lat: 6.4136, lng: 81.3324, name: "Kataragama" },
-  yala: { lat: 6.3686, lng: 81.4727, name: "Yala" },
-  udawalawe: { lat: 6.4744, lng: 80.8986, name: "Udawalawe" },
-  bundala: { lat: 6.1833, lng: 81.2333, name: "Bundala" },
-  sinharaja: { lat: 6.4069, lng: 80.4603, name: "Sinharaja" },
-  tissa: { lat: 6.2804, lng: 81.2871, name: "Tissamaharama" },
-  tissamaharama: { lat: 6.2804, lng: 81.2871, name: "Tissamaharama" },
-  ominiyet: { lat: 6.0329, lng: 80.2168, name: "Ominiyet Tours" },
-
-  // Eastern Coast
-  trincomalee: { lat: 8.5874, lng: 81.2152, name: "Trincomalee" },
-  nilaveli: { lat: 8.6833, lng: 81.1833, name: "Nilaveli" },
-  pasikuda: { lat: 7.925, lng: 81.5667, name: "Pasikuda" },
-  passikudah: { lat: 7.925, lng: 81.5667, name: "Passikudah" },
-  batticaloa: { lat: 7.731, lng: 81.6747, name: "Batticaloa" },
-  arugambay: { lat: 6.8419, lng: 81.8344, name: "Arugam Bay" },
-  "arugam bay": { lat: 6.8419, lng: 81.8344, name: "Arugam Bay" },
-
-  // Northern & North Western
-  jaffna: { lat: 9.6615, lng: 80.0255, name: "Jaffna" },
-  mannar: { lat: 8.981, lng: 79.9044, name: "Mannar" },
-  wilpattu: { lat: 8.4556, lng: 80.0078, name: "Wilpattu" },
-  kalpitiya: { lat: 8.2333, lng: 79.7667, name: "Kalpitiya" },
-  chilaw: { lat: 7.5758, lng: 79.7953, name: "Chilaw" },
-  puttalam: { lat: 8.0333, lng: 79.8333, name: "Puttalam" },
-  vavuniya: { lat: 8.7514, lng: 80.4971, name: "Vavuniya" },
-};
-
-function findLocationCoords(name: string): { lat: number; lng: number; displayName: string } | null {
-  if (!name) return null;
-  const clean = name.toLowerCase().trim().replace(/[^a-z0-9 ]/g, "");
-  if (SRI_LANKA_LOCATIONS[clean]) {
-    return { ...SRI_LANKA_LOCATIONS[clean], displayName: SRI_LANKA_LOCATIONS[clean].name };
-  }
-  for (const [key, loc] of Object.entries(SRI_LANKA_LOCATIONS)) {
-    if (clean.includes(key) || key.includes(clean)) {
-      return { ...loc, displayName: loc.name };
-    }
-  }
-  return null;
 }
 
 export default function PackageDetailPage({ params }: PageProps) {
@@ -179,71 +52,21 @@ export default function PackageDetailPage({ params }: PageProps) {
   const [currentSlide, setCurrentSlide] = useState<number>(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [activeMediaTab, setActiveMediaTab] = useState<"photos" | "video">("photos");
-  const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
   // Mobile Touch Swipe State
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
-  // Dynamic Geocoding State (declared at top level to obey React Hook rules)
-  const [resolvedWaypoints, setResolvedWaypoints] = useState<
-    { name: string; lat: number; lng: number }[]
-  >([]);
+  // Full interactive route map modal state
+  const [isMapModalOpen, setIsMapModalOpen] = useState<boolean>(false);
 
-  // Parse route waypoints for visual badge display & SVG map routing
-  const routeWaypoints = useMemo(() => {
-    if (!tour?.route) return [];
-    return tour.route
-      .split(/(?:->|→|—|–|-|>|,)/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [tour?.route]);
-
-  // Geocode all stops in sequence using free API with local fallback
-  useEffect(() => {
-    if (routeWaypoints.length === 0) {
-      setResolvedWaypoints([]);
-      return;
-    }
-
-    let isMounted = true;
-
-    // 1. Instant fallback coordinates from internal dictionary so map shows immediately
-    const initialList = routeWaypoints.map((wp) => {
-      const loc = findLocationCoords(wp);
-      return {
-        name: wp,
-        lat: loc?.lat ?? 6.2804,
-        lng: loc?.lng ?? 81.2871,
-      };
-    });
-    setResolvedWaypoints(initialList);
-
-    // 2. Fetch accurate coordinates from free Geocoding API route
-    fetch("/api/geocode", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ queries: routeWaypoints }),
-    })
-      .then((res) => res.json())
-      .then((json) => {
-        if (isMounted && json.success && Array.isArray(json.data)) {
-          const liveList = json.data.map((item: any, idx: number) => ({
-            name: routeWaypoints[idx] || item.name || item.query,
-            lat: typeof item.lat === "number" ? item.lat : parseFloat(item.lat),
-            lng: typeof item.lng === "number" ? item.lng : parseFloat(item.lng),
-          }));
-          setResolvedWaypoints(liveList);
-        }
-      })
-      .catch((err) => {
-        console.warn("Live geocoding fallback used:", err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [routeWaypoints]);
+  // Parse route waypoints for visual badge display
+  const routeWaypoints = tour?.route
+    ? tour.route
+        .split(/(?:->|→|—|–|-|>|,)/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
   useEffect(() => {
     async function loadTourData() {
@@ -314,14 +137,6 @@ export default function PackageDetailPage({ params }: PageProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [nextSlide, prevSlide]);
 
-  const handleShare = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FDFBF7] flex flex-col items-center justify-center py-32 space-y-4 px-4">
@@ -362,35 +177,6 @@ export default function PackageDetailPage({ params }: PageProps) {
     `Hi Ominiyet Tours, I would like to book or inquire about the "${tour.title}" tour package (Tour ID: ${tour.id}). Please share availability and customized rates.`
   );
   const whatsappUrl = `https://wa.me/94706459413?text=${whatsappMessage}`;
-
-  // Map each waypoint stop to SVG coordinate, preserving every waypoint
-  const routePoints: { x: number; y: number; name: string; lat: number; lng: number }[] = [];
-  resolvedWaypoints.forEach((wp, idx) => {
-    let pt = coordsToSvgPoint(wp.lat, wp.lng);
-    const prev = routePoints[routePoints.length - 1];
-    // If consecutive points share the exact same SVG coordinate, apply a tiny 4px visual offset so both markers remain visible
-    if (prev && Math.abs(prev.x - pt.x) < 3 && Math.abs(prev.y - pt.y) < 3) {
-      pt = { x: pt.x + 4, y: pt.y - 4 };
-    }
-    routePoints.push({ ...pt, name: wp.name, lat: wp.lat, lng: wp.lng });
-  });
-
-  const hasCustomCoords = Boolean(tour.latitude && tour.longitude);
-  const primaryPinCoords = hasCustomCoords
-    ? coordsToSvgPoint(tour.latitude!, tour.longitude!)
-    : routePoints.length > 0
-    ? { x: routePoints[0].x, y: routePoints[0].y }
-    : coordsToSvgPoint(6.0329, 80.2168);
-
-  const routePathD =
-    routePoints.length >= 2
-      ? routePoints.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")
-      : "";
-
-  const googleMapsUrl =
-    routePoints.length >= 2
-      ? `https://www.google.com/maps/dir/${routePoints.map((p) => encodeURIComponent(p.name + ", Sri Lanka")).join("/")}`
-      : `https://www.google.com/maps/search/?api=1&query=${tour.latitude || 6.0329},${tour.longitude || 80.2168}`;
 
   const otherTours = allPackages
     .filter((p) => p.id !== tour.id && p.slug !== tour.slug)
@@ -942,282 +728,11 @@ export default function PackageDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            {/* Sri Lanka Tour Route & Location Map (under Private Concierge Booking) */}
-            {(Boolean(tour.latitude && tour.longitude) || routePoints.length > 0 || routeWaypoints.length > 0) && (
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E2DDD5] shadow-lg space-y-3.5 sm:space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] sm:text-xs font-bold text-[#FF6500] uppercase tracking-wider block">
-                      {routePoints.length >= 2 ? "Island Travel Route" : "Island Location"}
-                    </span>
-                    <h3 className="text-base sm:text-lg font-black text-[#1A1A2E] flex items-center gap-1.5">
-                      {routePoints.length >= 2 ? (
-                        <Compass className="w-4 h-4 text-[#FF6500]" />
-                      ) : (
-                        <MapPin className="w-4 h-4 text-[#FF6500]" />
-                      )}
-                      <span>
-                        {routePoints.length >= 2
-                          ? "Tour Route Circuit"
-                          : tour.locationName || "Tour Location Pinpoint"}
-                      </span>
-                    </h3>
-                  </div>
-                  {routePoints.length >= 2 ? (
-                    <span className="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#FF6500]/10 text-[#FF6500] border border-[#FF6500]/25">
-                      {routePoints.length} Waypoints
-                    </span>
-                  ) : tour.latitude && tour.longitude ? (
-                    <span className="text-[10px] sm:text-xs font-mono text-[#5C6B7A]">
-                      {tour.latitude.toFixed(2)}°N, {tour.longitude.toFixed(2)}°E
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="relative w-full h-56 sm:h-64 bg-slate-50 rounded-xl sm:rounded-2xl overflow-hidden border border-[#E2DDD5] flex items-center justify-center">
-                  <svg viewBox={sriLankaViewBox} className="h-full w-auto max-w-full drop-shadow-xs">
-                    {sriLankaDistricts.map((d) => (
-                      <path
-                        key={d.id}
-                        d={d.path}
-                        fill="#E2E8F0"
-                        stroke="#CBD5E1"
-                        strokeWidth="1"
-                      />
-                    ))}
-
-                    {/* Route Connecting Lines */}
-                    {routePathD && (
-                      <>
-                        {/* Ambient glow under the path */}
-                        <path
-                          d={routePathD}
-                          fill="none"
-                          stroke="#FF6500"
-                          strokeWidth="8"
-                          opacity="0.22"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        {/* Solid base guide line */}
-                        <path
-                          d={routePathD}
-                          fill="none"
-                          stroke="#FF6500"
-                          strokeWidth="2.5"
-                          opacity="0.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        {/* Main dashed animated route path */}
-                        <path
-                          d={routePathD}
-                          fill="none"
-                          stroke="#FF6500"
-                          strokeWidth="3.2"
-                          strokeDasharray="7 5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-
-                        {/* ── Continuous Live Movement Dot Traveling Along the Route Circuit ── */}
-                        <g className="pointer-events-none select-none">
-                          {/* Pulsing Beacon Aura */}
-                          <circle r="12" fill="#FF6500" opacity="0.35">
-                            <animateMotion
-                              path={routePathD}
-                              dur="6s"
-                              repeatCount="indefinite"
-                              rotate="auto"
-                            />
-                            <animate
-                              attributeName="r"
-                              values="6;16;6"
-                              dur="1.5s"
-                              repeatCount="indefinite"
-                            />
-                            <animate
-                              attributeName="opacity"
-                              values="0.45;0.05;0.45"
-                              dur="1.5s"
-                              repeatCount="indefinite"
-                            />
-                          </circle>
-
-                          {/* Bright Center Dot with White Border & Orange Glow */}
-                          <circle
-                            r="5.5"
-                            fill="#FF6500"
-                            stroke="#FFFFFF"
-                            strokeWidth="2"
-                            filter="drop-shadow(0 0 6px rgba(255, 101, 0, 0.95))"
-                          >
-                            <animateMotion
-                              path={routePathD}
-                              dur="6s"
-                              repeatCount="indefinite"
-                              rotate="auto"
-                            />
-                          </circle>
-
-                          {/* Inner White Gleam */}
-                          <circle r="2" fill="#FFFFFF">
-                            <animateMotion
-                              path={routePathD}
-                              dur="6s"
-                              repeatCount="indefinite"
-                              rotate="auto"
-                            />
-                          </circle>
-                        </g>
-                      </>
-                    )}
-
-                    {/* Route Waypoint Points on SVG */}
-                    {routePoints.length >= 2 ? (
-                      routePoints.map((pt, idx) => {
-                        const isStart = idx === 0;
-                        const isEnd = idx === routePoints.length - 1;
-                        const isEven = idx % 2 === 0;
-                        return (
-                          <g key={`pt-${idx}`}>
-                            {/* Ping animation on start and end points */}
-                            {(isStart || isEnd) && (
-                              <circle
-                                cx={pt.x}
-                                cy={pt.y}
-                                r="18"
-                                fill={isStart ? "#1A7A6E" : "#FF6500"}
-                                opacity="0.3"
-                                className="animate-ping"
-                              />
-                            )}
-                            {/* Waypoint Dot */}
-                            <circle
-                              cx={pt.x}
-                              cy={pt.y}
-                              r={8}
-                              fill={isStart ? "#1A7A6E" : isEnd ? "#FF6500" : "#1A1A2E"}
-                              stroke="#FFFFFF"
-                              strokeWidth={2}
-                              className="drop-shadow-xs"
-                            />
-                            {/* Stop Number Inside Pin */}
-                            <text
-                              x={pt.x}
-                              y={pt.y + 2.5}
-                              textAnchor="middle"
-                              fontSize="7.5"
-                              fontWeight="bold"
-                              fill="#FFFFFF"
-                              className="pointer-events-none select-none font-mono"
-                            >
-                              {idx + 1}
-                            </text>
-
-                            {/* Waypoint Name Badge */}
-                            <g className="pointer-events-none select-none">
-                              <rect
-                                x={pt.x > 330 ? pt.x - 76 : pt.x + 9}
-                                y={isEven ? pt.y - 18 : pt.y + 3}
-                                width={Math.min(84, Math.max(34, pt.name.length * 6 + 14))}
-                                height="15"
-                                rx="7.5"
-                                fill="rgba(255, 255, 255, 0.95)"
-                                stroke={isStart ? "#1A7A6E" : isEnd ? "#FF6500" : "#CBD5E1"}
-                                strokeWidth="0.8"
-                                className="drop-shadow-xs"
-                              />
-                              <text
-                                x={pt.x > 330 ? pt.x - 70 : pt.x + 15}
-                                y={isEven ? pt.y - 7 : pt.y + 14}
-                                fontSize="8"
-                                fontWeight="bold"
-                                fill="#1A1A2E"
-                              >
-                                {idx + 1}. {pt.name.length > 9 ? pt.name.slice(0, 8) + "…" : pt.name}
-                              </text>
-                            </g>
-                          </g>
-                        );
-                      })
-                    ) : (
-                      /* Single Pinpoint */
-                      <>
-                        <circle
-                          cx={primaryPinCoords.x}
-                          cy={primaryPinCoords.y}
-                          r="20"
-                          fill="#FF6500"
-                          opacity="0.3"
-                          className="animate-ping"
-                        />
-                        <circle
-                          cx={primaryPinCoords.x}
-                          cy={primaryPinCoords.y}
-                          r="7"
-                          fill="#FF6500"
-                          stroke="#FFFFFF"
-                          strokeWidth="2.5"
-                        />
-                      </>
-                    )}
-                  </svg>
-
-                  {/* Bottom Map Tag Overlay */}
-                  <div className="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold text-gray-800 border border-gray-200 shadow-xs flex items-center gap-1.5 max-w-[90%]">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${routePoints.length >= 2 ? "bg-[#FF6500]" : "bg-[#1A7A6E]"}`} />
-                    <span className="truncate">
-                      {routePoints.length >= 2
-                        ? `${routePoints[0].name} → ${routePoints[routePoints.length - 1].name}`
-                        : tour.locationName || tour.title}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Circuit Route Stops Timeline Under Map */}
-                {routePoints.length >= 2 && (
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[10px] font-bold text-[#5C6B7A] uppercase tracking-wider block">
-                      Tour Stops Sequence
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {routePoints.map((pt, i) => (
-                        <div key={i} className="flex items-center gap-1">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                              i === 0
-                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                                : i === routePoints.length - 1
-                                ? "bg-[#FF6500]/10 text-[#FF6500] border-[#FF6500]/25"
-                                : "bg-[#FAF8F5] text-[#1A1A2E] border-[#E2DDD5]"
-                            }`}
-                          >
-                            <span className="opacity-60">{i + 1}.</span>
-                            <span>{pt.name}</span>
-                          </span>
-                          {i < routePoints.length - 1 && (
-                            <span className="text-[10px] text-gray-400 font-bold">→</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <a
-                  href={googleMapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-2 px-3 sm:py-2.5 sm:px-4 rounded-xl border border-[#E2DDD5] hover:bg-gray-50 text-xs font-semibold text-[#1A1A2E] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <span>
-                    {routePoints.length >= 2 ? "Open Route in Google Maps" : "Open in Google Maps"}
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#5C6B7A]" />
-                </a>
-              </div>
-            )}
+            {/* Interactive Sri Lanka Tour Route Map (Leaflet / OpenStreetMap matching packages directory) */}
+            <TourInlineRouteMap
+              pkg={tour}
+              onOpenModal={() => setIsMapModalOpen(true)}
+            />
           </div>
         </div>
 
@@ -1448,6 +963,13 @@ export default function PackageDetailPage({ params }: PageProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Interactive Tour Route Map Full Modal */}
+      <TourRouteMapModal
+        isOpen={isMapModalOpen}
+        onClose={() => setIsMapModalOpen(false)}
+        pkg={tour}
+      />
     </div>
   );
 }

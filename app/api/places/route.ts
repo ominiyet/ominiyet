@@ -6,35 +6,225 @@ export interface PlaceItem {
   fullName: string;
   city?: string;
   badge?: string;
+  keywords?: string[];
 }
 
 const DEFAULT_POPULAR_PLACES: PlaceItem[] = [
-  { id: "cmb-airport", name: "Bandaranaike Intl Airport (CMB)", fullName: "Katunayake, Colombo, Sri Lanka", badge: "Airport" },
-  { id: "hri-airport", name: "Mattala Rajapaksa Intl Airport (HRI)", fullName: "Mattala, Hambantota, Sri Lanka", badge: "Airport" },
-  { id: "colombo-city", name: "Colombo City Center / Fort", fullName: "Colombo, Western Province, Sri Lanka", badge: "Capital" },
-  { id: "bentota-aluthgama", name: "Bentota & Aluthgama Hub", fullName: "Bentota & Aluthgama, Southern Province, Sri Lanka", badge: "Popular" },
-  { id: "negombo-beach", name: "Negombo Coastal Beach", fullName: "Negombo, Gampaha District, Sri Lanka", badge: "Beach" },
-  { id: "kandy", name: "Kandy — Sacred Hill Capital", fullName: "Kandy, Central Province, Sri Lanka", badge: "Heritage" },
-  { id: "galle-fort", name: "Galle Dutch Fort & City", fullName: "Galle, Southern Province, Sri Lanka", badge: "Heritage" },
-  { id: "mirissa", name: "Mirissa & Weligama Bay", fullName: "Mirissa, Matara District, Sri Lanka", badge: "Beach" },
-  { id: "ella", name: "Ella & Demodara Highlands", fullName: "Ella, Badulla District, Sri Lanka", badge: "Highlands" },
-  { id: "nuwara-eliya", name: "Nuwara Eliya (Little England)", fullName: "Nuwara Eliya, Central Province, Sri Lanka", badge: "Scenic" },
-  { id: "sigiriya", name: "Sigiriya Lion Rock & Dambulla", fullName: "Sigiriya, Matale District, Sri Lanka", badge: "UNESCO" },
-  { id: "yala", name: "Yala National Park Safari", fullName: "Tissamaharama, Southern Province, Sri Lanka", badge: "Safari" },
-  { id: "unawatuna", name: "Unawatuna & Thalpe", fullName: "Unawatuna, Galle District, Sri Lanka", badge: "Beach" },
-  { id: "hikkaduwa", name: "Hikkaduwa & Coral Sanctuary", fullName: "Hikkaduwa, Southern Province, Sri Lanka", badge: "Beach" },
-  { id: "ahangama", name: "Ahangama & Midigama Surf Hub", fullName: "Ahangama, Galle District, Sri Lanka", badge: "Surf" },
-  { id: "tangalle", name: "Tangalle & Goyambokka", fullName: "Tangalle, Hambantota District, Sri Lanka", badge: "Coast" },
-  { id: "trincomalee", name: "Trincomalee & Nilaveli", fullName: "Trincomalee, Eastern Province, Sri Lanka", badge: "East Coast" },
-  { id: "arugam-bay", name: "Arugam Bay Surf Haven", fullName: "Arugam Bay, Ampara District, Sri Lanka", badge: "Surf" },
-  { id: "jaffna", name: "Jaffna Peninsula & City", fullName: "Jaffna, Northern Province, Sri Lanka", badge: "North" },
+  {
+    id: "cmb-airport",
+    name: "Bandaranaike Intl Airport (CMB)",
+    fullName: "Katunayake, Colombo, Western Province, Sri Lanka",
+    city: "Katunayake",
+    badge: "Airport",
+    keywords: ["cmb", "airport", "colombo airport", "katunayake", "bia", "bandaranaike", "international airport"],
+  },
+  {
+    id: "hri-airport",
+    name: "Mattala Rajapaksa Intl Airport (HRI)",
+    fullName: "Mattala, Hambantota District, Southern Province, Sri Lanka",
+    city: "Mattala",
+    badge: "Airport",
+    keywords: ["hri", "airport", "mattala", "hambantota airport", "mria"],
+  },
+  {
+    id: "rml-airport",
+    name: "Ratmalana Airport (RML)",
+    fullName: "Ratmalana, Colombo, Western Province, Sri Lanka",
+    city: "Ratmalana",
+    badge: "Airport",
+    keywords: ["rml", "ratmalana", "airport", "colombo domestic airport"],
+  },
+  {
+    id: "colombo-city",
+    name: "Colombo City Center / Fort",
+    fullName: "Colombo, Western Province, Sri Lanka",
+    city: "Colombo",
+    badge: "Capital",
+    keywords: ["colombo", "fort", "galle face", "pettah", "kollupitiya", "city"],
+  },
+  {
+    id: "bentota-aluthgama",
+    name: "Bentota & Aluthgama Hub",
+    fullName: "Bentota & Aluthgama, Galle District, Southern Province, Sri Lanka",
+    city: "Bentota",
+    badge: "Popular",
+    keywords: ["bentota", "aluthgama", "beruwala", "beach", "resort"],
+  },
+  {
+    id: "negombo-beach",
+    name: "Negombo Coastal Beach",
+    fullName: "Negombo, Gampaha District, Western Province, Sri Lanka",
+    city: "Negombo",
+    badge: "Beach",
+    keywords: ["negombo", "beach", "lagoon", "porutota"],
+  },
+  {
+    id: "kandy",
+    name: "Kandy — Sacred Hill Capital",
+    fullName: "Kandy, Central Province, Sri Lanka",
+    city: "Kandy",
+    badge: "Heritage",
+    keywords: ["kandy", "temple of the tooth", "peradeniya", "hill country"],
+  },
+  {
+    id: "galle-fort",
+    name: "Galle Dutch Fort & City",
+    fullName: "Galle, Southern Province, Sri Lanka",
+    city: "Galle",
+    badge: "Heritage",
+    keywords: ["galle", "fort", "dutch fort", "lighthouse", "rampats"],
+  },
+  {
+    id: "mirissa",
+    name: "Mirissa & Weligama Bay",
+    fullName: "Mirissa, Matara District, Southern Province, Sri Lanka",
+    city: "Mirissa",
+    badge: "Beach",
+    keywords: ["mirissa", "weligama", "whale watching", "surf", "coconut tree hill"],
+  },
+  {
+    id: "ella",
+    name: "Ella & Demodara Highlands",
+    fullName: "Ella, Badulla District, Uva Province, Sri Lanka",
+    city: "Ella",
+    badge: "Highlands",
+    keywords: ["ella", "nine arch bridge", "little adams peak", "ravana falls"],
+  },
+  {
+    id: "nuwara-eliya",
+    name: "Nuwara Eliya (Little England)",
+    fullName: "Nuwara Eliya, Central Province, Sri Lanka",
+    city: "Nuwara Eliya",
+    badge: "Scenic",
+    keywords: ["nuwara eliya", "little england", "gregory lake", "tea hills"],
+  },
+  {
+    id: "sigiriya",
+    name: "Sigiriya Lion Rock & Dambulla",
+    fullName: "Sigiriya, Matale District, Central Province, Sri Lanka",
+    city: "Sigiriya",
+    badge: "UNESCO",
+    keywords: ["sigiriya", "lion rock", "pidurangala", "dambulla", "cave temple"],
+  },
+  {
+    id: "yala",
+    name: "Yala National Park Safari",
+    fullName: "Tissamaharama, Southern Province, Sri Lanka",
+    city: "Tissamaharama",
+    badge: "Safari",
+    keywords: ["yala", "safari", "tissamaharama", "leopard", "wildlife"],
+  },
+  {
+    id: "unawatuna",
+    name: "Unawatuna & Thalpe",
+    fullName: "Unawatuna, Galle District, Southern Province, Sri Lanka",
+    city: "Unawatuna",
+    badge: "Beach",
+    keywords: ["unawatuna", "thalpe", "jungle beach"],
+  },
+  {
+    id: "hikkaduwa",
+    name: "Hikkaduwa & Coral Sanctuary",
+    fullName: "Hikkaduwa, Galle District, Southern Province, Sri Lanka",
+    city: "Hikkaduwa",
+    badge: "Beach",
+    keywords: ["hikkaduwa", "coral sanctuary", "turtle beach"],
+  },
+  {
+    id: "ahangama",
+    name: "Ahangama & Midigama Surf Hub",
+    fullName: "Ahangama, Galle District, Southern Province, Sri Lanka",
+    city: "Ahangama",
+    badge: "Surf",
+    keywords: ["ahangama", "midigama", "kaballana", "surf"],
+  },
+  {
+    id: "tangalle",
+    name: "Tangalle & Goyambokka",
+    fullName: "Tangalle, Hambantota District, Southern Province, Sri Lanka",
+    city: "Tangalle",
+    badge: "Coast",
+    keywords: ["tangalle", "goyambokka", "silent beach"],
+  },
+  {
+    id: "trincomalee",
+    name: "Trincomalee & Nilaveli",
+    fullName: "Trincomalee, Eastern Province, Sri Lanka",
+    city: "Trincomalee",
+    badge: "East Coast",
+    keywords: ["trincomalee", "nilaveli", "pigeon island", "uppuveli"],
+  },
+  {
+    id: "arugam-bay",
+    name: "Arugam Bay Surf Haven",
+    fullName: "Arugam Bay, Ampara District, Eastern Province, Sri Lanka",
+    city: "Arugam Bay",
+    badge: "Surf",
+    keywords: ["arugam bay", "surf point", "whiskey point", "panama"],
+  },
+  {
+    id: "jaffna",
+    name: "Jaffna Peninsula & City",
+    fullName: "Jaffna, Northern Province, Sri Lanka",
+    city: "Jaffna",
+    badge: "North",
+    keywords: ["jaffna", "nallur", "jaffna fort", "point pedro"],
+  },
+  {
+    id: "udawalawe",
+    name: "Udawalawe National Park",
+    fullName: "Udawalawe, Sabaragamuwa / Southern Province, Sri Lanka",
+    city: "Udawalawe",
+    badge: "Wildlife",
+    keywords: ["udawalawe", "elephant transit home", "safari"],
+  },
+  {
+    id: "wilpattu",
+    name: "Wilpattu National Park",
+    fullName: "Wilpattu, North Western / North Central Province, Sri Lanka",
+    city: "Wilpattu",
+    badge: "Safari",
+    keywords: ["wilpattu", "safari", "leopards", "lakes"],
+  },
 ];
+
+interface PhotonFeature {
+  properties?: {
+    osm_id?: number | string;
+    name?: string;
+    street?: string;
+    district?: string;
+    county?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    countrycode?: string;
+    type?: string;
+    osm_key?: string;
+    osm_value?: string;
+  };
+}
+
+interface NominatimItem {
+  place_id?: number | string;
+  name?: string;
+  display_name: string;
+  type?: string;
+  class?: string;
+  address?: {
+    city?: string;
+    town?: string;
+    village?: string;
+    suburb?: string;
+    state_district?: string;
+  };
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() || "";
 
-  // If query is empty or short, return curated popular Sri Lankan hubs
+  // If query is empty or 1 character, return curated popular Sri Lankan hubs
   if (q.length < 2) {
     return NextResponse.json({
       success: true,
@@ -44,17 +234,24 @@ export async function GET(request: Request) {
 
   // Filter curated defaults that match locally
   const qLower = q.toLowerCase();
-  const localMatches = DEFAULT_POPULAR_PLACES.filter(
-    (p) =>
-      p.name.toLowerCase().includes(qLower) ||
-      p.fullName.toLowerCase().includes(qLower)
-  );
+  const localMatches = DEFAULT_POPULAR_PLACES.filter((p) => {
+    if (p.name.toLowerCase().includes(qLower) || p.fullName.toLowerCase().includes(qLower)) {
+      return true;
+    }
+    if (p.keywords && p.keywords.some((k) => k.toLowerCase().includes(qLower) || qLower.includes(k.toLowerCase()))) {
+      return true;
+    }
+    return false;
+  });
 
-  // 1. Try Photon Geocoding API (OpenStreetMap data, fast and no strict rate limits)
+  // 1. Try Photon Geocoding API with Sri Lanka bounding box and center coordinate bias
   try {
-    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8`;
+    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+      q
+    )}&bbox=79.5,5.8,82.0,9.9&lat=7.8731&lon=80.7718&limit=10`;
+
     const photonRes = await fetch(photonUrl, {
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(2800),
       headers: { "Accept-Language": "en" },
     });
 
@@ -62,25 +259,37 @@ export async function GET(request: Request) {
       const photonData = await photonRes.json();
       const features = photonData?.features || [];
 
-      // Prioritize Sri Lanka results (countrycode === "LK")
-      const lkFeatures = features.filter((f: any) => f.properties?.countrycode === "LK");
-      const chosenFeatures = lkFeatures.length > 0 ? lkFeatures : features.slice(0, 5);
+      // Prioritize Sri Lanka results (countrycode === "LK" or within bounding box)
+      const lkFeatures = features.filter(
+        (f: PhotonFeature) =>
+          f.properties?.countrycode === "LK" ||
+          (f.properties?.country && f.properties.country.toLowerCase().includes("lanka"))
+      );
+      const chosenFeatures = lkFeatures.length > 0 ? lkFeatures : features.slice(0, 6);
 
       if (chosenFeatures.length > 0) {
-        const photonPlaces: PlaceItem[] = chosenFeatures.map((f: any, idx: number) => {
+        const photonPlaces: PlaceItem[] = chosenFeatures.map((f: PhotonFeature, idx: number) => {
           const p = f.properties || {};
           const name = p.name || p.street || p.city || "Sri Lanka Location";
-          const parts = [p.name, p.district || p.county, p.city || p.state, p.country].filter(Boolean);
+          const parts = [
+            p.name,
+            p.street,
+            p.district || p.county,
+            p.city || p.state,
+            "Sri Lanka",
+          ].filter(Boolean);
           const fullName = parts.join(", ");
           const badge =
-            p.type === "city" || p.osm_value === "city"
+            p.osm_key === "aeroway" || (p.name && p.name.toLowerCase().includes("airport"))
+              ? "Airport"
+              : p.osm_key === "tourism" && (p.osm_value === "hotel" || p.osm_value === "resort")
+              ? "Hotel"
+              : p.osm_key === "tourism" || p.osm_key === "amenity"
+              ? "Attraction"
+              : p.type === "city" || p.osm_value === "city"
               ? "City"
               : p.type === "town" || p.osm_value === "town"
               ? "Town"
-              : p.osm_key === "tourism" || p.osm_key === "amenity"
-              ? "Attraction"
-              : p.osm_key === "aeroway"
-              ? "Airport"
               : undefined;
 
           return {
@@ -92,11 +301,13 @@ export async function GET(request: Request) {
           };
         });
 
-        // Merge with local matches
+        // Merge: localMatches first if relevant (e.g. airport keyword match), then photonPlaces
         const seen = new Set<string>();
         const combined: PlaceItem[] = [];
-        for (const item of [...photonPlaces, ...localMatches]) {
-          const key = item.name.toLowerCase();
+
+        // If local matches exist and strongly match (like "airport" or "colombo"), prioritize them
+        for (const item of [...localMatches, ...photonPlaces]) {
+          const key = item.name.toLowerCase().trim();
           if (!seen.has(key)) {
             seen.add(key);
             combined.push(item);
@@ -130,7 +341,7 @@ export async function GET(request: Request) {
     if (osmRes.ok) {
       const osmData = await osmRes.json();
       if (Array.isArray(osmData) && osmData.length > 0) {
-        const osmPlaces: PlaceItem[] = osmData.map((item: any) => {
+        const osmPlaces: PlaceItem[] = osmData.map((item: NominatimItem) => {
           const mainName = item.name || item.display_name.split(",")[0].trim();
           const city =
             item.address?.city ||
@@ -144,7 +355,14 @@ export async function GET(request: Request) {
             name: mainName,
             fullName: item.display_name,
             city,
-            badge: item.type === "city" || item.type === "town" ? "Town" : item.class === "tourism" ? "Tourism" : undefined,
+            badge:
+              item.type === "aeroway" || mainName.toLowerCase().includes("airport")
+                ? "Airport"
+                : item.type === "city" || item.type === "town"
+                ? "Town"
+                : item.class === "tourism"
+                ? "Hotel / Tourism"
+                : undefined,
           };
         });
 
@@ -152,8 +370,8 @@ export async function GET(request: Request) {
         const seen = new Set<string>();
         const combined: PlaceItem[] = [];
 
-        for (const item of [...osmPlaces, ...localMatches]) {
-          const key = item.name.toLowerCase();
+        for (const item of [...localMatches, ...osmPlaces]) {
+          const key = item.name.toLowerCase().trim();
           if (!seen.has(key)) {
             seen.add(key);
             combined.push(item);
@@ -166,7 +384,7 @@ export async function GET(request: Request) {
         });
       }
     }
-  } catch (err) {
+  } catch {
     // Graceful fallback to local matches
   }
 

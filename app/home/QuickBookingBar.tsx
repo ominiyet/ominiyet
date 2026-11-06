@@ -20,6 +20,7 @@ import {
   Check,
   X,
   ArrowRight,
+  ArrowRightLeft,
 } from "lucide-react";
 
 import {
@@ -38,6 +39,7 @@ import {
   sortCategoriesAscending,
 } from "@/lib/packageData";
 import TourRouteMapModal from "@/components/common/TourRouteMapModal";
+import type { PlaceItem } from "@/app/api/places/route";
 
 type TabType = "packages" | "activities" | "transfers";
 
@@ -179,7 +181,7 @@ export default function QuickBookingBar() {
   const [packagePickup, setPackagePickup] = useState("Bandaranaike Intl Airport (CMB)");
   const [packagePickupSearch, setPackagePickupSearch] = useState("");
   const [isPackagePickupOpen, setIsPackagePickupOpen] = useState(false);
-  const [packagePickupPlaces, setPackagePickupPlaces] = useState<any[]>([]);
+  const [packagePickupPlaces, setPackagePickupPlaces] = useState<PlaceItem[]>([]);
   const [isPackagePickupLoading, setIsPackagePickupLoading] = useState(false);
   const packagePickupRef = useRef<HTMLDivElement>(null);
 
@@ -274,14 +276,14 @@ export default function QuickBookingBar() {
   const [oneDayPickup, setOneDayPickup] = useState("Bandaranaike Intl Airport (CMB)");
   const [oneDayPickupSearch, setOneDayPickupSearch] = useState("");
   const [isOneDayPickupOpen, setIsOneDayPickupOpen] = useState(false);
-  const [oneDayPickupPlaces, setOneDayPickupPlaces] = useState<any[]>([]);
+  const [oneDayPickupPlaces, setOneDayPickupPlaces] = useState<PlaceItem[]>([]);
   const [isOneDayPickupLoading, setIsOneDayPickupLoading] = useState(false);
   const oneDayPickupRef = useRef<HTMLDivElement>(null);
 
   const [oneDayDropoff, setOneDayDropoff] = useState("Bandaranaike Intl Airport (CMB)");
   const [oneDayDropoffSearch, setOneDayDropoffSearch] = useState("");
   const [isOneDayDropoffOpen, setIsOneDayDropoffOpen] = useState(false);
-  const [oneDayDropoffPlaces, setOneDayDropoffPlaces] = useState<any[]>([]);
+  const [oneDayDropoffPlaces, setOneDayDropoffPlaces] = useState<PlaceItem[]>([]);
   const [isOneDayDropoffLoading, setIsOneDayDropoffLoading] = useState(false);
   const oneDayDropoffRef = useRef<HTMLDivElement>(null);
 
@@ -386,17 +388,32 @@ export default function QuickBookingBar() {
     };
   }, [oneDayDropoffSearch, isOneDayDropoffOpen]);
 
-  // ── Tab 3: Airport transfer state ──
-  const [transferType, setTransferType] = useState("Airport (CMB) → Hotel / Destination");
-  const [transferLocation, setTransferLocation] = useState("Bentota & Aluthgama Hub");
-  const [transferLocSearch, setTransferLocSearch] = useState("");
-  const [isTransferLocOpen, setIsTransferLocOpen] = useState(false);
-  const [placesList, setPlacesList] = useState<any[]>([]);
-  const [isPlacesLoading, setIsPlacesLoading] = useState(false);
+  // ── Tab 3: Airport transfer state (2 Autofill Location Inputs via Free Places API) ──
+  const [transferPickup, setTransferPickup] = useState("Bandaranaike Intl Airport (CMB)");
+  const [transferPickupSearch, setTransferPickupSearch] = useState("");
+  const [isTransferPickupOpen, setIsTransferPickupOpen] = useState(false);
+  const [transferPickupPlaces, setTransferPickupPlaces] = useState<PlaceItem[]>([]);
+  const [isTransferPickupLoading, setIsTransferPickupLoading] = useState(false);
+  const transferPickupRef = useRef<HTMLDivElement>(null);
+
+  const [transferDropoff, setTransferDropoff] = useState("Bentota & Aluthgama Hub");
+  const [transferDropoffSearch, setTransferDropoffSearch] = useState("");
+  const [isTransferDropoffOpen, setIsTransferDropoffOpen] = useState(false);
+  const [transferDropoffPlaces, setTransferDropoffPlaces] = useState<PlaceItem[]>([]);
+  const [isTransferDropoffLoading, setIsTransferDropoffLoading] = useState(false);
+  const transferDropoffRef = useRef<HTMLDivElement>(null);
+
   const [flightDate, setFlightDate] = useState("");
   const [isFlightDateOpen, setIsFlightDateOpen] = useState(false);
   const [flightCalendarMonth, setFlightCalendarMonth] = useState(() => new Date());
   const [passengers, setPassengers] = useState(2);
+
+  const handleSwapTransferLocations = () => {
+    const tempPickup = transferPickup;
+    const tempDropoff = transferDropoff;
+    setTransferPickup(tempDropoff);
+    setTransferDropoff(tempPickup);
+  };
 
   // Free API search for Tour Package Pick-up location in Sri Lanka
   useEffect(() => {
@@ -424,38 +441,65 @@ export default function QuickBookingBar() {
     };
   }, [packagePickupSearch, isPackagePickupOpen]);
 
-  // Free API search for any place, hotel, or city in Sri Lanka
+  // Free API search for Transfer Pick-up location anywhere in Sri Lanka
   useEffect(() => {
     let active = true;
+    const delay = transferPickupSearch ? 250 : 0;
     const timer = setTimeout(async () => {
       try {
-        setIsPlacesLoading(true);
-        const res = await fetch(`/api/places?q=${encodeURIComponent(transferLocSearch)}`);
+        setIsTransferPickupLoading(true);
+        const res = await fetch(`/api/places?q=${encodeURIComponent(transferPickupSearch)}`);
         if (res.ok) {
           const json = await res.json();
           if (active && json.success && Array.isArray(json.data)) {
-            setPlacesList(json.data);
+            setTransferPickupPlaces(json.data);
           }
         }
       } catch (err) {
-        console.warn("Could not fetch places from /api/places", err);
+        console.warn("Could not fetch transfer pickup places from /api/places", err);
       } finally {
-        if (active) setIsPlacesLoading(false);
+        if (active) setIsTransferPickupLoading(false);
       }
-    }, 250);
+    }, delay);
 
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [transferLocSearch, isTransferLocOpen]);
+  }, [transferPickupSearch, isTransferPickupOpen]);
+
+  // Free API search for Transfer Drop-off location anywhere in Sri Lanka
+  useEffect(() => {
+    let active = true;
+    const delay = transferDropoffSearch ? 250 : 0;
+    const timer = setTimeout(async () => {
+      try {
+        setIsTransferDropoffLoading(true);
+        const res = await fetch(`/api/places?q=${encodeURIComponent(transferDropoffSearch)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (active && json.success && Array.isArray(json.data)) {
+            setTransferDropoffPlaces(json.data);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch transfer dropoff places from /api/places", err);
+      } finally {
+        if (active) setIsTransferDropoffLoading(false);
+      }
+    }, delay);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [transferDropoffSearch, isTransferDropoffOpen]);
 
   // Refs for click outside
   const destRef = useRef<HTMLDivElement>(null);
   const dateRangeRef = useRef<HTMLDivElement>(null);
   const guestsRef = useRef<HTMLDivElement>(null);
 
-  const transferLocRef = useRef<HTMLDivElement>(null);
   const transferDateRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -472,7 +516,8 @@ export default function QuickBookingBar() {
       if (oneDayDropoffRef.current && !oneDayDropoffRef.current.contains(target)) setIsOneDayDropoffOpen(false);
       if (oneDayGuestsRef.current && !oneDayGuestsRef.current.contains(target)) setIsOneDayGuestsOpen(false);
 
-      if (transferLocRef.current && !transferLocRef.current.contains(target)) setIsTransferLocOpen(false);
+      if (transferPickupRef.current && !transferPickupRef.current.contains(target)) setIsTransferPickupOpen(false);
+      if (transferDropoffRef.current && !transferDropoffRef.current.contains(target)) setIsTransferDropoffOpen(false);
       if (transferDateRef.current && !transferDateRef.current.contains(target)) setIsFlightDateOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -611,9 +656,9 @@ export default function QuickBookingBar() {
       const dateText = flightDate ? formatDisplayDate(flightDate) : "Flexible date";
 
       const message = `*Airport Transfer Inquiry — Ominiyet Tours*\n\n` +
-        `✈️ *Transfer Direction:* ${transferType}\n` +
-        `📍 *Pick-up / Destination:* ${transferLocation || "Anywhere in Sri Lanka"}\n` +
-        `📅 *Date / Schedule:* ${dateText}\n` +
+        `🚗 *Pick-up Location:* ${transferPickup || "Bandaranaike Intl Airport (CMB)"}\n` +
+        `📍 *Drop-off Location:* ${transferDropoff || "Bentota & Aluthgama Hub"}\n` +
+        `📅 *Transfer Date:* ${dateText}\n` +
         `👥 *Passengers:* ${passengers} ${passengers === 1 ? "Person" : "Persons"}\n\n` +
         `Hello Ominiyet Tours Team! Please confirm private transfer rates, vehicle assignment, and schedule. Thank you!`;
 
@@ -2041,52 +2086,35 @@ export default function QuickBookingBar() {
             {activeTab === "transfers" && (
               <div className="rounded-2xl border-2 border-[#FF6500] bg-white shadow-md overflow-visible">
                 <div className="flex flex-col lg:flex-row items-stretch divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
-                  {/* Direction */}
-                  <div className="flex-[1.3] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 hover:bg-orange-50/30 transition-colors">
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500]">
+                  {/* Field 1: Pick-up Location / Airport (Searchable Free Places API) */}
+                  <div
+                    ref={transferPickupRef}
+                    className="relative flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsTransferPickupOpen(!isTransferPickupOpen);
+                      setIsTransferDropoffOpen(false);
+                      setIsFlightDateOpen(false);
+                    }}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
                       <Plane className="w-5 h-5 text-[#FF6500]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        Transfer Direction
-                      </span>
-                      <select
-                        value={transferType}
-                        onChange={(e) => setTransferType(e.target.value)}
-                        className="w-full text-xs sm:text-sm font-semibold text-gray-900 bg-transparent outline-none cursor-pointer"
-                      >
-                        <option value="Airport (CMB) → Hotel / Destination">Airport (CMB) → Hotel / Destination</option>
-                        <option value="Hotel / Destination → Airport (CMB)">Hotel / Destination → Airport (CMB)</option>
-                        <option value="Inter-Hotel / Cross-Island Transfer">Inter-Hotel / Cross-Island Transfer</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Pick-up / Drop-off Location Anywhere in Sri Lanka (Searchable Free Places API) */}
-                  <div
-                    ref={transferLocRef}
-                    className="relative flex-[1.6] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
-                    onClick={() => setIsTransferLocOpen(!isTransferLocOpen)}
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
-                      <MapPin className="w-5 h-5 text-[#FF6500]" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                        {transferType.startsWith("Airport")
-                          ? "Drop-off Hotel / Destination / City"
-                          : transferType.includes("Airport")
-                          ? "Pick-up Hotel / Destination / Address"
-                          : "Pick-up / Destination"}
+                        Pick-up Location
                       </span>
                       <p className="text-sm font-semibold text-gray-900 truncate">
-                        {transferLocation || "Search any hotel, resort, or city..."}
+                        {transferPickup || "Search airport, hotel, or city..."}
                       </p>
                     </div>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${isTransferLocOpen ? "rotate-180 text-[#FF6500]" : ""}`} />
+                    <ChevronDown
+                      className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${
+                        isTransferPickupOpen ? "rotate-180 text-[#FF6500]" : ""
+                      }`}
+                    />
 
                     {/* Searchable Sri Lanka Places Popover */}
-                    {isTransferLocOpen && (
+                    {isTransferPickupOpen && (
                       <div
                         className="absolute left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
                         onClick={(e) => e.stopPropagation()}
@@ -2095,19 +2123,19 @@ export default function QuickBookingBar() {
                           <Search className="w-4 h-4 text-gray-400 shrink-0" />
                           <input
                             type="text"
-                            placeholder="Type any hotel, resort, town, or city in Sri Lanka..."
-                            value={transferLocSearch}
-                            onChange={(e) => setTransferLocSearch(e.target.value)}
+                            placeholder="Type airport, hotel, or city in Sri Lanka..."
+                            value={transferPickupSearch}
+                            onChange={(e) => setTransferPickupSearch(e.target.value)}
                             className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
                             autoFocus
                           />
-                          {isPlacesLoading && (
+                          {isTransferPickupLoading && (
                             <span className="w-3.5 h-3.5 border-2 border-[#FF6500] border-t-transparent rounded-full animate-spin shrink-0" />
                           )}
-                          {transferLocSearch && !isPlacesLoading && (
+                          {transferPickupSearch && !isTransferPickupLoading && (
                             <button
                               type="button"
-                              onClick={() => setTransferLocSearch("")}
+                              onClick={() => setTransferPickupSearch("")}
                               className="text-gray-400 hover:text-gray-600"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -2115,48 +2143,282 @@ export default function QuickBookingBar() {
                           )}
                         </div>
 
+                        {/* Quick Airport & City Presets */}
+                        <div className="flex flex-wrap gap-1 mb-2 px-1">
+                          {[
+                            "Bandaranaike Intl Airport (CMB)",
+                            "Mattala Rajapaksa Intl Airport (HRI)",
+                            "Colombo City Center / Fort",
+                          ].map((airportName) => (
+                            <button
+                              key={airportName}
+                              type="button"
+                              onClick={() => {
+                                setTransferPickup(airportName);
+                                setIsTransferPickupOpen(false);
+                                setTransferPickupSearch("");
+                              }}
+                              className={`text-[10px] font-semibold px-2 py-1 rounded-md transition-all ${
+                                transferPickup === airportName
+                                  ? "bg-orange-100 text-[#FF6500] font-bold"
+                                  : "bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-[#FF6500]"
+                              }`}
+                            >
+                              {airportName.includes("(CMB)")
+                                ? "✈️ CMB Airport"
+                                : airportName.includes("(HRI)")
+                                ? "✈️ Mattala (HRI)"
+                                : "🏙️ Colombo"}
+                            </button>
+                          ))}
+                        </div>
+
                         {/* Custom typed option if user entered specific address/hotel */}
-                        {transferLocSearch.trim().length > 1 && (
+                        {transferPickupSearch.trim().length > 1 && (
                           <div className="mb-1.5 px-1">
                             <button
                               type="button"
                               onClick={() => {
-                                setTransferLocation(transferLocSearch.trim());
-                                setIsTransferLocOpen(false);
+                                setTransferPickup(transferPickupSearch.trim());
+                                setIsTransferPickupOpen(false);
                               }}
                               className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500] text-xs font-semibold flex items-center gap-2 transition-colors"
                             >
                               <MapPin className="w-3.5 h-3.5 shrink-0" />
-                              <span className="truncate">Use &quot;{transferLocSearch.trim()}&quot;</span>
+                              <span className="truncate">Use &quot;{transferPickupSearch.trim()}&quot;</span>
                             </button>
                           </div>
                         )}
 
                         <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                          {placesList.length === 0 && !isPlacesLoading ? (
+                          {transferPickupPlaces.length === 0 && !isTransferPickupLoading ? (
                             <p className="text-center py-4 text-xs text-gray-400">
-                              No places found. You can type and use your custom location above.
+                              No locations found. You can type and use your custom location above.
                             </p>
                           ) : (
-                            placesList.map((p, idx) => (
+                            transferPickupPlaces.map((p, idx) => (
                               <button
                                 key={`${p.id || idx}-${p.name}`}
                                 type="button"
                                 onClick={() => {
-                                  setTransferLocation(p.name);
-                                  setIsTransferLocOpen(false);
+                                  setTransferPickup(p.name);
+                                  setIsTransferPickupOpen(false);
+                                  setTransferPickupSearch("");
                                 }}
                                 className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
-                                  transferLocation === p.name
+                                  transferPickup === p.name
                                     ? "bg-orange-50 text-[#FF6500] font-semibold"
                                     : "hover:bg-gray-50 text-gray-700"
                                 }`}
                               >
                                 <div className="flex items-start gap-2.5 min-w-0 pr-2">
-                                  <MapPin className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${transferLocation === p.name ? "text-[#FF6500]" : "text-gray-400"}`} />
+                                  {p.badge === "Airport" || p.name.toLowerCase().includes("airport") ? (
+                                    <Plane
+                                      className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                                        transferPickup === p.name ? "text-[#FF6500]" : "text-gray-400"
+                                      }`}
+                                    />
+                                  ) : (
+                                    <MapPin
+                                      className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                                        transferPickup === p.name ? "text-[#FF6500]" : "text-gray-400"
+                                      }`}
+                                    />
+                                  )}
                                   <div className="min-w-0">
                                     <span className="font-semibold block truncate">{p.name}</span>
-                                    <span className="text-[11px] text-gray-500 font-normal truncate block">{p.fullName || p.city}</span>
+                                    <span className="text-[11px] text-gray-500 font-normal truncate block">
+                                      {p.fullName || p.city}
+                                    </span>
+                                  </div>
+                                </div>
+                                {p.badge && (
+                                  <span className="shrink-0 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                                    {p.badge}
+                                  </span>
+                                )}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Swap Button: Desktop Floating Center Button & Mobile Row */}
+                  <div className="hidden lg:flex items-center justify-center -mx-3.5 z-20 shrink-0 self-center">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSwapTransferLocations();
+                      }}
+                      title="Swap Pick-up and Drop-off locations"
+                      aria-label="Swap Pick-up and Drop-off locations"
+                      className="w-7 h-7 rounded-full bg-white border border-gray-200 hover:border-[#FF6500] hover:text-[#FF6500] text-gray-500 shadow-sm flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                    >
+                      <ArrowRightLeft className="w-3.5 h-3.5 text-[#FF6500]" />
+                    </button>
+                  </div>
+
+                  <div className="flex lg:hidden items-center justify-center py-1.5 bg-gray-50/70 border-b border-gray-200">
+                    <button
+                      type="button"
+                      onClick={handleSwapTransferLocations}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:text-[#FF6500] hover:border-[#FF6500] text-xs font-semibold shadow-xs active:scale-95 transition-all"
+                    >
+                      <ArrowRightLeft className="w-3.5 h-3.5 text-[#FF6500]" />
+                      <span>Swap Pick-up & Drop-off</span>
+                    </button>
+                  </div>
+
+                  {/* Field 2: Drop-off Hotel / Destination / City (Searchable Free Places API) */}
+                  <div
+                    ref={transferDropoffRef}
+                    className="relative flex-[1.4] min-w-0 p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-orange-50/30 transition-colors group"
+                    onClick={() => {
+                      setIsTransferDropoffOpen(!isTransferDropoffOpen);
+                      setIsTransferPickupOpen(false);
+                      setIsFlightDateOpen(false);
+                    }}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 text-[#FF6500] group-hover:scale-105 transition-transform">
+                      <MapPin className="w-5 h-5 text-[#FF6500]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                        Drop-off Hotel / Destination / City
+                      </span>
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {transferDropoff || "Search hotel, resort, or city..."}
+                      </p>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${
+                        isTransferDropoffOpen ? "rotate-180 text-[#FF6500]" : ""
+                      }`}
+                    />
+
+                    {/* Searchable Sri Lanka Places Popover */}
+                    {isTransferDropoffOpen && (
+                      <div
+                        className="absolute left-0 sm:left-auto sm:right-0 md:left-0 top-[calc(100%+8px)] w-full sm:w-96 bg-white rounded-xl shadow-[0_16px_50px_rgba(0,0,0,0.18)] border border-gray-100 p-3 z-50 text-gray-900 animate-in fade-in zoom-in-95 duration-150"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="mb-2 pb-2 border-b border-gray-100 flex items-center gap-2 px-2.5 bg-gray-50 rounded-lg py-1.5">
+                          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+                          <input
+                            type="text"
+                            placeholder="Type any hotel, resort, town, or city in Sri Lanka..."
+                            value={transferDropoffSearch}
+                            onChange={(e) => setTransferDropoffSearch(e.target.value)}
+                            className="w-full text-xs outline-none bg-transparent text-gray-800 placeholder:text-gray-400"
+                            autoFocus
+                          />
+                          {isTransferDropoffLoading && (
+                            <span className="w-3.5 h-3.5 border-2 border-[#FF6500] border-t-transparent rounded-full animate-spin shrink-0" />
+                          )}
+                          {transferDropoffSearch && !isTransferDropoffLoading && (
+                            <button
+                              type="button"
+                              onClick={() => setTransferDropoffSearch("")}
+                              className="text-gray-400 hover:text-gray-600"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Quick Destination Presets */}
+                        <div className="flex flex-wrap gap-1 mb-2 px-1">
+                          {[
+                            "Bentota & Aluthgama Hub",
+                            "Galle Dutch Fort & City",
+                            "Kandy — Sacred Hill Capital",
+                            "Bandaranaike Intl Airport (CMB)",
+                          ].map((destName) => (
+                            <button
+                              key={destName}
+                              type="button"
+                              onClick={() => {
+                                setTransferDropoff(destName);
+                                setIsTransferDropoffOpen(false);
+                                setTransferDropoffSearch("");
+                              }}
+                              className={`text-[10px] font-semibold px-2 py-1 rounded-md transition-all ${
+                                transferDropoff === destName
+                                  ? "bg-orange-100 text-[#FF6500] font-bold"
+                                  : "bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-[#FF6500]"
+                              }`}
+                            >
+                              {destName.includes("Bentota")
+                                ? "🏖️ Bentota"
+                                : destName.includes("Galle")
+                                ? "🏰 Galle"
+                                : destName.includes("Kandy")
+                                ? "🌿 Kandy"
+                                : "✈️ Airport (CMB)"}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Custom typed option if user entered specific address/hotel */}
+                        {transferDropoffSearch.trim().length > 1 && (
+                          <div className="mb-1.5 px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTransferDropoff(transferDropoffSearch.trim());
+                                setIsTransferDropoffOpen(false);
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg bg-orange-50/70 hover:bg-orange-100/70 text-[#FF6500] text-xs font-semibold flex items-center gap-2 transition-colors"
+                            >
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">Use &quot;{transferDropoffSearch.trim()}&quot;</span>
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="max-h-64 overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                          {transferDropoffPlaces.length === 0 && !isTransferDropoffLoading ? (
+                            <p className="text-center py-4 text-xs text-gray-400">
+                              No places found. You can type and use your custom location above.
+                            </p>
+                          ) : (
+                            transferDropoffPlaces.map((p, idx) => (
+                              <button
+                                key={`${p.id || idx}-${p.name}`}
+                                type="button"
+                                onClick={() => {
+                                  setTransferDropoff(p.name);
+                                  setIsTransferDropoffOpen(false);
+                                  setTransferDropoffSearch("");
+                                }}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
+                                  transferDropoff === p.name
+                                    ? "bg-orange-50 text-[#FF6500] font-semibold"
+                                    : "hover:bg-gray-50 text-gray-700"
+                                }`}
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0 pr-2">
+                                  {p.badge === "Airport" || p.name.toLowerCase().includes("airport") ? (
+                                    <Plane
+                                      className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                                        transferDropoff === p.name ? "text-[#FF6500]" : "text-gray-400"
+                                      }`}
+                                    />
+                                  ) : (
+                                    <MapPin
+                                      className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                                        transferDropoff === p.name ? "text-[#FF6500]" : "text-gray-400"
+                                      }`}
+                                    />
+                                  )}
+                                  <div className="min-w-0">
+                                    <span className="font-semibold block truncate">{p.name}</span>
+                                    <span className="text-[11px] text-gray-500 font-normal truncate block">
+                                      {p.fullName || p.city}
+                                    </span>
                                   </div>
                                 </div>
                                 {p.badge && (
