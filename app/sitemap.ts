@@ -5,6 +5,7 @@ import { fetchActiveVehicles } from "@/lib/vehicleData";
 import { fetchActiveRooms } from "@/lib/roomData";
 import { fetchActiveKidActivities } from "@/lib/kidActivityData";
 import { fetchActiveEvents } from "@/lib/eventData";
+import { getAllBlogPosts } from "@/lib/blogData";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://ominiyet.com";
@@ -47,6 +48,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/reviews`,
@@ -220,6 +227,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.7,
         });
       }
+    }
+  }
+
+  // Blog Posts (/blog/[slug])
+  const blogPosts = getAllBlogPosts();
+  for (const post of blogPosts) {
+    if (post.slug) {
+      dynamicRoutes.push({
+        url: `${baseUrl}/blog/${post.slug}`,
+        lastModified: new Date(post.publishedAt || now),
+        changeFrequency: "monthly",
+        priority: 0.85,
+      });
     }
   }
 

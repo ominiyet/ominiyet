@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { label: "Events",        href: "/events" },
   { label: "Products",      href: "/products" },
   { label: "Gallery",       href: "/gallery" },
+  { label: "Blog",          href: "/blog" },
 ];
 
 export default function Navbar() {

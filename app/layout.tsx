@@ -130,10 +130,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 latitude: 6.021,
                 longitude: 80.241,
               },
-              areaServed: {
-                "@type": "Country",
-                name: "Sri Lanka",
+              currenciesAccepted: "USD, EUR, GBP, AUD, LKR",
+              paymentAccepted: "Cash, Bank Transfer, Visa, MasterCard",
+              founder: {
+                "@type": "Person",
+                name: "Soneth",
+                jobTitle: "Lead Chauffeur & Managing Director",
+                knowsLanguage: ["English", "Sinhala"],
               },
+              areaServed: [
+                { "@type": "Country", name: "United Kingdom" },
+                { "@type": "Country", name: "Germany" },
+                { "@type": "Country", name: "France" },
+                { "@type": "Country", name: "Australia" },
+                { "@type": "Country", name: "United States" },
+                { "@type": "Country", name: "Netherlands" },
+                { "@type": "Country", name: "Canada" },
+                { "@type": "Country", name: "Sri Lanka" },
+              ],
               aggregateRating: {
                 "@type": "AggregateRating",
                 ratingValue: "4.7",
@@ -145,6 +159,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               sameAs: [
                 "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka",
                 "https://www.tripadvisor.com",
+                "https://facebook.com",
+                "https://instagram.com",
               ],
             }),
           }}
