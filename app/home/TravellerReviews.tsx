@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Star,
   ChevronLeft,
@@ -47,6 +47,12 @@ export default function TravellerReviews() {
   const [rating, setRating] = useState<number>(4.7);
   const [totalReviews, setTotalReviews] = useState<number>(3);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [visibleCount, setVisibleCount] = useState<number>(2);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+
+  // Touch swipe support
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
 
   // Fetch updated reviews from /api/reviews
   useEffect(() => {
@@ -72,22 +78,66 @@ export default function TravellerReviews() {
     };
   }, []);
 
-  const itemsPerPage = 3;
-  const maxIndex = Math.max(0, reviews.length - itemsPerPage);
+  // Compute responsive visibleCount
+  useEffect(() => {
+    function updateVisibleCount() {
+      if (window.innerWidth < 768) {
+        setVisibleCount(1);
+      } else if (window.innerWidth < 1180) {
+        setVisibleCount(2);
+      } else {
+        // If 3 or fewer reviews, show 2 per slide so users can interact and slide smoothly!
+        setVisibleCount(reviews.length <= 3 ? 2 : 3);
+      }
+    }
+    updateVisibleCount();
+    window.addEventListener("resize", updateVisibleCount);
+    return () => window.removeEventListener("resize", updateVisibleCount);
+  }, [reviews.length]);
 
-  const prevSlide = () => {
-    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
+  // Extended array to guarantee infinite, smooth sliding without blank spaces
+  const displayList =
+    reviews.length > 0 ? [...reviews, ...reviews, ...reviews] : [];
+
+  const maxSlides = reviews.length;
+
+  const handlePrev = useCallback(() => {
+    setCurrentIndex((prev) => (prev <= 0 ? maxSlides - 1 : prev - 1));
+  }, [maxSlides]);
+
+  const handleNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev >= maxSlides - 1 ? 0 : prev + 1));
+  }, [maxSlides]);
+
+  // Auto-play timer (slides every 6 seconds, pauses on hover)
+  useEffect(() => {
+    if (isPaused || maxSlides <= 1) return;
+    const interval = setInterval(() => {
+      handleNext();
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [isPaused, maxSlides, handleNext]);
+
+  // Touch Swipe Handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
   };
 
-  const nextSlide = () => {
-    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
   };
 
-  // Safe subset for current window
-  const visibleReviews =
-    reviews.length <= itemsPerPage
-      ? reviews
-      : reviews.slice(currentIndex, currentIndex + itemsPerPage);
+  const handleTouchEnd = () => {
+    if (!touchStartX.current || !touchEndX.current) return;
+    const delta = touchStartX.current - touchEndX.current;
+    if (delta > 50) {
+      handleNext();
+    } else if (delta < -50) {
+      handlePrev();
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
 
   return (
     <section className="w-full font-sans">
@@ -110,10 +160,14 @@ export default function TravellerReviews() {
       </div>
 
       {/* Main Reviews Container */}
-      <div className="w-full bg-[#FAF8F5] py-14 sm:py-20 lg:py-24 border-b border-stone-200/80">
+      <div
+        className="w-full bg-[#FAF8F5] py-14 sm:py-20 lg:py-24 border-b border-stone-200/80"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-200/80 shadow-2xs mb-3">
                 <GoogleColorIcon className="w-3.5 h-3.5" />
@@ -132,12 +186,11 @@ export default function TravellerReviews() {
                 What Our Guests Say
               </h2>
               <p className="text-xs sm:text-sm text-stone-600 mt-1.5 max-w-2xl">
-                Real feedback from international travelers who experienced our private tours,
-                chauffeur services, and boutique villa stays in Sri Lanka.
+                Real feedback from travelers who explored Sri Lanka with our private chauffeur guides and booked with Ominiyet Tours in Unawatuna.
               </p>
             </div>
 
-            {/* Header Right Actions */}
+            {/* Header Right Actions & Navigation Buttons */}
             <div className="flex items-center gap-3 shrink-0">
               <a
                 href={OMINIYET_GOOGLE_MAPS_URL}
@@ -150,129 +203,144 @@ export default function TravellerReviews() {
                 <ExternalLink className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#FF6500] transition-colors" />
               </a>
 
-              {/* Prev / Next Slider Arrows */}
-              {reviews.length > itemsPerPage && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={prevSlide}
-                    aria-label="Previous reviews"
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-[#1A7A6E] hover:text-white border border-stone-200 text-[#1A1A2E] flex items-center justify-center transition-all shadow-2xs active:scale-95 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextSlide}
-                    aria-label="Next reviews"
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-[#1A7A6E] hover:text-white border border-stone-200 text-[#1A1A2E] flex items-center justify-center transition-all shadow-2xs active:scale-95 cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
+              {/* Prev / Next Slider Arrows (Always Available) */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous review"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#1A7A6E] hover:text-white border border-stone-200/90 text-[#1A1A2E] flex items-center justify-center transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next review"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#1A7A6E] hover:text-white border border-stone-200/90 text-[#1A1A2E] flex items-center justify-center transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5 stroke-[2.5]" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Review Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {visibleReviews.map((r) => (
-              <div
-                key={r.id}
-                className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 relative"
-              >
-                <div>
-                  {/* Top Row: User Avatar, Name, and Google Stars */}
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-3">
-                      {r.avatarUrl ? (
-                        <img
-                          src={r.avatarUrl}
-                          alt={r.name}
-                          className="w-11 h-11 rounded-full object-cover shadow-sm border border-stone-100"
-                        />
-                      ) : (
-                        <div
-                          className={`w-11 h-11 rounded-full ${r.avatarBg} text-white font-extrabold text-sm flex items-center justify-center shadow-sm select-none`}
-                        >
-                          {r.initial}
-                        </div>
-                      )}
+          {/* Interactive Slider Viewport */}
+          <div
+            className="relative overflow-hidden py-2 -mx-3 px-3"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{
+                transform: `translateX(-${currentIndex * (100 / visibleCount)}%)`,
+              }}
+            >
+              {displayList.map((r, idx) => (
+                <div
+                  key={`${r.id}-${idx}`}
+                  className="shrink-0 px-3 box-border"
+                  style={{ width: `${100 / visibleCount}%` }}
+                >
+                  <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full group hover:-translate-y-1 relative min-h-[320px]">
+                    <div>
+                      {/* Top Row: User Avatar, Name, and Google Badge */}
+                      <div className="flex items-start justify-between gap-3 mb-4">
+                        <div className="flex items-center gap-3">
+                          {r.avatarUrl ? (
+                            <img
+                              src={r.avatarUrl}
+                              alt={r.name}
+                              className="w-12 h-12 rounded-full object-cover shadow-sm border border-stone-100"
+                            />
+                          ) : (
+                            <div
+                              className={`w-12 h-12 rounded-full ${r.avatarBg} text-white font-extrabold text-sm flex items-center justify-center shadow-sm select-none shrink-0`}
+                            >
+                              {r.initial}
+                            </div>
+                          )}
 
-                      <div>
-                        <h3 className="text-sm sm:text-base font-bold text-[#1A1A2E] leading-snug group-hover:text-[#1A7A6E] transition-colors">
-                          {r.name}
-                        </h3>
-                        <p className="text-xs text-stone-500 flex items-center gap-1.5 mt-0.5">
-                          <span>{r.flag}</span>
-                          <span>{r.country}</span>
+                          <div>
+                            <h3 className="text-base sm:text-lg font-bold text-[#1A1A2E] leading-snug group-hover:text-[#1A7A6E] transition-colors">
+                              {r.name}
+                            </h3>
+                            <p className="text-xs text-stone-500 flex items-center gap-1.5 mt-0.5">
+                              <span>{r.flag}</span>
+                              <span>{r.country}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Google Icon Badge */}
+                        <div className="flex items-center gap-1 shrink-0 bg-stone-50 border border-stone-200/70 rounded-full px-2.5 py-1">
+                          <GoogleColorIcon className="w-3.5 h-3.5" />
+                          <span className="text-[11px] font-bold text-stone-600">Google Review</span>
+                        </div>
+                      </div>
+
+                      {/* 5 Stars + Verified Review Badge */}
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-1 text-amber-400">
+                          {[...Array(r.rating || 5)].map((_, i) => (
+                            <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
+
+                        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200/60">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>Verified Review</span>
+                        </span>
+                      </div>
+
+                      {/* Review Quote */}
+                      <p className="text-xs sm:text-sm text-stone-700 leading-relaxed italic mb-6 whitespace-pre-line">
+                        &ldquo;{r.quote}&rdquo;
+                      </p>
+                    </div>
+
+                    {/* Bottom Package Tag & Google Link */}
+                    <div className="pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#1A7A6E] group-hover:text-[#FF6500] transition-colors truncate">
+                          {r.packageName}
+                        </p>
+                        <p className="text-[11px] text-stone-400 mt-0.5">
+                          Google Review &bull; {r.date}
                         </p>
                       </div>
-                    </div>
 
-                    {/* Google Icon Badge */}
-                    <div className="flex items-center gap-1 shrink-0 bg-stone-50 border border-stone-200/70 rounded-full px-2 py-0.5">
-                      <GoogleColorIcon className="w-3.5 h-3.5" />
-                      <span className="text-[10px] font-bold text-stone-600">Review</span>
+                      <a
+                        href={r.googleMapsUrl || OMINIYET_GOOGLE_REVIEW_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="View review on Google Maps"
+                        className="p-2 rounded-full text-stone-400 hover:text-[#4285F4] hover:bg-blue-50 transition-colors shrink-0"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
                     </div>
                   </div>
-
-                  {/* 5 Stars + Verified Badge */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-0.5 text-amber-400">
-                      {[...Array(r.rating || 5)].map((_, i) => (
-                        <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                      ))}
-                    </div>
-
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200/60">
-                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
-                      <span>Verified Review</span>
-                    </span>
-                  </div>
-
-                  {/* Review Quote */}
-                  <p className="text-xs sm:text-[13px] text-stone-600 leading-relaxed italic mb-5 line-clamp-5">
-                    &ldquo;{r.quote}&rdquo;
-                  </p>
                 </div>
-
-                {/* Bottom Package Tag & Google Link */}
-                <div className="pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#1A7A6E] group-hover:text-[#FF6500] transition-colors truncate">
-                      {r.packageName}
-                    </p>
-                    <p className="text-[11px] text-stone-400 mt-0.5">
-                      Google Review &bull; {r.date}
-                    </p>
-                  </div>
-
-                  <a
-                    href={r.googleMapsUrl || OMINIYET_GOOGLE_REVIEW_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    title="View review on Google Maps"
-                    className="p-2 rounded-full text-stone-400 hover:text-[#4285F4] hover:bg-blue-50 transition-colors shrink-0"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          {/* Dots Indicator when > 3 items */}
-          {reviews.length > itemsPerPage && (
-            <div className="flex items-center justify-center gap-1.5 mt-8">
-              {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
+          {/* Interactive Pagination Dots */}
+          {maxSlides > 1 && (
+            <div className="flex items-center justify-center gap-2 mt-8 sm:mt-10">
+              {Array.from({ length: maxSlides }).map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Go to review page ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    currentIndex === idx ? "w-6 bg-[#1A7A6E]" : "w-2 bg-stone-300 hover:bg-stone-400"
+                  aria-label={`Go to review slide ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    currentIndex % maxSlides === idx
+                      ? "w-8 bg-[#1A7A6E]"
+                      : "w-2.5 bg-stone-300 hover:bg-stone-400"
                   }`}
                 />
               ))}
