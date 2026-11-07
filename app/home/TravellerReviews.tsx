@@ -227,7 +227,7 @@ export default function TravellerReviews() {
 
                     <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200/60">
                       <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
-                      <span>Verified Stay</span>
+                      <span>Verified Review</span>
                     </span>
                   </div>
 

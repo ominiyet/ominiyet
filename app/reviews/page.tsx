@@ -153,7 +153,7 @@ export default function ReviewsPage() {
             </h1>
 
             <p className="text-xs sm:text-base text-[#5C6B7A] leading-relaxed">
-              Read 100% verified guest reviews from international tourists who explored Sri Lanka with our private chauffeur guides and stayed at Ominiyet Villa in Unawatuna.
+              Read 100% verified guest reviews from international tourists who explored Sri Lanka with our private chauffeur guides and booked with Ominiyet Tours in Unawatuna.
             </p>
 
             {/* Direct External Review Links */}
