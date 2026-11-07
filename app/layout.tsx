@@ -136,14 +136,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               },
               aggregateRating: {
                 "@type": "AggregateRating",
-                ratingValue: "4.9",
+                ratingValue: "4.7",
                 bestRating: "5",
                 worstRating: "1",
-                ratingCount: "380",
-                reviewCount: "280",
+                ratingCount: "3",
+                reviewCount: "3",
               },
               sameAs: [
-                "https://www.google.com/maps/search/?api=1&query=Ominiyet+Villa+Matara+Rd+Unawatuna+Galle+Sri+Lanka",
+                "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka",
                 "https://www.tripadvisor.com",
               ],
             }),

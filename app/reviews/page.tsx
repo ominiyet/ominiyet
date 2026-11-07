@@ -20,26 +20,25 @@ import {
 } from "@/lib/reviewData";
 
 export const metadata: Metadata = {
-  title: "Ominiyet Tours & Villa Reviews | 4.9 ★ Verified Google & TripAdvisor Ratings",
+  title: "Ominiyet Tours Reviews | 4.7 ★ Verified Google Ratings",
   description:
-    "Read real traveler reviews for Ominiyet Tours & Villa in Sri Lanka. Rated 4.9/5 from 280+ international tourists from the UK, Germany, Australia, and USA. 100% verified chauffeur tours & villa stays.",
+    "Read real traveler reviews for Ominiyet Tours in Sri Lanka. Rated 4.7/5 on Google for private chauffeur tours, airport transfers, and island holiday packages.",
   keywords: [
     "Ominiyet Tours reviews",
-    "Ominiyet Villa reviews",
     "Sri Lanka private chauffeur reviews",
     "Sri Lanka tour operator reviews",
-    "Google reviews Ominiyet Villa",
+    "Google reviews Ominiyet Tours",
     "TripAdvisor Ominiyet Sri Lanka",
     "Sri Lanka private driver recommendations",
-    "Unawatuna villa reviews",
+    "Unawatuna tour agency reviews",
   ],
   alternates: {
     canonical: "https://ominiyet.com/reviews",
   },
   openGraph: {
-    title: "Ominiyet Tours & Villa Reviews | 4.9 ★ Verified Google & TripAdvisor Ratings",
+    title: "Ominiyet Tours Reviews | 4.7 ★ Verified Google Ratings",
     description:
-      "Rated 4.9/5 from 280+ international guests. Read authentic reviews on private chauffeur tours and boutique villa stays in Sri Lanka.",
+      "Rated 4.7/5 on Google. Read authentic reviews on private chauffeur tours and custom island itineraries in Sri Lanka.",
     url: "https://ominiyet.com/reviews",
     siteName: "Ominiyet Tours",
     images: [
@@ -96,11 +95,11 @@ export default function ReviewsPage() {
     priceRange: "$$",
     aggregateRating: {
       "@type": "AggregateRating",
-      ratingValue: "4.9",
+      ratingValue: "4.7",
       bestRating: "5",
       worstRating: "1",
-      ratingCount: "380",
-      reviewCount: "280",
+      ratingCount: "3",
+      reviewCount: "3",
     },
     review: DEFAULT_GOOGLE_REVIEWS.map((r) => ({
       "@type": "Review",
@@ -145,7 +144,7 @@ export default function ReviewsPage() {
               </span>
               <span className="text-stone-300">•</span>
               <span className="text-xs font-extrabold text-[#1A1A2E] flex items-center gap-1">
-                4.9 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 inline" /> (280+ Reviews)
+                4.7 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 inline" /> (3 Reviews)
               </span>
             </div>
 

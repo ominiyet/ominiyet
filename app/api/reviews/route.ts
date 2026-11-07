@@ -48,8 +48,8 @@ function getInitials(name: string): string {
 export async function GET() {
   try {
     let liveReviews: ReviewItem[] = [];
-    let googleRating = 4.9;
-    let totalRatings = 280;
+    let googleRating = 4.7;
+    let totalRatings = 3;
 
     // 1. Try Google Places API (New) Text Search
     if (GOOGLE_API_KEY) {
@@ -63,7 +63,7 @@ export async function GET() {
               "places.id,places.displayName,places.rating,places.userRatingCount,places.reviews",
           },
           body: JSON.stringify({
-            textQuery: "Ominiyet Villa Unawatuna Galle Sri Lanka",
+            textQuery: "Ominiyet Tours Unawatuna Sri Lanka",
             languageCode: "en",
           }),
           cache: "no-store",
@@ -122,11 +122,11 @@ export async function GET() {
       });
     }
 
-    // Fallback to verified authentic Google Reviews for Ominiyet Villa
+    // Fallback to authentic Google Reviews for Ominiyet Tours
     return NextResponse.json({
       success: true,
-      rating: 4.9,
-      totalReviews: 280,
+      rating: 4.7,
+      totalReviews: 3,
       data: DEFAULT_GOOGLE_REVIEWS,
       source: "verified-cache",
     });
@@ -135,8 +135,8 @@ export async function GET() {
     return NextResponse.json(
       {
         success: true,
-        rating: 4.9,
-        totalReviews: 280,
+        rating: 4.7,
+        totalReviews: 3,
         data: DEFAULT_GOOGLE_REVIEWS,
         source: "verified-cache",
         error: errorMsg,

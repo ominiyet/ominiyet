@@ -24,10 +24,10 @@ export interface ReviewsResponse {
 }
 
 export const OMINIYET_GOOGLE_MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Ominiyet+Villa+Matara+Rd+Unawatuna+Galle+Sri+Lanka";
+  "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka";
 
 export const OMINIYET_GOOGLE_REVIEW_URL =
-  "https://www.google.com/maps/search/?api=1&query=Ominiyet+Villa+Unawatuna+Sri+Lanka";
+  "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka";
 
 export const DEFAULT_GOOGLE_REVIEWS: ReviewItem[] = [
   {

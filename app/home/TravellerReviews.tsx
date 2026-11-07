@@ -44,8 +44,8 @@ function GoogleColorIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 export default function TravellerReviews() {
   const [reviews, setReviews] = useState<ReviewItem[]>(DEFAULT_GOOGLE_REVIEWS);
-  const [rating, setRating] = useState<number>(4.9);
-  const [totalReviews, setTotalReviews] = useState<number>(280);
+  const [rating, setRating] = useState<number>(4.7);
+  const [totalReviews, setTotalReviews] = useState<number>(3);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
   // Fetch updated reviews from /api/reviews
@@ -124,7 +124,7 @@ export default function TravellerReviews() {
                 <span className="text-[11px] font-extrabold text-[#1A1A2E] flex items-center gap-1">
                   <span>{rating}</span>
                   <Star className="w-3 h-3 fill-amber-400 text-amber-400 inline" />
-                  <span className="text-stone-400 font-medium">({totalReviews}+)</span>
+                  <span className="text-stone-400 font-medium">({totalReviews} reviews)</span>
                 </span>
               </div>
 
@@ -292,7 +292,7 @@ export default function TravellerReviews() {
                   <GoogleColorIcon className="w-3.5 h-3.5" />
                 </span>
                 <span>
-                  Google <strong className="text-[#1A1A2E]">{rating}</strong> /5 &bull; {totalReviews}+ reviews
+                  Google <strong className="text-[#1A1A2E]">{rating}</strong> /5 &bull; ({totalReviews} reviews)
                 </span>
               </a>
 
