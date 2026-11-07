@@ -1,0 +1,241 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  Compass,
+  Clock,
+  Users,
+  ShieldCheck,
+  Star,
+  Check,
+  ArrowRight,
+  Flame,
+  DollarSign,
+  HeartHandshake,
+} from "lucide-react";
+import { fetchActiveExperiences } from "@/lib/experienceData";
+
+interface Activity {
+  id: string;
+  category: "wildlife" | "train" | "whales" | "culture" | "surfing" | "trekking" | "wellness";
+  categoryLabel: string;
+  title: string;
+  location: string;
+  duration: string;
+  groupSize: string;
+  difficulty: "Easy" | "Moderate" | "Challenging";
+  price: number;
+  pricePer: string;
+  image: string;
+  description: string;
+  inclusions: string[];
+  bestSeason: string;
+  rating: number;
+  reviewCount: number;
+  popular?: boolean;
+}
+
+const ACTIVITIES: Activity[] = [];
+
+export default function ActivitiesClient() {
+  const [activitiesList, setActivitiesList] = useState<Activity[]>(ACTIVITIES);
+
+  useEffect(() => {
+    async function load() {
+      const data = await fetchActiveExperiences();
+      if (data && data.length > 0) {
+        const mapped: Activity[] = data.map((exp) => {
+          const existing = ACTIVITIES.find(
+            (a) => a.id === exp.id || a.id === exp.slug || a.category === exp.slug
+          );
+          let category: Activity["category"] = "wildlife";
+          if (
+            ["wildlife", "train", "whales", "culture", "surfing", "trekking", "wellness"].includes(
+              exp.slug
+            )
+          ) {
+            category = exp.slug as Activity["category"];
+          } else if (existing) {
+            category = existing.category;
+          }
+
+          return {
+            id: exp.slug || exp.id,
+            category,
+            categoryLabel: existing?.categoryLabel || exp.title,
+            title: existing?.title || exp.title,
+            location: existing?.location || "Sri Lanka Island-Wide",
+            duration: existing?.duration || "Half Day / Flexible",
+            groupSize: existing?.groupSize || "Private / Small Group",
+            difficulty: existing?.difficulty || "Easy",
+            price: existing?.price || 45,
+            pricePer: existing?.pricePer || "per person",
+            image:
+              exp.image ||
+              existing?.image ||
+              "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=900&q=80",
+            description: exp.description || existing?.description || "",
+            inclusions:
+              existing?.inclusions || [
+                "Dedicated Local Guide",
+                "Park / Sanctuary Entry",
+                "Chilled Tropical Water",
+              ],
+            bestSeason: existing?.bestSeason || "Year-Round",
+            rating: existing?.rating || 4.9,
+            reviewCount: existing?.reviewCount || 180,
+            popular: true,
+          };
+        });
+        setActivitiesList(mapped);
+      } else {
+        setActivitiesList([]);
+      }
+    }
+    load();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#FDFBF7] text-[#1A1A2E] font-sans pb-24 pt-24 sm:pt-28">
+      {/* ── Activities Grid ── */}
+      <section className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8">
+        {activitiesList.length === 0 ? (
+          <div className="text-center py-20 bg-white rounded-3xl border border-[#D4DDE5] p-8 max-w-xl mx-auto shadow-sm">
+            <Compass className="w-12 h-12 text-[#FF6500] mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-[#1A1A2E] mb-2">No activities available</h3>
+            <p className="text-sm text-[#5C6B7A] mb-6">Our concierge is currently curating bespoke island excursions. Please check back soon or contact us directly.</p>
+            <Link
+              href="/contact"
+              className="inline-block px-6 py-2.5 rounded-full bg-[#1A7A6E] text-white text-xs sm:text-sm font-semibold hover:bg-[#156359] transition-colors"
+              style={{ borderRadius: "9999px" }}
+            >
+              Contact Concierge
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {activitiesList.map((act, idx) => (
+              <motion.div
+                key={act.id}
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-30px" }}
+                transition={{ duration: 0.45, delay: (idx % 6) * 0.08 }}
+                whileHover={{ y: -6 }}
+                className="bg-white rounded-2xl overflow-hidden border border-[#D4DDE5] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+              >
+                {/* Image */}
+                <div className="relative h-60 w-full overflow-hidden bg-stone-900">
+                  <img
+                    src={act.image}
+                    alt={act.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                  {/* Badge */}
+                  <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-[#1A1A2E] text-xs font-bold px-3 py-1 rounded-full shadow">
+                    {act.categoryLabel}
+                  </div>
+
+                  {act.popular && (
+                    <div className="absolute top-4 right-4 bg-[#FF6500] text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow">
+                      <Flame className="w-3 h-3" />
+                      <span>Popular</span>
+                    </div>
+                  )}
+
+                  {/* Location & Title overlay on image */}
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <p className="text-white/80 text-[11px] font-medium">{act.location}</p>
+                    <h3 className="text-lg font-bold text-white leading-tight mt-0.5 line-clamp-1">
+                      {act.title}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Card Body */}
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                  {/* Meta stats */}
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C6B7A]">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-100/80 text-[#9A3412] font-medium">
+                      <Clock className="w-3.5 h-3.5 text-[#FF6500]" />
+                      <span>{act.duration}</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-100/80 text-[#136157] font-semibold">
+                      <Users className="w-3.5 h-3.5 text-[#1A7A6E]" />
+                      <span>{act.groupSize}</span>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="pt-3 border-t border-[#D4DDE5] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-auto">
+                    <span className="text-[11px] text-[#5C6B7A] font-medium">
+                      Best: {act.bestSeason}
+                    </span>
+
+                    <motion.a
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.97 }}
+                      href={`https://wa.me/94706459413?text=${encodeURIComponent(
+                        `Hi Ominiyet Tours! I'd like to book the "${act.title}" activity (${act.price}). Please let me know availability.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#FF6500] hover:bg-[#e05800] text-white text-xs font-bold shadow-md shadow-[#FF6500]/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap text-center"
+                      style={{ borderRadius: "9999px" }}
+                    >
+                      <span>Book on WhatsApp</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </motion.a>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+
+        {/* ── Assurance Strip ── */}
+        <div className="mt-16 bg-white rounded-2xl border border-[#D4DDE5] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex items-start gap-4">
+            <div className="p-3 rounded-xl bg-teal-50 text-[#1A7A6E] shrink-0">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-[#1A1A2E] mb-1">100% Certified Guides & Jeeps</h4>
+              <p className="text-xs text-[#5C6B7A] leading-relaxed">
+                All activities are conducted with licensed local guides and safety-inspected equipment.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div className="p-3 rounded-xl bg-amber-50 text-[#FF6500] shrink-0">
+              <DollarSign className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-[#1A1A2E] mb-1">Transparent Upfront Pricing</h4>
+              <p className="text-xs text-[#5C6B7A] leading-relaxed">
+                Park entrance permits and taxes are included where stated. Zero unexpected surcharges.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
+              <HeartHandshake className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-[#1A1A2E] mb-1">Direct Host Coordination</h4>
+              <p className="text-xs text-[#5C6B7A] leading-relaxed">
+                Instant WhatsApp support directly from our Unawatuna team at +94 70 645 9413 before and during your trip.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

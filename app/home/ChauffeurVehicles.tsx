@@ -167,7 +167,7 @@ export default function ChauffeurVehicles() {
                 >
                   <img
                     src={imgUrl}
-                    alt=""
+                    alt={`Ominiyet private chauffeur vehicle ${idx + 1} - Sri Lanka luxury fleet`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -268,7 +268,7 @@ export default function ChauffeurVehicles() {
               >
                 <img
                   src={images[lightboxIndex]}
-                  alt=""
+                  alt={`Ominiyet private chauffeur vehicle ${lightboxIndex + 1} Sri Lanka`}
                   className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl select-none"
                 />
               </motion.div>

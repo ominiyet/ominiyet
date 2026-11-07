@@ -75,6 +75,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  alternates: {
+    canonical: "https://ominiyet.com",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -104,18 +107,45 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "TravelAgency",
-              name: "Ominiyet Tours",
-              alternateName: "Ominiyet Tours Sri Lanka",
+              name: "Ominiyet Tours & Chauffeur Services",
+              alternateName: "Ominiyet Villa & Tours Sri Lanka",
               url: "https://ominiyet.com",
               logo: "https://ominiyet.com/logo.png",
+              image: "https://ominiyet.com/logo.png",
               telephone: "+94706459413",
+              email: "hello@ominiyet.lk",
               priceRange: "$$",
               description:
-                "Curated Sri Lanka tour packages, 1-day excursions, and luxury private chauffeur holiday services.",
+                "Leading private chauffeur and tour operator in Sri Lanka offering tailor-made multi-day tour packages, 1-day tours, airport transfers, and luxury air-conditioned vehicle rentals with professional English-speaking driver guides.",
               address: {
                 "@type": "PostalAddress",
+                streetAddress: "222/2A Matara Rd",
+                addressLocality: "Unawatuna, Galle",
+                addressRegion: "Southern Province",
+                postalCode: "80600",
                 addressCountry: "LK",
               },
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: 6.021,
+                longitude: 80.241,
+              },
+              areaServed: {
+                "@type": "Country",
+                name: "Sri Lanka",
+              },
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: "4.9",
+                bestRating: "5",
+                worstRating: "1",
+                ratingCount: "380",
+                reviewCount: "280",
+              },
+              sameAs: [
+                "https://www.google.com/maps/search/?api=1&query=Ominiyet+Villa+Matara+Rd+Unawatuna+Galle+Sri+Lanka",
+                "https://www.tripadvisor.com",
+              ],
             }),
           }}
         />

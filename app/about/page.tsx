@@ -1,5 +1,4 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Compass,
@@ -17,6 +16,22 @@ import {
   ArrowRight,
   CheckCircle2,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "About Us | Sri Lanka Luxury Chauffeur & Private Tours | Ominiyet Villa",
+  description:
+    "Discover Ominiyet Villa & Chauffeur Services. Over 10 years of bespoke private tours, certified English-speaking chauffeur guides, and luxury island hospitality across Sri Lanka.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About Ominiyet — Sri Lanka Luxury Chauffeur & Island Tour Specialist",
+    description:
+      "Locally owned private tour operator and luxury villa based in Sri Lanka, welcoming UK, German, Australian, and US international travelers since 2014.",
+    url: "https://ominiyet.com/about",
+    type: "website",
+  },
+};
 
 const STATS = [
   { value: "2,400+", label: "Happy Travellers Welcomed", sub: "Since 2014" },
