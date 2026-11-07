@@ -87,6 +87,66 @@ export const metadata: Metadata = {
   },
 };
 
+const travelAgencySchema = {
+  "@context": "https://schema.org",
+  "@type": "TravelAgency",
+  name: "Ominiyet Tours & Chauffeur Services",
+  alternateName: "Ominiyet Villa & Tours Sri Lanka",
+  url: "https://ominiyet.com",
+  logo: "https://ominiyet.com/logo.png",
+  image: "https://ominiyet.com/logo.png",
+  telephone: "+94706459413",
+  email: "hello@ominiyet.lk",
+  priceRange: "$$",
+  description:
+    "Leading private chauffeur and tour operator in Sri Lanka offering tailor-made multi-day tour packages, 1-day tours, airport transfers, and luxury air-conditioned vehicle rentals with professional English-speaking driver guides.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "222/2A Matara Rd",
+    addressLocality: "Unawatuna, Galle",
+    addressRegion: "Southern Province",
+    postalCode: "80600",
+    addressCountry: "LK",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 6.021,
+    longitude: 80.241,
+  },
+  currenciesAccepted: "USD, EUR, GBP, AUD, LKR",
+  paymentAccepted: "Cash, Bank Transfer, Visa, MasterCard",
+  founder: {
+    "@type": "Person",
+    name: "Soneth",
+    jobTitle: "Lead Chauffeur & Managing Director",
+    knowsLanguage: ["English", "Sinhala"],
+  },
+  areaServed: [
+    { "@type": "Country", name: "United Kingdom" },
+    { "@type": "Country", name: "Germany" },
+    { "@type": "Country", name: "France" },
+    { "@type": "Country", name: "Australia" },
+    { "@type": "Country", name: "United States" },
+    { "@type": "Country", name: "Netherlands" },
+    { "@type": "Country", name: "Canada" },
+    { "@type": "Country", name: "Sri Lanka" },
+  ],
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.7",
+    bestRating: "5",
+    worstRating: "1",
+    ratingCount: "3",
+    reviewCount: "3",
+  },
+  sameAs: [
+    "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka",
+    "https://www.tripadvisor.com",
+    "https://facebook.com",
+    "https://instagram.com",
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -104,65 +164,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "TravelAgency",
-              name: "Ominiyet Tours & Chauffeur Services",
-              alternateName: "Ominiyet Villa & Tours Sri Lanka",
-              url: "https://ominiyet.com",
-              logo: "https://ominiyet.com/logo.png",
-              image: "https://ominiyet.com/logo.png",
-              telephone: "+94706459413",
-              email: "hello@ominiyet.lk",
-              priceRange: "$$",
-              description:
-                "Leading private chauffeur and tour operator in Sri Lanka offering tailor-made multi-day tour packages, 1-day tours, airport transfers, and luxury air-conditioned vehicle rentals with professional English-speaking driver guides.",
-              address: {
-                "@type": "PostalAddress",
-                streetAddress: "222/2A Matara Rd",
-                addressLocality: "Unawatuna, Galle",
-                addressRegion: "Southern Province",
-                postalCode: "80600",
-                addressCountry: "LK",
-              },
-              geo: {
-                "@type": "GeoCoordinates",
-                latitude: 6.021,
-                longitude: 80.241,
-              },
-              currenciesAccepted: "USD, EUR, GBP, AUD, LKR",
-              paymentAccepted: "Cash, Bank Transfer, Visa, MasterCard",
-              founder: {
-                "@type": "Person",
-                name: "Soneth",
-                jobTitle: "Lead Chauffeur & Managing Director",
-                knowsLanguage: ["English", "Sinhala"],
-              },
-              areaServed: [
-                { "@type": "Country", name: "United Kingdom" },
-                { "@type": "Country", name: "Germany" },
-                { "@type": "Country", name: "France" },
-                { "@type": "Country", name: "Australia" },
-                { "@type": "Country", name: "United States" },
-                { "@type": "Country", name: "Netherlands" },
-                { "@type": "Country", name: "Canada" },
-                { "@type": "Country", name: "Sri Lanka" },
-              ],
-              aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: "4.7",
-                bestRating: "5",
-                worstRating: "1",
-                ratingCount: "3",
-                reviewCount: "3",
-              },
-              sameAs: [
-                "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka",
-                "https://www.tripadvisor.com",
-                "https://facebook.com",
-                "https://instagram.com",
-              ],
-            }),
+            __html: JSON.stringify(travelAgencySchema)
           }}
         />
       </head>
