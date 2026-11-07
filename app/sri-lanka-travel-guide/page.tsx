@@ -15,23 +15,16 @@ import {
   Sparkles,
   Luggage,
 } from "lucide-react";
+import SEOContent from "@/components/SEOContent";
+import { CLUSTER_15_INTERNATIONAL_TARGETING, CLUSTER_12_QUESTIONS_LONGTAIL } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
   title: "Sri Lanka Travel Guide 2026 | Essential Tips for UK, German & Australian Tourists",
   description:
     "The ultimate 2026 Sri Lanka travel guide. Discover the best time to visit, visa requirements (ETA), temple dress codes, currency tips, and private chauffeur transport advice.",
   keywords: [
-    "Sri Lanka travel guide",
-    "Sri Lanka travel tips",
-    "best time to visit Sri Lanka",
-    "Sri Lanka visa UK tourists",
-    "Sri Lanka visa German tourists",
-    "Sri Lanka visa Australian tourists",
-    "what to wear in Sri Lanka temples",
-    "Sri Lanka tipping etiquette",
-    "Sri Lanka packing list",
-    "Sri Lanka travel advice 2026",
-    "Ominiyet Tours travel guide",
+    ...CLUSTER_15_INTERNATIONAL_TARGETING.slice(0, 15),
+    ...CLUSTER_12_QUESTIONS_LONGTAIL.slice(0, 10),
   ],
   alternates: {
     canonical: "https://ominiyet.com/sri-lanka-travel-guide",
@@ -410,6 +403,11 @@ export default function SriLankaTravelGuidePage() {
               </a>
             </div>
           </div>
+
+          <SEOContent
+            cluster="internationalTargeting"
+            title="Sri Lanka Travel Guide & Essential Information for Global Tourists"
+          />
         </div>
       </div>
     </>

@@ -14,23 +14,14 @@ import {
   Luggage,
   Users,
 } from "lucide-react";
+import SEOContent from "@/components/SEOContent";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
   title: "Sri Lanka Airport Transfers (CMB) | Bandaranaike Airport to Hotel Private Chauffeur",
   description:
     "Fixed-price private airport transfers from Colombo Bandaranaike International Airport (CMB) to Galle, Bentota, Kandy, Mirissa, Ella & Colombo hotels. 24/7 flight monitoring, highway tolls included.",
-  keywords: [
-    "Sri Lanka airport transfer",
-    "Bandaranaike airport transfer",
-    "Colombo airport taxi to Galle",
-    "Colombo airport transfer to Bentota",
-    "Colombo airport transfer to Kandy",
-    "Colombo airport transfer to Mirissa",
-    "Colombo airport transfer to Ella",
-    "Sri Lanka airport transfer to hotel",
-    "CMB airport private chauffeur",
-    "Bandaranaike international airport taxi",
-  ],
+  keywords: getKeywordsForPage("transfers"),
   alternates: {
     canonical: "https://ominiyet.com/airport-transfers",
   },
@@ -501,6 +492,11 @@ export default function AirportTransfersPage() {
               </details>
             </div>
           </section>
+
+          <SEOContent
+            cluster="transportation"
+            title="Colombo Airport Transfers & Private Chauffeur Services"
+          />
         </div>
       </div>
     </>

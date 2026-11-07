@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getBlogPostBySlug, getAllBlogPosts, getRelatedBlogPosts } from "@/lib/blogData";
+import SEOContent from "@/components/SEOContent";
 import {
   Calendar,
   Clock,
@@ -23,9 +24,16 @@ interface Props {
 
 export async function generateStaticParams() {
   const posts = getAllBlogPosts();
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+  const slugs: { slug: string }[] = [];
+  for (const post of posts) {
+    slugs.push({ slug: post.slug });
+    if (post.aliases) {
+      for (const alias of post.aliases) {
+        slugs.push({ slug: alias });
+      }
+    }
+  }
+  return slugs;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -400,6 +408,12 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        {/* Crawlable SEO Content Block with sr-only */}
+        <SEOContent
+          keywords={[post.primaryKeyword, ...post.secondaryKeywords]}
+          title={`Related Sri Lanka Travel Keywords for ${post.title}`}
+        />
       </div>
     </article>
   );

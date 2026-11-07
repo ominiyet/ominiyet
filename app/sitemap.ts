@@ -241,6 +241,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.85,
       });
     }
+    if (post.aliases) {
+      for (const alias of post.aliases) {
+        dynamicRoutes.push({
+          url: `${baseUrl}/blog/${alias}`,
+          lastModified: new Date(post.publishedAt || now),
+          changeFrequency: "monthly",
+          priority: 0.8,
+        });
+      }
+    }
   }
 
   return [...staticRoutes, ...dynamicRoutes];

@@ -16,23 +16,14 @@ import {
   Fuel,
   Navigation,
 } from "lucide-react";
+import SEOContent from "@/components/SEOContent";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
   title: "Sri Lanka Private Chauffeur Guide Hire | Licensed English-Speaking Driver with Car",
   description:
     "Hire a licensed, English-speaking private chauffeur with luxury air-conditioned vehicle in Sri Lanka. Fixed daily rates including fuel, highway tolls & driver accommodation. Tailor-made multi-day island tours.",
-  keywords: [
-    "Sri Lanka private chauffeur",
-    "Sri Lanka private driver hire",
-    "hire car with driver in Sri Lanka",
-    "Sri Lanka private driver cost per day",
-    "Sri Lanka chauffeur guide",
-    "Sri Lanka English speaking driver",
-    "Sri Lanka private chauffeur 7 days",
-    "Sri Lanka private chauffeur 10 days",
-    "Sri Lanka private chauffeur 14 days",
-    "Ominiyet Tours private driver",
-  ],
+  keywords: getKeywordsForPage("chauffeur"),
   alternates: {
     canonical: "https://ominiyet.com/private-chauffeur",
   },
@@ -311,6 +302,11 @@ export default function PrivateChauffeurPage() {
               <span>Contact via WhatsApp</span>
             </a>
           </div>
+
+          <SEOContent
+            cluster="transportation"
+            title="Private Driver Hire & Chauffeur Tours in Sri Lanka"
+          />
         </div>
       </div>
     </>

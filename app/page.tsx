@@ -8,34 +8,22 @@ import MeetYourGuide from "@/app/home/MeetYourGuide";
 import ChauffeurVehicles from "@/app/home/ChauffeurVehicles";
 import TravellerReviews from "@/app/home/TravellerReviews";
 import PlanAdventureCTA from "@/app/home/PlanAdventureCTA";
+import SEOContent from "@/components/SEOContent";
+import { FAQPageSchema, DEFAULT_TOURIST_FAQS } from "@/components/SchemaMarkup";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
-  title: "Sri Lanka Tour Packages & Private Chauffeur Holidays | Ominiyet Tours",
+  title: "Best Tours in Sri Lanka | Ominiyet Travel & Private Chauffeur",
   description:
-    "Tailor-made Sri Lanka private chauffeur holidays and tour packages for UK, German, Australian, and US travelers. Explore Sigiriya, Kandy, Ella, Yala & scenic coasts with licensed English-speaking driver guides.",
-  keywords: [
-    "Sri Lanka tour packages",
-    "Sri Lanka private chauffeur",
-    "Sri Lanka private driver hire",
-    "Sri Lanka tour package UK tourists",
-    "Sri Lanka tour package German tourists",
-    "Sri Lanka tour package Australian tourists",
-    "Sigiriya day tour from Colombo",
-    "Ella Kandy tour package",
-    "Yala safari private tour",
-    "Sri Lanka airport transfer",
-    "Sri Lanka private chauffeur 7 days",
-    "Sri Lanka private chauffeur 10 days",
-    "Sri Lanka private chauffeur 14 days",
-    "Ominiyet Tours",
-  ],
+    "Discover Sri Lanka with Ominiyet Tours — trusted local tour operator offering cultural, wildlife, beach & adventure private chauffeur packages. Book your tour today.",
+  keywords: getKeywordsForPage("home"),
   alternates: {
     canonical: "https://ominiyet.com",
   },
   openGraph: {
-    title: "Sri Lanka Tour Packages & Private Chauffeur Holidays | Ominiyet Tours",
+    title: "Best Tours in Sri Lanka | Ominiyet Travel & Private Chauffeur",
     description:
-      "Book tailor-made Sri Lanka private chauffeur tours, cultural triangle journeys, wildlife safaris, and luxury airport transfers with Ominiyet Tours.",
+      "Discover Sri Lanka with Ominiyet Tours — trusted local tour operator offering cultural, wildlife, beach & adventure packages. Book your tour today.",
     url: "https://ominiyet.com",
     siteName: "Ominiyet Tours",
     images: [
@@ -51,7 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sri Lanka Tour Packages & Private Chauffeur Holidays | Ominiyet Tours",
+    title: "Best Tours in Sri Lanka | Ominiyet Travel",
     description:
       "Tailor-made Sri Lanka private chauffeur holidays. Explore Sigiriya, Kandy, Ella & Yala with licensed English-speaking drivers.",
     images: ["/logo.png"],
@@ -70,6 +58,15 @@ export default function Home() {
       <ChauffeurVehicles />
       <TravellerReviews />
       <PlanAdventureCTA />
+
+      {/* Global FAQ Schema for Google Rich Snippets */}
+      <FAQPageSchema faqs={DEFAULT_TOURIST_FAQS} />
+
+      {/* Crawlable SEO Content with Screen-Reader Accessible Internal Links */}
+      <SEOContent
+        cluster="generalTours"
+        title="Best Private Tours & Chauffeur Services in Sri Lanka"
+      />
     </>
   );
 }

@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
 import VehiclesClient from "./VehiclesClient";
+import SEOContent from "@/components/SEOContent";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
   title: "Sri Lanka Private Chauffeur Fleet | Luxury Sedans, Vans & Coaches | Ominiyet",
   description:
     "Explore our modern fleet of private air-conditioned vehicles in Sri Lanka. Sedans (Toyota Prius, Honda Insight), KDH luxury vans, and coaches with licensed English-speaking drivers.",
-  keywords: [
-    "Sri Lanka vehicle fleet",
-    "Sri Lanka private chauffeur car",
-    "Toyota KDH van rental Sri Lanka",
-    "Toyota Prius chauffeur Sri Lanka",
-    "Sri Lanka luxury transport",
-    "car with driver Sri Lanka",
-    "Ominiyet Tours vehicles",
-  ],
+  keywords: getKeywordsForPage("vehicles"),
   alternates: {
     canonical: "https://ominiyet.com/vehicles",
   },
@@ -37,5 +31,13 @@ export const metadata: Metadata = {
 };
 
 export default function VehiclesPage() {
-  return <VehiclesClient />;
+  return (
+    <>
+      <VehiclesClient />
+      <SEOContent
+        cluster="transportation"
+        title="Luxury Chauffeur Fleet & Vehicle Rental with Driver in Sri Lanka"
+      />
+    </>
+  );
 }

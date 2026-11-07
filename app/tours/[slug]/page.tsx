@@ -17,6 +17,8 @@ import {
   Star,
 } from "lucide-react";
 import { fetchPackageById, fetchActivePackages } from "@/lib/packageData";
+import SEOContent from "@/components/SEOContent";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -44,9 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: [
       `Sri Lanka private chauffeur ${durationStr}`,
       `${tour.title} Sri Lanka`,
-      "Sri Lanka tour package UK tourists",
-      "Sri Lanka tour package German tourists",
-      "Sri Lanka tour package Australian tourists",
+      ...getKeywordsForPage("packages"),
       "Sigiriya day tour from Colombo",
       "Ella Kandy tour package",
       "Yala safari private tour",
@@ -521,6 +521,11 @@ export default async function TourSlugPage({ params }: PageProps) {
               </div>
             </section>
           )}
+
+          <SEOContent
+            cluster="itinerariesPlanning"
+            title={`Explore More Sri Lanka Private Tours Related to ${tour.title}`}
+          />
         </div>
       </div>
     </>

@@ -18,20 +18,14 @@ import {
   OMINIYET_GOOGLE_MAPS_URL,
   OMINIYET_GOOGLE_REVIEW_URL,
 } from "@/lib/reviewData";
+import SEOContent from "@/components/SEOContent";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
   title: "Ominiyet Tours Reviews | 4.7 ★ Verified Google Ratings",
   description:
     "Read real traveler reviews for Ominiyet Tours in Sri Lanka. Rated 4.7/5 on Google for private chauffeur tours, airport transfers, and island holiday packages.",
-  keywords: [
-    "Ominiyet Tours reviews",
-    "Sri Lanka private chauffeur reviews",
-    "Sri Lanka tour operator reviews",
-    "Google reviews Ominiyet Tours",
-    "TripAdvisor Ominiyet Sri Lanka",
-    "Sri Lanka private driver recommendations",
-    "Unawatuna tour agency reviews",
-  ],
+  keywords: getKeywordsForPage("reviews"),
   alternates: {
     canonical: "https://ominiyet.com/reviews",
   },
@@ -328,6 +322,11 @@ export default function ReviewsPage() {
               <span>Plan Your Tour on WhatsApp</span>
             </a>
           </div>
+
+          <SEOContent
+            cluster="competitorComparison"
+            title="Ominiyet Tours Reviews & Verified Traveler Recommendations"
+          />
         </div>
       </div>
     </>

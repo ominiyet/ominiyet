@@ -1,24 +1,14 @@
 import type { Metadata } from "next";
 import PackagesClient from "./PackagesClient";
+import SEOContent from "@/components/SEOContent";
+import { FAQPageSchema, DEFAULT_TOURIST_FAQS } from "@/components/SchemaMarkup";
+import { getKeywordsForPage } from "@/data/seo-keywords";
 
 export const metadata: Metadata = {
   title: "Sri Lanka Tour Packages 2026 | Private Chauffeur Holidays & Custom Circuits",
   description:
     "Explore tailor-made Sri Lanka tour packages with private air-conditioned vehicles and English-speaking chauffeur guides. Multi-day journeys, cultural triangle, tea country, Yala safari & coastal tours.",
-  keywords: [
-    "Sri Lanka tour packages",
-    "Sri Lanka private chauffeur tours",
-    "Sri Lanka holiday packages",
-    "Sri Lanka travel itinerary",
-    "Sri Lanka tour package UK tourists",
-    "Sri Lanka tour package German tourists",
-    "Sri Lanka tour package Australian tourists",
-    "Multi day tours Sri Lanka",
-    "Cultural triangle tour Sri Lanka",
-    "Hill country tour Sri Lanka",
-    "Yala safari private tour",
-    "Ominiyet Tours packages",
-  ],
+  keywords: getKeywordsForPage("packages"),
   alternates: {
     canonical: "https://ominiyet.com/packages",
   },
@@ -61,7 +51,7 @@ export default function PackagesPage() {
         "@type": "ListItem",
         position: 1,
         name: "7-Day Sri Lanka Signature Discovery",
-        url: "https://ominiyet.com/packages/7-day-sri-lanka-signature-discovery",
+        url: "https://ominiyet.com/packages/7-day-signature-island-discovery",
       },
       {
         "@type": "ListItem",
@@ -73,7 +63,7 @@ export default function PackagesPage() {
         "@type": "ListItem",
         position: 3,
         name: "Yala National Park Wildlife Safari Tour",
-        url: "https://ominiyet.com/packages/yala-national-park-wildlife-safari",
+        url: "https://ominiyet.com/packages/yala-wildlife-safari-expedition",
       },
     ],
   };
@@ -84,7 +74,12 @@ export default function PackagesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <FAQPageSchema faqs={DEFAULT_TOURIST_FAQS.slice(0, 5)} />
       <PackagesClient />
+      <SEOContent
+        cluster="itinerariesPlanning"
+        title="Curated Sri Lanka Tour Packages & Chauffeur Circuits"
+      />
     </>
   );
 }
