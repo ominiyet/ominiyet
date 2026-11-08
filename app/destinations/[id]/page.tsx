@@ -23,6 +23,30 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+export async function generateStaticParams() {
+  try {
+    const destinations = await fetchActiveDestinations();
+    const params: { id: string }[] = [];
+    const seen = new Set<string>();
+
+    for (const dest of destinations) {
+      if (dest.id && !seen.has(String(dest.id))) {
+        seen.add(String(dest.id));
+        params.push({ id: String(dest.id) });
+      }
+      if (dest.slug && !seen.has(dest.slug)) {
+        seen.add(dest.slug);
+        params.push({ id: dest.slug });
+      }
+    }
+
+    return params;
+  } catch (err) {
+    console.warn("generateStaticParams for destinations fallback:", err);
+    return [];
+  }
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const dest = await fetchDestinationById(id);
@@ -42,12 +66,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     keywords: [
       `${dest.name} Sri Lanka`,
-      `${dest.name} day tour`,
+      `${dest.name} tour from Colombo`,
+      `${dest.name} day tour from Colombo`,
+      `${dest.name} day trip`,
+      `${dest.name} entrance fee and tour`,
+      `${dest.name} best time to visit`,
       `${dest.name} private chauffeur`,
-      `visit ${dest.name}`,
+      `${dest.name} private driver Sri Lanka`,
+      `${dest.name} day tour package`,
+      `visit ${dest.name} Sri Lanka`,
+      `things to do in ${dest.name}`,
       `${dest.name} travel guide 2026`,
+      `${dest.name} sightseeing tour`,
+      `${dest.name} holiday package`,
+      `private tour guide ${dest.name}`,
+      `how to get to ${dest.name} from Colombo`,
+      `best tours in ${dest.name}`,
+      `Ominiyet Tours ${dest.name}`,
       "Sri Lanka tour packages",
-      "Ominiyet Tours",
+      "Sri Lanka private chauffeur tours",
+      "Sri Lanka day tours",
     ],
     alternates: {
       canonical: `https://ominiyet.com/destinations/${dest.slug || id}`,
@@ -62,7 +100,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           url: dest.imageUrl || "/logo.png",
           width: 1200,
           height: 630,
-          alt: `${dest.name} Sri Lanka`,
+          alt: `${dest.name} Sri Lanka - Private Chauffeur Day Tour | Ominiyet Tours`,
         },
       ],
       locale: "en_US",
@@ -222,7 +260,7 @@ export default async function DestinationDetailPage({ params }: PageProps) {
           <section className="relative rounded-3xl overflow-hidden bg-stone-900 border border-[#E2DDD5] min-h-[380px] sm:min-h-[460px] flex items-end p-6 sm:p-10 lg:p-12 shadow-xl">
             <img
               src={dest.imageUrl}
-              alt={dest.name}
+              alt={`${dest.name} Sri Lanka - Private Chauffeur Day Tour | Ominiyet Tours`}
               className="absolute inset-0 w-full h-full object-cover opacity-55"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none" />
@@ -569,7 +607,7 @@ export default async function DestinationDetailPage({ params }: PageProps) {
                     <div className="relative h-44 w-full overflow-hidden">
                       <img
                         src={od.imageUrl}
-                        alt={od.name}
+                        alt={`${od.name} Sri Lanka - Private Chauffeur Day Tour | Ominiyet Tours`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute top-3 left-3 bg-[#FF6500] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">

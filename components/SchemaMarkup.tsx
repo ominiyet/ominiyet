@@ -21,10 +21,10 @@ export function TourOperatorSchema({
   priceRange = "$$",
   sameAs = [
     "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka",
-    "https://www.tripadvisor.com",
-    "https://facebook.com",
-    "https://instagram.com",
-    "https://youtube.com",
+    "https://www.tripadvisor.com/Attraction_Review-Ominiyet_Tours_Sri_Lanka.html",
+    "https://www.facebook.com/ominiyettours",
+    "https://www.instagram.com/ominiyettours",
+    "https://www.youtube.com/@ominiyettours",
   ],
 }: TourOperatorSchemaProps) {
   const schema = {

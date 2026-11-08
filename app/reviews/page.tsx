@@ -281,12 +281,12 @@ export default function ReviewsPage() {
                   <GoogleColorIcon className="w-4 h-4" />
                 </span>
                 <span>
-                  Google <strong className="text-[#1A1A2E]">4.9</strong> /5 (280+ reviews)
+                  Google <strong className="text-[#1A1A2E]">4.7</strong> /5 (3 reviews)
                 </span>
               </a>
 
               <a
-                href="https://www.tripadvisor.com"
+                href="https://www.tripadvisor.com/Attraction_Review-Ominiyet_Tours_Sri_Lanka.html"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 hover:text-emerald-700 transition-colors"

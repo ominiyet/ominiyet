@@ -2,14 +2,26 @@ import type { Metadata } from "next";
 import GalleryClient from "./GalleryClient";
 
 export const metadata: Metadata = {
-  title: "Sri Lanka Tour Photos & Villa Gallery | Ominiyet",
+  title: "Sri Lanka Tour Photos & Chauffeur Vehicle Gallery | Ominiyet Tours",
   description:
-    "Explore our authentic photo gallery of Sri Lanka tours, luxury chauffeur vehicles, pristine southern beaches, wildlife safaris, and Ominiyet Villa hospitality.",
+    "Explore our authentic photo gallery of Sri Lanka tours, luxury chauffeur vehicles, pristine southern beaches, wildlife safaris, and Ominiyet Tours hospitality.",
+  keywords: [
+    "Sri Lanka tour photos",
+    "Ominiyet Tours gallery",
+    "Sri Lanka chauffeur vehicles photos",
+    "Sigiriya photo gallery",
+    "Kandy tour pictures",
+    "Ella Sri Lanka scenery photos",
+    "Yala safari photos",
+    "Sri Lanka private driver fleet",
+    "Sri Lanka vacation photography",
+    "Sri Lanka travel album",
+  ],
   alternates: {
-    canonical: "/gallery",
+    canonical: "https://ominiyet.com/gallery",
   },
   openGraph: {
-    title: "Sri Lanka Photo Gallery | Ominiyet Tours & Villa",
+    title: "Sri Lanka Photo Gallery | Ominiyet Tours",
     description:
       "Real photos captured during private tours across Sigiriya, Kandy, Ella, Yala, and southern Sri Lankan coastlines.",
     url: "https://ominiyet.com/gallery",

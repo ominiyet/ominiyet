@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       "Ominiyet Tours",
     ],
     alternates: {
-      canonical: `https://ominiyet.com/tours/${tour.slug || slug}`,
+      canonical: `https://ominiyet.com/packages/${tour.slug || slug}`,
     },
     openGraph: {
       title,

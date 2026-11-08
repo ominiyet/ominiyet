@@ -137,7 +137,7 @@ export default function Footer() {
           {/* Social Icons */}
           <div className="flex items-center gap-3">
             <a
-              href="https://facebook.com"
+              href="https://www.facebook.com/ominiyettours"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
@@ -147,7 +147,7 @@ export default function Footer() {
             </a>
 
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/ominiyettours"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -157,7 +157,7 @@ export default function Footer() {
             </a>
 
             <a
-              href="https://youtube.com"
+              href="https://www.youtube.com/@ominiyettours"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"
@@ -167,7 +167,7 @@ export default function Footer() {
             </a>
 
             <a
-              href="https://tripadvisor.com"
+              href="https://www.tripadvisor.com/Attraction_Review-Ominiyet_Tours_Sri_Lanka.html"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TripAdvisor"

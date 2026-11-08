@@ -139,11 +139,37 @@ const travelAgencySchema = {
     ratingCount: "3",
     reviewCount: "3",
   },
+  review: [
+    {
+      "@type": "Review",
+      author: { "@type": "Person", name: "Deomani Sinku" },
+      datePublished: "2026-10-31",
+      reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
+      reviewBody:
+        "We had a wonderful 6-day trip to Sri Lanka, and Soneth played a big part in making it such a great experience. We had planned our own itinerary, and Soneth did an excellent job of executing it smoothly. From transportation and hotel coordination to sightseeing and the little details along the way, everything was well managed.",
+    },
+    {
+      "@type": "Review",
+      author: { "@type": "Person", name: "Saurabh Dwivedi" },
+      datePublished: "2026-11-05",
+      reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
+      reviewBody:
+        "Great group. Soneth is best guide and person. Go for it. Highly recommended.",
+    },
+    {
+      "@type": "Review",
+      author: { "@type": "Person", name: "Kaveesh Chamidu" },
+      datePublished: "2026-10-07",
+      reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
+      reviewBody: "Best ❤️",
+    },
+  ],
   sameAs: [
     "https://www.google.com/maps/search/?api=1&query=Ominiyet+Tours+Unawatuna+Sri+Lanka",
-    "https://www.tripadvisor.com",
-    "https://facebook.com",
-    "https://instagram.com",
+    "https://www.tripadvisor.com/Attraction_Review-Ominiyet_Tours_Sri_Lanka.html",
+    "https://www.facebook.com/ominiyettours",
+    "https://www.instagram.com/ominiyettours",
+    "https://www.youtube.com/@ominiyettours",
   ],
 };
 

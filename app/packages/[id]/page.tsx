@@ -1,9 +1,42 @@
 import type { Metadata } from "next";
-import { fetchPackageById } from "@/lib/packageData";
+import { fetchPackageById, fetchActivePackages, fetchOneDayTours } from "@/lib/packageData";
 import PackageDetailClient from "./PackageDetailClient";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateStaticParams() {
+  try {
+    const [packages, oneDayTours] = await Promise.allSettled([
+      fetchActivePackages(),
+      fetchOneDayTours(),
+    ]);
+
+    const allTours = [
+      ...(packages.status === "fulfilled" && Array.isArray(packages.value) ? packages.value : []),
+      ...(oneDayTours.status === "fulfilled" && Array.isArray(oneDayTours.value) ? oneDayTours.value : []),
+    ];
+
+    const params: { id: string }[] = [];
+    const seen = new Set<string>();
+
+    for (const tour of allTours) {
+      if (tour.id && !seen.has(String(tour.id))) {
+        seen.add(String(tour.id));
+        params.push({ id: String(tour.id) });
+      }
+      if (tour.slug && !seen.has(tour.slug)) {
+        seen.add(tour.slug);
+        params.push({ id: tour.slug });
+      }
+    }
+
+    return params;
+  } catch (err) {
+    console.warn("generateStaticParams for packages fallback:", err);
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
