@@ -51,6 +51,60 @@ export interface HeroSettingData {
   videoShowTelegram?: boolean;
 }
 
+const DEFAULT_SLIDES: SlideItem[] = [
+  {
+    id: "default-1",
+    image: "https://srilankatravellife.com/wp-content/uploads/2025/11/Sigiriya_Rock_fortress.webp",
+    mobileImage: "https://srilankatravellife.com/wp-content/uploads/2025/11/Sigiriya_Rock_fortress.webp",
+    location: "SIGIRIYA ROCK FORTRESS",
+    label: "Ancient Wonder of Sri Lanka",
+    sub: "Rise above the clouds at the 5th-century citadel carved into volcanic rock with our expert English-speaking private chauffeur.",
+    primaryButtonText: "Explore Packages",
+    primaryButtonLink: "/packages",
+    showPrimaryButton: true,
+    secondaryButtonText: "Chat on WhatsApp",
+    secondaryButtonLink: "https://wa.me/94706459413",
+    showSecondaryButton: true,
+    showWhatsapp: true,
+    whatsappText: "Chat on WhatsApp",
+    whatsappLink: "https://wa.me/94706459413",
+  },
+  {
+    id: "default-2",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM99bNUvWQ6ja5IHXhcB5qH3SWNTmh3l58_QYCuJX83mD4ZDpOoqyIjR0a&s=10",
+    mobileImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM99bNUvWQ6ja5IHXhcB5qH3SWNTmh3l58_QYCuJX83mD4ZDpOoqyIjR0a&s=10",
+    location: "ELLA NINE ARCH BRIDGE",
+    label: "The Bridge in the Mist",
+    sub: "Watch iconic tea trains roll through jungle-clad arches in the heart of Sri Lanka's emerald highlands.",
+    primaryButtonText: "Explore Packages",
+    primaryButtonLink: "/packages",
+    showPrimaryButton: true,
+    secondaryButtonText: "Chat on WhatsApp",
+    secondaryButtonLink: "https://wa.me/94706459413",
+    showSecondaryButton: true,
+    showWhatsapp: true,
+    whatsappText: "Chat on WhatsApp",
+    whatsappLink: "https://wa.me/94706459413",
+  },
+  {
+    id: "default-3",
+    image: "https://cdn.lakpura.com/cdn-cgi/image/width=1600,format=auto/cfimg/7/5/4/4/75440377d49878c938fd82293f9c5424.jpg",
+    mobileImage: "https://cdn.lakpura.com/cdn-cgi/image/width=1600,format=auto/cfimg/7/5/4/4/75440377d49878c938fd82293f9c5424.jpg",
+    location: "RAVANA FALLS, ELLA",
+    label: "Cascading Highlands & Wildlife Safaris",
+    sub: "Experience wildlife encounters, misty tea hills, and scenic golden shores in total private A/C comfort.",
+    primaryButtonText: "Explore Packages",
+    primaryButtonLink: "/packages",
+    showPrimaryButton: true,
+    secondaryButtonText: "Chat on WhatsApp",
+    secondaryButtonLink: "https://wa.me/94706459413",
+    showSecondaryButton: true,
+    showWhatsapp: true,
+    whatsappText: "Chat on WhatsApp",
+    whatsappLink: "https://wa.me/94706459413",
+  },
+];
+
 function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -69,7 +123,7 @@ function TelegramIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 export default function HeroSlider() {
   const [heroSetting, setHeroSetting] = useState<HeroSettingData | null>(null);
-  const [slides, setSlides] = useState<SlideItem[]>([]);
+  const [slides, setSlides] = useState<SlideItem[]>(DEFAULT_SLIDES);
   const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
@@ -141,7 +195,7 @@ export default function HeroSlider() {
         // 2. Process Hero Slides
         if (slidesRes && slidesRes.ok) {
           const slidesJson = await slidesRes.json();
-          if (slidesJson.success && Array.isArray(slidesJson.data)) {
+          if (slidesJson.success && Array.isArray(slidesJson.data) && slidesJson.data.length > 0) {
             const mapped: SlideItem[] = slidesJson.data.map((item: any) => ({
               id: item.id,
               image: item.imageUrl,
@@ -232,8 +286,7 @@ export default function HeroSlider() {
   if (loading) {
     return (
       <section
-        className="relative w-full overflow-hidden bg-[#1A1A2E]"
-        style={{ height: "100vh", minHeight: "100vh" }}
+        className="relative w-full overflow-hidden bg-[#1A1A2E] hero-slider-height"
       />
     );
   }
@@ -272,8 +325,7 @@ export default function HeroSlider() {
 
     return (
       <section
-        className="relative w-full overflow-hidden"
-        style={{ height: "100vh", minHeight: "100vh" }}
+        className="relative w-full overflow-hidden hero-slider-height"
       >
         {/* Background Video Player (Responsive stream) */}
         {activeVideoUrl && (
@@ -376,23 +428,10 @@ export default function HeroSlider() {
   }
 
   // ═════════════════════════════════════════════════════════════════════════
-  // MODE 2: RESPONSIVE IMAGE SLIDER (Purely Dynamic Data, No Dummy Slides)
+  // MODE 2: RESPONSIVE IMAGE SLIDER (With Curated Fallback)
   // ═════════════════════════════════════════════════════════════════════════
-  if (!slides || slides.length === 0) {
-    return (
-      <section
-        className="relative w-full overflow-hidden bg-[#1A1A2E] flex items-center justify-center text-center px-4"
-        style={{ height: "60vh", minHeight: "400px" }}
-      >
-        <div className="max-w-md mx-auto text-white/70">
-          <h2 className="text-2xl font-bold text-white mb-2">Ominiyet Tours</h2>
-          <p className="text-sm">No banner data available</p>
-        </div>
-      </section>
-    );
-  }
-
-  const currentSlide = slides[current] || slides[0];
+  const activeSlides = slides && slides.length > 0 ? slides : DEFAULT_SLIDES;
+  const currentSlide = activeSlides[current] || activeSlides[0];
 
   const showSlidePrimary = Boolean(currentSlide.showPrimaryButton && currentSlide.primaryButtonText);
   const showSlideWhatsapp = currentSlide.showWhatsapp !== undefined
@@ -417,8 +456,7 @@ export default function HeroSlider() {
 
   return (
     <section
-      className="relative w-full overflow-hidden"
-      style={{ height: "100vh", minHeight: "100vh" }}
+      className="relative w-full overflow-hidden hero-slider-height"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -719,8 +757,8 @@ export default function HeroSlider() {
       {/* Slide Progress Indicator Dots (Bottom Left) */}
       {slides.length > 1 && (
         <div
-          className="absolute z-10 flex items-center gap-2"
-          style={{ bottom: "5%", left: "clamp(1.5rem, 4vw, 4rem)" }}
+          className="absolute z-10 flex items-center gap-2 bottom-20 md:bottom-24"
+          style={{ left: "clamp(1.5rem, 4vw, 4rem)" }}
         >
           {slides.map((slide, i) => (
             <button
@@ -745,8 +783,8 @@ export default function HeroSlider() {
       {/* Slide Counter (Bottom Right) */}
       {slides.length > 1 && (
         <div
-          className="absolute z-10 hidden sm:flex items-center gap-2"
-          style={{ bottom: "5%", right: "clamp(1.5rem, 4vw, 4rem)" }}
+          className="absolute z-10 hidden sm:flex items-center gap-2 bottom-20 md:bottom-24"
+          style={{ right: "clamp(1.5rem, 4vw, 4rem)" }}
         >
           <span
             className="font-bold text-sm tabular-nums"

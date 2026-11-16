@@ -185,11 +185,10 @@ export default function TrendingClient() {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                  selectedCategory === cat
-                    ? "bg-[#1A1A2E] text-white shadow-md"
-                    : "bg-white border border-[#D4DDE5] text-[#5C6B7A] hover:border-[#1A1A2E] hover:text-[#1A1A2E]"
-                }`}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${selectedCategory === cat
+                  ? "bg-[#1A1A2E] text-white shadow-md"
+                  : "bg-white border border-[#D4DDE5] text-[#5C6B7A] hover:border-[#1A1A2E] hover:text-[#1A1A2E]"
+                  }`}
               >
                 {cat}
               </button>
@@ -217,98 +216,98 @@ export default function TrendingClient() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredSpots.map((spot) => (
-            <div
-              key={spot.id}
-              className="bg-white rounded-2xl overflow-hidden border border-[#D4DDE5] shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
-            >
-              {/* Image banner */}
-              <div className="relative h-64 w-full overflow-hidden bg-stone-900">
-                <img
-                  src={spot.image}
-                  alt={spot.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div
+                key={spot.id}
+                className="bg-white rounded-2xl overflow-hidden border border-[#D4DDE5] shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
+              >
+                {/* Image banner */}
+                <div className="relative h-64 w-full overflow-hidden bg-stone-900">
+                  <img
+                    src={spot.image}
+                    alt={spot.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-                {/* Rank Badge */}
-                <div className="absolute top-4 left-4 bg-[#FF6500] text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider shadow">
-                  {spot.rank} · {spot.badge}
-                </div>
-
-                {/* View count */}
-                <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-white/20">
-                  <Eye className="w-3.5 h-3.5 text-[#FF6500]" />
-                  <span>{spot.viewsThisMonth} views</span>
-                </div>
-
-                {/* Title overlay */}
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="flex items-center gap-1.5 text-xs text-amber-300 font-medium mb-1">
-                    <MapPin className="w-3.5 h-3.5" />
-                    <span>{spot.location}</span>
+                  {/* Rank Badge */}
+                  <div className="absolute top-4 left-4 bg-[#FF6500] text-white text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider shadow">
+                    {spot.rank} · {spot.badge}
                   </div>
-                  <h3 className="text-xl font-bold text-white leading-snug">
-                    {spot.title}
-                  </h3>
+
+                  {/* View count */}
+                  <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-white/20">
+                    <Eye className="w-3.5 h-3.5 text-[#FF6500]" />
+                    <span>{spot.viewsThisMonth} views</span>
+                  </div>
+
+                  {/* Title overlay */}
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <div className="flex items-center gap-1.5 text-xs text-amber-300 font-medium mb-1">
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>{spot.location}</span>
+                    </div>
+                    <h3 className="text-xl font-bold text-white leading-snug">
+                      {spot.title}
+                    </h3>
+                  </div>
                 </div>
-              </div>
 
-              {/* Card Body */}
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed mb-4">
-                    {spot.tagline}
-                  </p>
+                {/* Card Body */}
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs sm:text-sm text-[#5C6B7A] leading-relaxed mb-4">
+                      {spot.tagline}
+                    </p>
 
-                  {/* Highlights */}
-                  <div className="space-y-1.5 mb-5">
-                    {spot.highlights.map((h, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-[#1A1A2E]">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0 mt-0.5" />
-                        <span>{h}</span>
+                    {/* Highlights */}
+                    <div className="space-y-1.5 mb-5">
+                      {spot.highlights.map((h, i) => (
+                        <div key={i} className="flex items-start gap-2 text-xs text-[#1A1A2E]">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0 mt-0.5" />
+                          <span>{h}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Best time & photography tip box */}
+                    <div className="bg-[#F7F3ED] rounded-xl p-3.5 border border-[#D4DDE5]/80 space-y-2 mb-5">
+                      <div className="flex items-center gap-2 text-xs text-[#1A1A2E] font-medium">
+                        <Clock className="w-3.5 h-3.5 text-[#FF6500] shrink-0" />
+                        <span><strong>Optimal Hour:</strong> {spot.bestTime}</span>
                       </div>
-                    ))}
-                  </div>
-
-                  {/* Best time & photography tip box */}
-                  <div className="bg-[#F7F3ED] rounded-xl p-3.5 border border-[#D4DDE5]/80 space-y-2 mb-5">
-                    <div className="flex items-center gap-2 text-xs text-[#1A1A2E] font-medium">
-                      <Clock className="w-3.5 h-3.5 text-[#FF6500] shrink-0" />
-                      <span><strong>Optimal Hour:</strong> {spot.bestTime}</span>
-                    </div>
-                    <div className="flex items-start gap-2 text-xs text-[#5C6B7A]">
-                      <Camera className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0 mt-0.5" />
-                      <span><strong>Pro Photo Tip:</strong> {spot.photoTip}</span>
+                      <div className="flex items-start gap-2 text-xs text-[#5C6B7A]">
+                        <Camera className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0 mt-0.5" />
+                        <span><strong>Pro Photo Tip:</strong> {spot.photoTip}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Actions */}
-                <div className="pt-4 border-t border-[#D4DDE5] flex items-center justify-between gap-3">
-                  <Link
-                    href={`/destinations?spot=${spot.id}`}
-                    className="text-xs font-semibold text-[#1A7A6E] hover:text-[#135f55] flex items-center gap-1 transition-colors"
-                  >
-                    <span>View Destination</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  {/* Actions */}
+                  <div className="pt-4 border-t border-[#D4DDE5] flex items-center justify-between gap-3">
+                    <Link
+                      href={`/destinations?spot=${spot.id}`}
+                      className="text-xs font-semibold text-[#1A7A6E] hover:text-[#135f55] flex items-center gap-1 transition-colors"
+                    >
+                      <span>View Destination</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
 
-                  <a
-                    href={`https://wa.me/94706459413?text=${encodeURIComponent(
-                      `Hi Ominiyet! I'd like to include ${spot.title} in my trip itinerary.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-lg bg-[#FF6500] hover:bg-[#e05800] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Include in Trip
-                  </a>
+                    <a
+                      href={`https://wa.me/94706459413?text=${encodeURIComponent(
+                        `Hi Ominiyet! I'd like to include ${spot.title} in my trip itinerary.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 rounded-lg bg-[#FF6500] hover:bg-[#e05800] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Include in Trip
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
 
         {/* ── Personalized Trip Advice CTA Box ── */}
         <div className="mt-16 bg-gradient-to-r from-[#1A1A2E] to-[#252542] rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">

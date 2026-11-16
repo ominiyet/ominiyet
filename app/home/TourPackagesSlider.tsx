@@ -222,49 +222,42 @@ export default function TourPackagesSlider() {
                     className="shrink-0 px-2 sm:px-3 box-border"
                     style={{ width: `${cardWidthPercent}%` }}
                   >
-                    <div className="bg-white rounded-3xl border border-stone-200/90 hover:border-[#1A7A6E]/50 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_36px_-6px_rgba(26,122,110,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full overflow-hidden group">
-                      {/* Top Image Section */}
+                    <div className="group relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#D4DDE5] p-[5px] transition-all duration-300 flex flex-col justify-end h-[490px] sm:h-[510px]">
+                      {/* Full Card Background Image (5px padding from all 4 sides) */}
                       <Link
                         href={`/packages/${pkg.slug || pkg.id}`}
-                        className="relative w-full h-52 sm:h-60 bg-stone-950 overflow-hidden flex items-center justify-center cursor-pointer block border-b border-stone-800"
+                        className="absolute inset-[5px] z-0 block overflow-hidden rounded-[14px] sm:rounded-[20px]"
+                        tabIndex={-1}
+                        aria-label={pkg.title}
                       >
-                        {/* Ambient soft glow fill */}
-                        {pkg.image && (
-                          <img
-                            src={pkg.image}
-                            alt=""
-                            aria-hidden="true"
-                            className="absolute inset-0 w-full h-full object-cover blur-xl opacity-40 scale-110 pointer-events-none"
-                          />
-                        )}
-
-                        {/* Main Full Image */}
+                        {/* Cover Photo */}
                         {pkg.image ? (
                           <img
                             src={pkg.image}
                             alt={pkg.title}
-                            className="relative z-10 max-h-full max-w-full w-auto h-auto object-contain p-2 group-hover:scale-105 transition-transform duration-500 ease-out"
+                            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                            loading="lazy"
                           />
                         ) : (
-                          <div className="relative z-10 flex flex-col items-center justify-center text-gray-400">
-                            <Car className="w-12 h-12 mb-1 text-gray-500" />
-                            <span className="text-[11px] font-semibold">Ominiyet Tour</span>
+                          <div className="w-full h-full flex items-center justify-center bg-stone-800 text-stone-400">
+                            <Car className="w-12 h-12 opacity-40 text-stone-500" />
                           </div>
                         )}
 
-                        {/* Top and bottom gradient overlays */}
-                        <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
+                        {/* Ambient Gradient Overlays on hover for depth */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      </Link>
 
+                      {/* Top Badges Overlay (Fades in on hover) */}
+                      <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-20 pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">
                         {/* Red Badge (Top-Left) with Sparkles */}
-                        <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                          <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide flex items-center gap-1">
-                            <Sparkles className="w-3 h-3 fill-white" />
-                            <span>{pkg.badge?.text || "Recommended"}</span>
-                          </span>
-                        </div>
+                        <span className="bg-gradient-to-r from-red-600 to-rose-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md tracking-wide flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 fill-white" />
+                          <span>{pkg.badge?.text || "Recommended"}</span>
+                        </span>
 
                         {/* Top-Right Badges: Video & Duration */}
-                        <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 pointer-events-auto">
                           {hasVideo && (
                             <button
                               type="button"
@@ -273,37 +266,38 @@ export default function TourPackagesSlider() {
                                 e.stopPropagation();
                                 setSelectedVideoPackage(pkg);
                               }}
-                              className="bg-black/70 hover:bg-red-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md backdrop-blur-md transition-colors cursor-pointer border border-white/20 active:scale-95"
+                              className="w-7 h-7 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md transition-transform hover:scale-110 cursor-pointer"
+                              title="Watch tour video"
+                              aria-label="Watch tour video"
                             >
-                              <Play className="w-2.5 h-2.5 fill-white" />
-                              <span>Tour Video</span>
+                              <Play className="w-3 h-3 fill-current ml-0.5" />
                             </button>
                           )}
 
                           {pkg.days && (
-                            <span className="bg-stone-900/80 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/20 shadow-md flex items-center gap-1.5 pointer-events-none">
+                            <span className="bg-black/75 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/20 shadow-md flex items-center gap-1.5 pointer-events-none">
                               <Clock className="w-3.5 h-3.5 text-amber-300" />
                               <span>{pkg.days}</span>
                             </span>
                           )}
                         </div>
+                      </div>
 
-                        {/* Category overlay label (Bottom-Left on image) */}
-                        {pkg.categoryLabel && (
-                          <div className="absolute bottom-3 left-3 z-20 pointer-events-none">
-                            <span className="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider drop-shadow-md bg-stone-900/85 backdrop-blur-xs px-2.5 py-0.5 rounded border border-amber-300/30">
-                              {pkg.categoryLabel}
-                            </span>
-                          </div>
-                        )}
-                      </Link>
+                      {/* Hover State: White Details Panel (Slides up smoothly on hover, matches Image 4) */}
+                      <div className="absolute inset-x-[5px] bottom-[5px] z-30 p-4 sm:p-5 bg-white rounded-t-2xl sm:rounded-t-3xl rounded-b-[14px] sm:rounded-b-[20px] border-t border-stone-100 transition-all duration-400 ease-out translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 flex flex-col gap-2.5 pointer-events-auto">
+                        {/* Category Code (e.g. ET) on bottom-left of photo right above white panel */}
+                        <div className="absolute bottom-full left-3 mb-2 z-20 pointer-events-none">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-black tracking-wider text-amber-300 bg-black/80 border border-amber-300/40 shadow-md">
+                            {pkg.categoryLabel && pkg.categoryLabel.length <= 4
+                              ? pkg.categoryLabel
+                              : (pkg.categoryLabel || "ET").split(" ").map((w: string) => w[0]).join("")}
+                          </span>
+                        </div>
 
-                      {/* Card Body */}
-                      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
-                        <div className="space-y-3">
-                          {/* Title - Full text */}
+                        <div className="space-y-2">
+                          {/* Title */}
                           <Link href={`/packages/${pkg.slug || pkg.id}`} className="block group/title">
-                            <h3 className="text-base sm:text-lg font-extrabold text-[#1A1A2E] group-hover/title:text-[#1A7A6E] transition-colors leading-snug">
+                            <h3 className="text-base sm:text-lg font-black text-[#1A1A2E] group-hover/title:text-[#1A7A6E] transition-colors leading-snug line-clamp-2">
                               {pkg.title}
                             </h3>
                           </Link>
@@ -317,7 +311,7 @@ export default function TourPackagesSlider() {
                                 e.stopPropagation();
                                 setSelectedMapPackage(pkg);
                               }}
-                              className="group/map inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A7A6E] hover:text-[#0F564E] transition-colors cursor-pointer"
+                              className="group/map inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A7A6E] hover:text-[#0F564E] transition-colors cursor-pointer w-fit"
                               title="View tour route on interactive map"
                             >
                               <span className="w-5 h-5 rounded-full bg-teal-50 border border-teal-200/80 flex items-center justify-center text-[#1A7A6E] group-hover/map:bg-[#1A7A6E] group-hover/map:text-white transition-all shadow-xs">
@@ -330,13 +324,13 @@ export default function TourPackagesSlider() {
                             </button>
                           </div>
 
-                          {/* 3-Column Luxury Specs Bar (Pax, Vehicle, Stay/Circuit) */}
-                          <div className="grid grid-cols-3 divide-x divide-gray-100 bg-[#FAF8F5] rounded-xl p-2.5 border border-[#EFECE6] text-center shadow-xs">
+                          {/* 3-Column Luxury Specs Bar (Travelers, Transport, Circuit) */}
+                          <div className="grid grid-cols-3 divide-x divide-gray-100 bg-[#FAF8F5] rounded-xl p-2 sm:p-2.5 border border-[#EFECE6] text-center shadow-xs">
                             <div className="px-1 flex flex-col items-center justify-center">
                               <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                                 <Users className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                                <span className="truncate max-w-[75px] sm:max-w-[90px]">
-                                  {pkg.pax?.replace("Travelers", "Pax")?.replace("(Private)", "")?.trim() || "Private"}
+                                <span className="truncate max-w-[70px] sm:max-w-[85px]">
+                                  {pkg.pax?.replace("Travelers", "Pax")?.replace("(Private)", "")?.trim() || "1 – 8 Pax"}
                                 </span>
                               </div>
                               <span className="text-[10px] text-gray-500 font-medium mt-0.5">Travelers</span>
@@ -345,8 +339,8 @@ export default function TourPackagesSlider() {
                             <div className="px-1 flex flex-col items-center justify-center">
                               <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
                                 <Car className="w-3.5 h-3.5 text-[#FF6500] shrink-0" />
-                                <span className="truncate max-w-[75px] sm:max-w-[90px]">
-                                  {pkg.vehicleType?.split("/")[0]?.replace("Private", "")?.trim() || "Luxury A/C"}
+                                <span className="truncate max-w-[70px] sm:max-w-[85px]">
+                                  {pkg.vehicleType?.split("/")[0]?.replace("Private", "")?.trim() || "A"}
                                 </span>
                               </div>
                               <span className="text-[10px] text-gray-500 font-medium mt-0.5">Transport</span>
@@ -354,58 +348,50 @@ export default function TourPackagesSlider() {
 
                             <div className="px-1 flex flex-col items-center justify-center">
                               <div className="flex items-center gap-1 text-[11px] font-bold text-[#1A1A2E]">
-                                {pkg.hotels ? (
-                                  <>
-                                    <Hotel className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                                    <span className="truncate max-w-[75px] sm:max-w-[90px]">{pkg.hotels.replace("Hotels", "").trim()}</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
-                                    <span className="truncate max-w-[75px] sm:max-w-[90px]">Private Guide</span>
-                                  </>
-                                )}
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E] shrink-0" />
+                                <span className="truncate max-w-[70px] sm:max-w-[85px]">Private Guide</span>
                               </div>
-                              <span className="text-[10px] text-gray-500 font-medium mt-0.5">{pkg.hotels ? "Lodging" : "Circuit"}</span>
+                              <span className="text-[10px] text-gray-500 font-medium mt-0.5">Circuit</span>
                             </div>
                           </div>
                         </div>
 
                         {/* Card Footer: Price & Balanced Actions */}
-                        <div className="pt-2.5 border-t border-gray-100/90 space-y-3 mt-auto">
+                        <div className="pt-2 border-t border-gray-100/90 space-y-2 mt-auto">
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block leading-tight">
+                              <span className="text-[9px] uppercase font-bold tracking-wider text-gray-400 block leading-tight">
                                 {pkg.price ? "Private Circuit From" : "All-Inclusive Circuit"}
                               </span>
                               {pkg.price ? (
                                 <div className="flex items-baseline gap-1 mt-0.5">
-                                  <span className="text-base sm:text-lg font-black text-[#FF6500] leading-none">
+                                  <span className="text-sm sm:text-base font-black text-[#1A7A6E] leading-none">
                                     {pkg.price}
                                   </span>
                                   {pkg.pricePer && (
-                                    <span className="text-[10px] text-gray-500 font-medium">/ {pkg.pricePer}</span>
+                                    <span className="text-[10px] font-medium text-gray-500">
+                                      / {pkg.pricePer}
+                                    </span>
                                   )}
                                 </div>
                               ) : (
-                                <span className="inline-block text-xs font-bold text-[#1A7A6E] mt-0.5">
+                                <span className="text-xs sm:text-sm font-black text-[#1A7A6E] mt-0.5 block">
                                   Bespoke Custom Quote
                                 </span>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-1 text-[11px] font-semibold text-gray-600 bg-stone-50 px-2.5 py-1 rounded-full border border-stone-200/70">
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#1A7A6E]" />
+                            <div className="inline-flex items-center gap-1 bg-white text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold shadow-2xs">
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                               <span>100% Private</span>
                             </div>
                           </div>
 
-                          {/* Two Harmonized Action Buttons */}
+                          {/* Action Buttons: View Details & Book Now */}
                           <div className="grid grid-cols-2 gap-2 pt-0.5">
                             <Link
                               href={`/packages/${pkg.slug || pkg.id}`}
-                              className="w-full py-2.5 px-3 rounded-full bg-stone-100 hover:bg-stone-200/80 active:scale-95 text-[#1A1A2E] hover:text-[#1A7A6E] text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                              style={{ borderRadius: "9999px" }}
+                              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold text-[#1A1A2E] bg-stone-100 hover:bg-stone-200 border border-stone-200/60 transition-all text-center cursor-pointer shadow-2xs"
                             >
                               <Eye className="w-3.5 h-3.5 text-[#1A7A6E]" />
                               <span>View Details</span>
@@ -415,8 +401,7 @@ export default function TourPackagesSlider() {
                               href={whatsappUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full py-2.5 px-3 rounded-full bg-gradient-to-r from-[#FF6500] to-[#E05300] hover:from-[#E05300] hover:to-[#C44600] active:scale-95 text-white text-xs font-bold shadow-sm shadow-[#FF6500]/25 transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
-                              style={{ borderRadius: "9999px" }}
+                              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-bold text-white bg-[#FF6500] hover:bg-[#E05500] active:scale-95 transition-all text-center cursor-pointer shadow-sm"
                             >
                               <MessageSquare className="w-3.5 h-3.5" />
                               <span>Book Now</span>

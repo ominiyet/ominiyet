@@ -249,11 +249,10 @@ export default function VehicleDetailClient({
           <div className="flex items-center gap-3 border-b border-stone-200 pb-4">
             <button
               onClick={() => setActiveMediaTab("photos")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                activeMediaTab === "photos"
-                  ? "bg-[#1A1A2E] text-white shadow-sm"
-                  : "bg-stone-100 text-gray-600 hover:bg-stone-200"
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeMediaTab === "photos"
+                ? "bg-[#1A1A2E] text-white shadow-sm"
+                : "bg-stone-100 text-gray-600 hover:bg-stone-200"
+                }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
               <span>Photo Gallery ({galleryList.length})</span>
@@ -262,11 +261,10 @@ export default function VehicleDetailClient({
             {vehicle.videoUrl && (
               <button
                 onClick={() => setActiveMediaTab("video")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  activeMediaTab === "video"
-                    ? "bg-red-600 text-white shadow-sm"
-                    : "bg-stone-100 text-gray-600 hover:bg-stone-200"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${activeMediaTab === "video"
+                  ? "bg-red-600 text-white shadow-sm"
+                  : "bg-stone-100 text-gray-600 hover:bg-stone-200"
+                  }`}
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Video Walkthrough</span>
@@ -356,11 +354,10 @@ export default function VehicleDetailClient({
                         type="button"
                         onClick={() => setCurrentSlideIndex(dotIdx)}
                         aria-label={`Go to slide ${dotIdx + 1}`}
-                        className={`transition-all rounded-full cursor-pointer ${
-                          safeSlideIndex === dotIdx
-                            ? "w-6 h-2 bg-[#FF6500]"
-                            : "w-2 h-2 bg-white/60 hover:bg-white"
-                        }`}
+                        className={`transition-all rounded-full cursor-pointer ${safeSlideIndex === dotIdx
+                          ? "w-6 h-2 bg-[#FF6500]"
+                          : "w-2 h-2 bg-white/60 hover:bg-white"
+                          }`}
                       />
                     ))}
                   </div>
@@ -375,11 +372,10 @@ export default function VehicleDetailClient({
                       key={i}
                       type="button"
                       onClick={() => setCurrentSlideIndex(i)}
-                      className={`relative w-20 h-14 sm:w-24 sm:h-16 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-stone-900 ${
-                        safeSlideIndex === i
-                          ? "border-[#FF6500] ring-2 ring-[#FF6500]/30 scale-105 shadow-md opacity-100"
-                          : "border-transparent opacity-60 hover:opacity-100"
-                      }`}
+                      className={`relative w-20 h-14 sm:w-24 sm:h-16 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-stone-900 ${safeSlideIndex === i
+                        ? "border-[#FF6500] ring-2 ring-[#FF6500]/30 scale-105 shadow-md opacity-100"
+                        : "border-transparent opacity-60 hover:opacity-100"
+                        }`}
                     >
                       <img
                         src={imgUrl}
