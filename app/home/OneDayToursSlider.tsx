@@ -244,7 +244,7 @@ export default function OneDayToursSlider() {
                         <img
                           src={pkg.image}
                           alt={pkg.title}
-                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                          className="w-full h-full object-cover object-top group-hover:scale-108 transition-transform duration-700 ease-out"
                           loading="lazy"
                         />
                       ) : (

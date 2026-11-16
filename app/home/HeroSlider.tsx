@@ -335,7 +335,7 @@ export default function HeroSlider() {
             muted
             loop
             playsInline
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-top"
             style={{ zIndex: 0 }}
           >
             <source src={activeVideoUrl} type="video/mp4" />
@@ -502,7 +502,7 @@ export default function HeroSlider() {
           inset: 0,
           backgroundImage: `url(${currentSlideImage})`,
           backgroundSize: "cover",
-          backgroundPosition: "center",
+          backgroundPosition: "top center",
           zIndex: 1,
           animation: transitionData
             ? "ominiyetIncomingSlide 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards"
@@ -575,7 +575,7 @@ export default function HeroSlider() {
                           height: `${numRows * 100}%`,
                           backgroundImage: `url(${transitionData.fromImage})`,
                           backgroundSize: "cover",
-                          backgroundPosition: "center",
+                          backgroundPosition: "top center",
                         }}
                       />
                       {/* Subtle 3D Depth / Lighting Glaze */}
