@@ -122,7 +122,7 @@ body {
   height: 0 !important;
 }
 
-/* Responsive Hero Slider: 100vh on mobile, 60vh (min 400px) on desktop */
+/* Responsive Hero Slider: 100vh on mobile, 80vh (min 500px) on desktop */
 .hero-slider-height {
   height: 100vh;
   height: 100dvh;
@@ -132,8 +132,8 @@ body {
 
 @media (min-width: 768px) {
   .hero-slider-height {
-    height: 60vh;
-    height: 60dvh;
-    min-height: 400px;
+    height: 80vh;
+    height: 80dvh;
+    min-height: 500px;
   }
 }
