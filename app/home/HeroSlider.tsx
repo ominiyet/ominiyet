@@ -405,22 +405,6 @@ export default function HeroSlider() {
                 {videoSub}
               </p>
             )}
-
-            {/* Action & Contact Buttons: Primary */}
-            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-              {showPrimary && (
-                <a
-                  href={heroSetting.videoPrimaryButtonLink || "#"}
-                  className="w-full sm:w-auto justify-center flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95 text-center"
-                  style={{ background: "var(--color-accent)", color: "#ffffff" }}
-                >
-                  <span>{heroSetting.videoPrimaryButtonText}</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </a>
-              )}
-            </div>
           </div>
         </div>
       </section>
@@ -699,22 +683,6 @@ export default function HeroSlider() {
                   {currentSlide.sub}
                 </p>
               )}
-
-              {/* Action & Contact Buttons: Primary */}
-              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-                {showSlidePrimary && (
-                  <a
-                    href={currentSlide.primaryButtonLink || "#"}
-                    className="w-full sm:w-auto justify-center flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer shadow-lg hover:brightness-110 active:scale-95 text-center"
-                    style={{ background: "var(--color-accent)", color: "#ffffff" }}
-                  >
-                    <span>{currentSlide.primaryButtonText}</span>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </a>
-                )}
-              </div>
             </motion.div>
           </AnimatePresence>
         </div>
