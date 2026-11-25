@@ -192,7 +192,7 @@ export default function OneDayToursSlider() {
               <button
                 type="button"
                 onClick={handlePrev}
-                className="sm:hidden absolute left-1 top-28 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-stone-900 shadow-lg border border-stone-200/80 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+                className="sm:hidden absolute left-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-stone-900 shadow-lg border border-stone-200/80 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
                 aria-label="Previous tour"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -200,7 +200,7 @@ export default function OneDayToursSlider() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="sm:hidden absolute right-1 top-28 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-stone-900 shadow-lg border border-stone-200/80 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+                className="sm:hidden absolute right-1 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/95 text-stone-900 shadow-lg border border-stone-200/80 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
                 aria-label="Next tour"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -231,32 +231,22 @@ export default function OneDayToursSlider() {
                   }}
                   className="px-2.5 sm:px-3.5 box-border shrink-0"
                 >
-                  <div className="group relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#D4DDE5] p-[5px] transition-all duration-300 flex flex-col justify-end h-[480px] sm:h-[510px]">
-                    {/* Full Card Background Image (5px padding from all 4 sides) */}
+                  <div className="group relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#D4DDE5] p-[5px] transition-all duration-300 flex flex-col justify-end aspect-[9/16] w-full">
+                    {/* Full Card Background Image (5px padding from all 4 sides, fits all 4 sides with no spaces) */}
                     <Link
                       href={`/packages/${pkg.slug || pkg.id}`}
-                      className="absolute inset-[5px] z-0 block overflow-hidden rounded-[14px] sm:rounded-[20px] bg-[#0E131F]"
+                      className="absolute inset-[5px] z-0 block overflow-hidden rounded-[14px] sm:rounded-[20px]"
                       tabIndex={-1}
                       aria-label={pkg.title}
                     >
                       {/* Cover Photo */}
                       {pkg.image ? (
-                        <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-[#0E131F]">
-                          {/* Ambient Blurred Backdrop: Fills any aspect ratio differences seamlessly */}
-                          <img
-                            src={pkg.image}
-                            alt=""
-                            aria-hidden="true"
-                            className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-40 pointer-events-none"
-                          />
-                          {/* Full Uncropped Foreground Image: 100% visible inside the card */}
-                          <img
-                            src={pkg.image}
-                            alt={pkg.title}
-                            className="relative z-10 w-full h-full object-contain object-center group-hover:scale-104 transition-transform duration-500 ease-out"
-                            loading="lazy"
-                          />
-                        </div>
+                        <img
+                          src={pkg.image}
+                          alt={pkg.title}
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                          loading="lazy"
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-stone-800 text-stone-400">
                           <Compass className="w-12 h-12 opacity-40" />
@@ -264,7 +254,7 @@ export default function OneDayToursSlider() {
                       )}
 
                       {/* Ambient Gradient Overlays on hover for depth */}
-                      <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </Link>
 
                     {/* Top Badges Overlay (Fades in on hover) */}

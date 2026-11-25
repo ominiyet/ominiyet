@@ -181,7 +181,7 @@ export default function TourPackagesSlider() {
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous tour package"
-                className="md:hidden absolute left-1 sm:left-2 top-26 sm:top-30 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
+                className="md:hidden absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
               >
                 <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -189,7 +189,7 @@ export default function TourPackagesSlider() {
                 type="button"
                 onClick={handleNext}
                 aria-label="Next tour package"
-                className="md:hidden absolute right-1 sm:right-2 top-26 sm:top-30 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
+                className="md:hidden absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 text-[#1A1A2E] hover:text-[#FF6500] hover:border-[#FF6500] shadow-[0_4px_16px_rgba(0,0,0,0.18)] flex items-center justify-center cursor-pointer active:scale-90 transition-all"
               >
                 <ChevronRight className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -222,32 +222,22 @@ export default function TourPackagesSlider() {
                     className="shrink-0 px-2 sm:px-3 box-border"
                     style={{ width: `${cardWidthPercent}%` }}
                   >
-                    <div className="group relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#D4DDE5] p-[5px] transition-all duration-300 flex flex-col justify-end h-[490px] sm:h-[510px]">
-                      {/* Full Card Background Image (5px padding from all 4 sides) */}
+                    <div className="group relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#D4DDE5] p-[5px] transition-all duration-300 flex flex-col justify-end aspect-[9/16] w-full">
+                      {/* Full Card Background Image (5px padding from all 4 sides, fits all 4 sides with no spaces) */}
                       <Link
                         href={`/packages/${pkg.slug || pkg.id}`}
-                        className="absolute inset-[5px] z-0 block overflow-hidden rounded-[14px] sm:rounded-[20px] bg-[#0E131F]"
+                        className="absolute inset-[5px] z-0 block overflow-hidden rounded-[14px] sm:rounded-[20px]"
                         tabIndex={-1}
                         aria-label={pkg.title}
                       >
                         {/* Cover Photo */}
                         {pkg.image ? (
-                          <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-[#0E131F]">
-                            {/* Ambient Blurred Backdrop: Fills any aspect ratio differences seamlessly */}
-                            <img
-                              src={pkg.image}
-                              alt=""
-                              aria-hidden="true"
-                              className="absolute inset-0 w-full h-full object-cover blur-2xl scale-125 opacity-40 pointer-events-none"
-                            />
-                            {/* Full Uncropped Foreground Image: 100% visible inside the card */}
-                            <img
-                              src={pkg.image}
-                              alt={pkg.title}
-                              className="relative z-10 w-full h-full object-contain object-center group-hover:scale-104 transition-transform duration-500 ease-out"
-                              loading="lazy"
-                            />
-                          </div>
+                          <img
+                            src={pkg.image}
+                            alt={pkg.title}
+                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                            loading="lazy"
+                          />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-stone-800 text-stone-400">
                             <Car className="w-12 h-12 opacity-40 text-stone-500" />
@@ -255,7 +245,7 @@ export default function TourPackagesSlider() {
                         )}
 
                         {/* Ambient Gradient Overlays on hover for depth */}
-                        <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       </Link>
 
                       {/* Top Badges Overlay (Fades in on hover) */}
